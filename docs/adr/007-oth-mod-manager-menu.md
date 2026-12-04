@@ -8,7 +8,7 @@
 - The dependency is optional: a soft `BepInDependency` on `com.oth.core` orders the loads, and the plugin calls the bridge only when the chainloader has it. Without OTH Mod Manager the plugin works from its file alone.
 - The plugin honors the menu's ON/OFF switch: when `Mods.IsEnabled` says off, it patches nothing; the switch applies at the next start.
 - The plugin compiles against `stubs/OTH.Core`, an assembly of our own named `OTH.Core` that declares only the members it calls, with their exact signatures and empty bodies. It is referenced with `Private=false`, so it is never shipped, and its version is 0.0.0.0, so the runtime binds to whichever OTH.Core is installed. CI builds without OTH Mod Manager.
-- The calls to OTH.Core sit in one class, `OthCoreMenu`, in methods that are never inlined, so the plugin runs without OTH.Core. An exception of the API (a later version that changed it) is caught and logged as a warning; the multiplier stays set by the file.
+- The calls to OTH.Core sit in one class, `OthCoreMenu`, in methods that are never inlined, so the plugin runs without OTH.Core. An exception of the API (a later version that changed it) is caught and logged as a warning; the multiplier stays set by the file. The row is drawn by OTH Mod Manager long after the registration: a failure there is logged once, then rethrown for OTH Mod Manager, which shows a mod's draw failure on its page.
 - The plugin does not call `Advantage.MarkUsed`, which would hold Steam achievements: the user's choice.
 
 ## Rejected alternatives
