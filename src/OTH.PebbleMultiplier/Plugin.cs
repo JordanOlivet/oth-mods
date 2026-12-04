@@ -19,11 +19,10 @@ public sealed class Plugin : BasePlugin
             "Multiplier",
             2,
             "Every pebble gain, refunds included, is multiplied by this whole number. 1 leaves the gains unchanged. Read at game start.");
-        int multiplier = entry.Value;
-        if (multiplier < 1)
+        int multiplier = PebbleMath.EffectiveMultiplier(entry.Value);
+        if (multiplier != entry.Value)
         {
-            Log.LogWarning($"Multiplier {multiplier} in {Config.ConfigFilePath} is below 1: using 1, gains stay unchanged");
-            multiplier = 1;
+            Log.LogWarning($"Multiplier {entry.Value} in {Config.ConfigFilePath} is below 1: using {multiplier}, gains stay unchanged");
         }
         MoneyPatch.Apply(new Harmony(Id), multiplier, Log);
         Log.LogInfo($"{Name} {Version} loaded: pebble gains x{multiplier}");
