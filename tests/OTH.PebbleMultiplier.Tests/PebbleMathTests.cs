@@ -6,6 +6,7 @@ public class PebbleMathTests
 {
     private const uint Money = 1608550983;
     private const uint OtherItem = 42;
+    private static readonly string[] OneToTen = { "x1", "x2", "x3", "x4", "x5", "x6", "x7", "x8", "x9", "x10" };
 
     [Theory]
     [InlineData(10, 2, 20)]
@@ -56,5 +57,31 @@ public class PebbleMathTests
     public void UsesOneForAMultiplierBelowOne(int configured, int expected)
     {
         Assert.Equal(expected, PebbleMath.EffectiveMultiplier(configured));
+    }
+
+    [Fact]
+    public void OffersOneToTenInTheMenu()
+    {
+        Assert.Equal(OneToTen, PebbleMath.MenuLabels);
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 1)]
+    [InlineData(10, 9)]
+    [InlineData(11, -1)]
+    [InlineData(0, -1)]
+    public void PlacesAMultiplierInTheMenu(int multiplier, int expected)
+    {
+        Assert.Equal(expected, PebbleMath.MenuPosition(multiplier));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(2, 3)]
+    [InlineData(9, 10)]
+    public void ReadsAMultiplierFromTheMenu(int position, int expected)
+    {
+        Assert.Equal(expected, PebbleMath.MultiplierAt(position));
     }
 }
