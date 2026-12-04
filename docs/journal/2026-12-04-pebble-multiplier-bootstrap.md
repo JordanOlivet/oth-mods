@@ -32,6 +32,8 @@
 - The plugin loads in the game: `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2` (first build, with the AddItem patch).
 - The multiplied gain in the game, played by the user with the committed build: a meteorite gave +40 on screen instead of +20, and `LogOutput.log` shows `Pebbles +20 x2 = +40`, with no error from the plugin. Loading the save did not change the balance.
 
+- CI on GitHub (Ubuntu): no run appeared for the first pushes during a GitHub Actions delay; the runs came later and passed, 47241851803 for `4fcf8cf` and 47242381156 for `62bdedd`.
+
 ## Not verified
 
 - Refunds: UpgradeRefund is a MelonLoader mod, and MelonLoader mods do not run in this install until MelonBridge loads them.
