@@ -23,8 +23,11 @@ public sealed class Plugin : BasePlugin
             "Every pebble gain, refunds included, is multiplied by this whole number. 1 leaves the gains unchanged. Applied as soon as the file is saved, even while the game runs.");
         MoneyPatch.Multiplier = Effective(multiplierEntry.Value);
         MoneyPatch.Apply(new Harmony(Id), Log);
-        // A reload from the watcher, or an in-game configuration menu, raises this event.
+        // An in-game configuration menu raises SettingChanged. A reload raises it too, but only after
+        // BepInEx saved the file: a failed save swallows the event while the entry holds the new
+        // value, so every reload is followed as well (ADR-004).
         multiplierEntry.SettingChanged += (_, _) => OnMultiplierChanged();
+        Config.ConfigReloaded += (_, _) => OnMultiplierChanged();
         ConfigWatcher.Start(Config, Log);
         Log.LogInfo($"{Name} {Version} loaded: pebble gains x{MoneyPatch.Multiplier}");
     }
