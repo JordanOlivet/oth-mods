@@ -24,8 +24,17 @@
 - `stubs/OTH.Core`: `ModInfo` (the fields the plugin sets), `Mods.Register`, `Mods.IsEnabled`, `Page.Row.Choice`, with OTH.Core 1.5.3's signatures; referenced with `Private=false`, version 0.0.0.0. The built plugin references `OTH.Core, Version=0.0.0.0` and the output holds no `OTH.Core.dll`.
 - `OthCoreMenu` and `Plugin`: a soft dependency on `com.oth.core`; registration from `Load` when the chainloader has it; the ON/OFF switch honored at start; a refused registration or an exception logs a warning naming the configuration file.
 - ADR-005; README, `CLAUDE.md`, status.
+- After the review (an agent without this session's context; no blocking bug): a failure while drawing the row is logged once, then rethrown for OTH Mod Manager to show (it wraps a mod's draw in its own catch, `ModPageView.Safe`); a position outside the list is ignored with a warning (`PebbleMath.IsMenuPosition`); the row is greyed with a hint when the mod is switched off; a failure reading the switch gets its own warning; a round-trip test ties `MenuPosition` and `MultiplierAt`; README and `CLAUDE.md` name the menu's log lines and test.
+- Left as it is: fast clicks on the row could be undone by a reload. Each change saves the file, and the watcher's reload runs on a thread pool thread; a reload that reads the file holding x4 after the next click set x5, but before x5 was saved, puts x4 back. The row shows the real value, so the user sees it and clicks again.
 
 ## Verified
 
-- Unit tests: 22 passed. `PlacesAMultiplierInTheMenu` was seen failing with `MenuPosition` returning `multiplier` (the cases 1, 2 and 10 failed); `OffersOneToTenInTheMenu` and `ReadsAMultiplierFromTheMenu` with `MultiplierAt` returning `position` (4 failures). The check passed at each commit.
+- Unit tests: 27 passed. `KnowsAMenuPosition` was seen failing with `IsMenuPosition` first written with `<=` (position 10 accepted); `FindsEveryOfferedMultiplierAtItsPosition` with `MenuPosition` returning `multiplier - 2`. Earlier, with 22 tests: `PlacesAMultiplierInTheMenu` was seen failing with `MenuPosition` returning `multiplier` (the cases 1, 2 and 10 failed); `OffersOneToTenInTheMenu` and `ReadsAMultiplierFromTheMenu` with `MultiplierAt` returning `position` (4 failures). The check passed at each commit.
 - In the game, played by the user with the build of `74a07c4`: `LogOutput.log` shows `Multiplier offered on OTH Mod Manager's MODS page`, then `pebble gains x3`; the page shows Pebble Multiplier (CLIENT) with its Mod switch and a Multiplier row at X2 to X10; `Multiplier changed` lines from x3 up to x10, `x10 -> x1`, and back steps such as `x3 -> x2`.
+
+## Not verified
+
+- The greyed row, the ignored position and the logged draw failure, added after the review: no level reaches them (the tests never load OTH.Core, the integration level is absent), and the build of `74a07c4` the user played predates them.
+- A multiplied gain with the menu's value: no `Pebbles +N` line in the log of that session yet.
+- The game without OTH Mod Manager: would switch off the user's other OTH Mod Manager mods for one launch. The code path is the `ContainsKey` check before any call into `OthCoreMenu`.
+- The ON/OFF switch on the MODS page: needs a restart.
