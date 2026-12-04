@@ -6,6 +6,27 @@ internal static class PebbleMath
     /// <summary>The multiplier to apply for a configured value: below 1, gains stay unchanged.</summary>
     public static int EffectiveMultiplier(int configured) => configured < 1 ? 1 : configured;
 
+    private const int MenuMaximum = 10;
+
+    /// <summary>The values OTH Mod Manager's menu offers; a larger one stays settable in the file.</summary>
+    public static readonly string[] MenuLabels = Labels();
+
+    /// <summary>The menu position of a multiplier, or -1 when the menu does not offer it (shown "Custom").</summary>
+    public static int MenuPosition(int multiplier) => multiplier >= 1 && multiplier <= MenuMaximum ? multiplier - 1 : -1;
+
+    /// <summary>The multiplier at a menu position.</summary>
+    public static int MultiplierAt(int position) => position + 1;
+
+    private static string[] Labels()
+    {
+        var labels = new string[MenuMaximum];
+        for (int position = 0; position < MenuMaximum; position++)
+        {
+            labels[position] = "x" + MultiplierAt(position);
+        }
+        return labels;
+    }
+
     /// <summary>
     /// The count the game's AddItem should add. Only pebbles gained in play are multiplied: a call
     /// that writes into a given profile builds a save (new game, migration) and keeps its count.
