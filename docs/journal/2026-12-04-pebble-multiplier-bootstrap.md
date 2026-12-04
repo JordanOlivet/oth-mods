@@ -30,9 +30,10 @@
 
 - Unit tests: `dotnet test` gives 9 passed. Seen failing: the saturation and the non-positive guard broken in `Multiply` failed `SaturatesInsteadOfOverflowing` and `LeavesANonPositiveCountUnchanged(-5)`; `CountToAdd` written first without its two conditions failed `LeavesOtherItemsUnchanged` and `LeavesPebblesWrittenIntoAProfileUnchanged`.
 - The plugin loads in the game: `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2` (first build, with the AddItem patch).
+- The multiplied gain in the game, played by the user with the committed build: a meteorite gave +40 on screen instead of +20, and `LogOutput.log` shows `Pebbles +20 x2 = +40`, with no error from the plugin. Loading the save did not change the balance.
 
 ## Not verified
 
-- The multiplied gain in the game: waits for the user's test.
-- Refunds, car milestones, animal and region rewards, multiplayer: not played.
+- Refunds: UpgradeRefund is a MelonLoader mod, and MelonLoader mods do not run in this install until MelonBridge loads them.
+- Point of interest rewards with the multiplier (seen going through `AddItem` without it), car milestones, animal and region rewards, multiplayer: not played.
 - That save building and migration pass a `ProfileSave` to `AddItem`: no new game or migration was run.
