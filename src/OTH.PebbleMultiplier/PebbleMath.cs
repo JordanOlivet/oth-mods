@@ -3,6 +3,9 @@ namespace OTH.PebbleMultiplier;
 /// <summary>The multiplication rule, free of BepInEx and of the game, so it is tested alone.</summary>
 internal static class PebbleMath
 {
+    /// <summary>The multiplier to apply for a configured value: below 1, gains stay unchanged.</summary>
+    public static int EffectiveMultiplier(int configured) => configured < 1 ? 1 : configured;
+
     /// <summary>
     /// The count the game's AddItem should add. Only pebbles gained in play are multiplied: a call
     /// that writes into a given profile builds a save (new game, migration) and keeps its count.

@@ -47,4 +47,14 @@ public class PebbleMathTests
     {
         Assert.Equal(15, PebbleMath.CountToAdd(Money, Money, buildingProfile: true, count: 15, multiplier: 2));
     }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(5, 5)]
+    [InlineData(0, 1)]
+    [InlineData(-3, 1)]
+    public void UsesOneForAMultiplierBelowOne(int configured, int expected)
+    {
+        Assert.Equal(expected, PebbleMath.EffectiveMultiplier(configured));
+    }
 }
