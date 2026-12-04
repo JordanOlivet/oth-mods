@@ -84,4 +84,23 @@ public class PebbleMathTests
     {
         Assert.Equal(expected, PebbleMath.MultiplierAt(position));
     }
+
+    [Fact]
+    public void FindsEveryOfferedMultiplierAtItsPosition()
+    {
+        for (int multiplier = 1; multiplier <= PebbleMath.MenuLabels.Length; multiplier++)
+        {
+            Assert.Equal(multiplier, PebbleMath.MultiplierAt(PebbleMath.MenuPosition(multiplier)));
+        }
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(9, true)]
+    [InlineData(-1, false)]
+    [InlineData(10, false)]
+    public void KnowsAMenuPosition(int position, bool expected)
+    {
+        Assert.Equal(expected, PebbleMath.IsMenuPosition(position));
+    }
 }

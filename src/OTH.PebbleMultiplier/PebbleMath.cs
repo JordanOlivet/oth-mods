@@ -14,6 +14,9 @@ internal static class PebbleMath
     /// <summary>The menu position of a multiplier, or -1 when the menu does not offer it (shown "Custom").</summary>
     public static int MenuPosition(int multiplier) => multiplier >= 1 && multiplier <= MenuMaximum ? multiplier - 1 : -1;
 
+    /// <summary>Whether a position names one of the menu's values; -1 ("Custom") does not.</summary>
+    public static bool IsMenuPosition(int position) => position >= 0 && position < MenuMaximum;
+
     /// <summary>The multiplier at a menu position.</summary>
     public static int MultiplierAt(int position) => position + 1;
 

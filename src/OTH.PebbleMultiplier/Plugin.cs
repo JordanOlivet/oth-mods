@@ -51,17 +51,25 @@ public sealed class Plugin : BasePlugin
         }
         try
         {
-            if (!OthCoreMenu.Register(multiplier))
+            if (!OthCoreMenu.Register(multiplier, Log))
             {
                 Log.LogWarning($"OTH Mod Manager refused the registration (its warning above says why): the multiplier is set in {Config.ConfigFilePath} only");
                 return false;
             }
-            Log.LogInfo("Multiplier offered on OTH Mod Manager's MODS page");
-            return !OthCoreMenu.IsEnabled();
         }
         catch (Exception exception)
         {
             Log.LogWarning($"OTH Mod Manager's menu is unavailable, the multiplier is set in {Config.ConfigFilePath} only: {exception}");
+            return false;
+        }
+        Log.LogInfo("Multiplier offered on OTH Mod Manager's MODS page");
+        try
+        {
+            return !OthCoreMenu.IsEnabled();
+        }
+        catch (Exception exception)
+        {
+            Log.LogWarning($"Cannot read the mod's switch on OTH Mod Manager's MODS page, so the mod runs: {exception}");
             return false;
         }
     }
