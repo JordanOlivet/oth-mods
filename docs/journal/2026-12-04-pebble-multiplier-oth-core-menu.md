@@ -32,9 +32,10 @@
 - Unit tests: 27 passed. `KnowsAMenuPosition` was seen failing with `IsMenuPosition` first written with `<=` (position 10 accepted); `FindsEveryOfferedMultiplierAtItsPosition` with `MenuPosition` returning `multiplier - 2`. Earlier, with 22 tests: `PlacesAMultiplierInTheMenu` was seen failing with `MenuPosition` returning `multiplier` (the cases 1, 2 and 10 failed); `OffersOneToTenInTheMenu` and `ReadsAMultiplierFromTheMenu` with `MultiplierAt` returning `position` (4 failures). The check passed at each commit.
 - In the game, played by the user with the build of `74a07c4`: `LogOutput.log` shows `Multiplier offered on OTH Mod Manager's MODS page`, then `pebble gains x3`; the page shows Pebble Multiplier (CLIENT) with its Mod switch and a Multiplier row at X2 to X10; `Multiplier changed` lines from x3 up to x10, `x10 -> x1`, and back steps such as `x3 -> x2`.
 
+- In the game, played by the user with the build of `0a91537` (after the review's fixes): `Multiplier offered on OTH Mod Manager's MODS page`, `pebble gains x4`, then `Multiplier changed: x4 -> x3`, `x3 -> x2` from the row, then `Pebbles +15 x2 = +30`; no warning of the plugin.
+
 ## Not verified
 
-- The greyed row, the ignored position and the logged draw failure, added after the review: no level reaches them (the tests never load OTH.Core, the integration level is absent), and the build of `74a07c4` the user played predates them.
-- A multiplied gain with the menu's value: no `Pebbles +N` line in the log of that session yet.
+- The greyed row, the ignored position and the logged draw failure, added after the review: no level reaches them (the tests never load OTH.Core, the integration level is absent), and none of their cases arose in the game.
 - The game without OTH Mod Manager: would switch off the user's other OTH Mod Manager mods for one launch. The code path is the `ContainsKey` check before any call into `OthCoreMenu`.
 - The ON/OFF switch on the MODS page: needs a restart.
