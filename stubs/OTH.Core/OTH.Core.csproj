@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A compile-time stand-in for OTH Mod Manager's OTH.Core.dll, declaring only the members the plugin
+       calls (ADR-005). Never shipped: the game's copy is loaded at run time. Its version stays 0.0.0.0, so
+       the runtime accepts whichever OTH.Core is installed. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OTH.Core</AssemblyName>
+    <RootNamespace>OverTheHillPlus</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <!-- The shape mirrors a third-party API (public fields, a nested static class): it is not ours to fix. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+</Project>

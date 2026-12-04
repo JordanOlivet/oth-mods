@@ -13,6 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Compile-time only: OTH Mod Manager provides the real OTH.Core.dll at run time, when installed (ADR-005). -->
+    <ProjectReference Include="../../stubs/OTH.Core/OTH.Core.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="OTH.PebbleMultiplier.Tests" />
   </ItemGroup>
 
