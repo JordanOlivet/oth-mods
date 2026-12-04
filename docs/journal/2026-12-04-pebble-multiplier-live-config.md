@@ -25,7 +25,10 @@
 
 - Unit tests: 13 passed. `UsesOneForAMultiplierBelowOne` was seen failing with `EffectiveMultiplier` first written as `=> configured` (the cases 0 and -3 failed).
 
+- In the game, played by the user with the build of `ced59f8`: `Multiplier = 2` changed to 3 and saved while the game ran. `LogOutput.log` shows, in order: `Cannot reload ...oth.pebblemultiplier.cfg, the multiplier stays as it was until the next save: The process cannot access the file ... because it is being used by another process.` (the editor still held the file: the review's first fix caught it), then `Multiplier changed: x2 -> x3` (a later event of the same save), then `Pebbles +15 x3 = +45`.
+- One launch before that froze after the click on Solo: Windows logged "Application Hang" at 02:21:38. OTH Mod Manager's debug log placed the main thread in the game's own code, the plugin's configuration file had not been written since the start, and the plugin logged no reload. The next launch loaded the save. Freezes of 8 s at start and at exit appear in earlier sessions too.
+
 ## Not verified
 
-- The change in the game: waits for the user's test.
-- The two review fixes: no level reaches them (the tests never load BepInEx, the integration level is absent), and a locked or replaced file was not reproduced in the game. Verified by reading be.788's `ConfigFile` and `ConfigEntry<T>`.
+- The second review fix (a save that fails inside the reload, losing `SettingChanged`): no level reaches it (the tests never load BepInEx, the integration level is absent), and it was not reproduced in the game. Verified by reading be.788's `ConfigFile` and `ConfigEntry<T>`.
+- The cause of the freeze on Solo: not found; nothing points to the plugin.
