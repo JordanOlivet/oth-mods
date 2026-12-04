@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Threading;
 using BepInEx.Logging;
 using HarmonyLib;
 
@@ -12,13 +13,20 @@ namespace OTH.PebbleMultiplier;
 internal static class MoneyPatch
 {
     private static int multiplier = 1;
+
+    /// <summary>Set from the configuration, on a thread pool thread when the file is reloaded.</summary>
+    public static int Multiplier
+    {
+        get => Volatile.Read(ref multiplier);
+        set => Volatile.Write(ref multiplier, value);
+    }
+
     private static ManualLogSource? log;
     private static PropertyInfo? managerInstance;
     private static PropertyInfo? moneyItemId;
 
-    public static void Apply(Harmony harmony, int factor, ManualLogSource logSource)
+    public static void Apply(Harmony harmony, ManualLogSource logSource)
     {
-        multiplier = factor;
         log = logSource;
         Type manager = GameType("PlayerInventoryManager");
         managerInstance = AccessTools.Property(manager, "Instance")
@@ -49,10 +57,11 @@ internal static class MoneyPatch
                 return;
             }
             uint money = (uint)moneyItemId!.GetValue(manager)!;
-            int multiplied = PebbleMath.CountToAdd(itemId, money, profile is not null, count, multiplier);
+            int factor = Multiplier;
+            int multiplied = PebbleMath.CountToAdd(itemId, money, profile is not null, count, factor);
             if (multiplied != count)
             {
-                log!.LogInfo($"Pebbles +{count} x{multiplier} = +{multiplied}");
+                log!.LogInfo($"Pebbles +{count} x{factor} = +{multiplied}");
                 count = multiplied;
             }
         }
