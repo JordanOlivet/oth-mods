@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace OTH.CoDriver.Core;
+
+/// <summary>
+/// Runs the commands of the inbox in order, one reply each. A command that waits (a wait, a capture being
+/// written) holds the ones after it until it answers.
+/// </summary>
+internal sealed class Runner
+{
+    public const double DefaultWaitTimeoutSeconds = 10;
+    public const double ScreenshotTimeoutSeconds = 10;
+    // A wait reads the game at most this often: a UI lookup walks every object of the scene.
+    public const double WaitPollSeconds = 0.1;
+
+    private static readonly Regex ShotName = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant);
+
+    private readonly IGameProbe probe;
+    private readonly string shotsFolder;
+    private readonly Queue<Command> queue = new();
+    private Command? waiting;
+    private Func<double, Reply?>? poll;
+
+    public Runner(IGameProbe probe, string shotsFolder)
+    {
+        this.probe = probe;
+        this.shotsFolder = shotsFolder;
+    }
+
+    /// <summary>Commands not answered yet, the waiting one included.</summary>
+    public int Pending => queue.Count + (waiting == null ? 0 : 1);
+
+    /// <summary>Queues the commands of one file's lines, numbered from 1; blank lines and comments are skipped.</summary>
+    public void Enqueue(string file, IReadOnlyList<string> lines)
+    {
+        for (int index = 0; index < lines.Count; index++)
+        {
+            Command? command = Command.Parse(file, index + 1, lines[index]);
+            if (command != null)
+            {
+                queue.Enqueue(command);
+            }
+        }
+    }
+
+    /// <summary>Runs what can run at <paramref name="nowSeconds"/>, and gives the outbox lines of the answered commands.</summary>
+    public IReadOnlyList<(Command Command, Reply Reply)> Tick(double nowSeconds)
+    {
+        var answered = new List<(Command, Reply)>();
+        while (true)
+        {
+            if (waiting != null)
+            {
+                Reply? reply = Guard(() => poll!(nowSeconds));
+                if (reply == null)
+                {
+                    return answered;
+                }
+                answered.Add((waiting, reply));
+                waiting = null;
+                poll = null;
+            }
+            if (queue.Count == 0)
+            {
+                return answered;
+            }
+            Command next = queue.Dequeue();
+            Reply? immediate = Guard(() => Start(next, nowSeconds));
+            if (immediate != null)
+            {
+                answered.Add((next, immediate));
+            }
+            else
+            {
+                waiting = next;
+            }
+        }
+    }
+
+    // A command that throws answers with the exception's message, so a script sees why it failed.
+    private static Reply? Guard(Func<Reply?> step)
+    {
+        try
+        {
+            return step();
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or FormatException)
+        {
+            return Reply.Failure(exception.Message);
+        }
+    }
+
+    // The reply of a command that answers at once, or null after setting the poll of one that waits.
+    private Reply? Start(Command command, double nowSeconds)
+    {
+        IReadOnlyList<string> words = command.Words;
+        switch (command.Verb)
+        {
+            case "state" when words.Count == 0:
+                return Reply.Success(probe.State());
+            case "ui" when words.Count > 0:
+                return Reply.Success(probe.Ui(string.Join(' ', words)));
+            case "screenshot" when words.Count == 1:
+                return StartScreenshot(words[0], nowSeconds);
+            case "wait" when words.Count == 2 && words[0] == "seconds":
+                return StartWaitSeconds(words[1], nowSeconds);
+            case "wait" when words.Count >= 3 && words[0] == "until":
+                return StartWaitUntil(words, nowSeconds);
+            default:
+                return Reply.Failure($"unknown command or wrong use: {command.Text}");
+        }
+    }
+
+    private Reply? StartScreenshot(string name, double nowSeconds)
+    {
+        if (!ShotName.IsMatch(name))
+        {
+            return Reply.Failure($"a capture name holds letters, digits, '.', '-' and '_' only: {name}");
+        }
+        string path = Path.Combine(shotsFolder, name + ".png");
+        probe.StartScreenshot(path);
+        double deadline = nowSeconds + ScreenshotTimeoutSeconds;
+        var fields = new Dictionary<string, object?> { ["path"] = path };
+        poll = now =>
+        {
+            if (probe.ScreenshotWritten(path))
+            {
+                return Reply.Success(fields);
+            }
+            return now >= deadline
+                ? Reply.Failure($"the capture was not written after {ScreenshotTimeoutSeconds} s", fields)
+                : null;
+        };
+        return null;
+    }
+
+    private Reply? StartWaitSeconds(string seconds, double nowSeconds)
+    {
+        if (!StatePath.TryParseNumber(seconds, out double duration) || duration < 0)
+        {
+            return Reply.Failure($"wait seconds takes a number of seconds, 0 or more: {seconds}");
+        }
+        double end = nowSeconds + duration;
+        poll = now => now >= end ? Reply.Success() : null;
+        return null;
+    }
+
+    private Reply? StartWaitUntil(IReadOnlyList<string> words, double nowSeconds)
+    {
+        WaitCondition condition = WaitCondition.Parse(words);
+        double deadline = nowSeconds + condition.TimeoutSeconds;
+        double nextRead = nowSeconds;
+        poll = now =>
+        {
+            if (now < nextRead && now < deadline)
+            {
+                return null;
+            }
+            nextRead = now + WaitPollSeconds;
+            IReadOnlyDictionary<string, object?> fields = Read(condition, out string fieldPath);
+            if (StatePath.Matches(fields, fieldPath, condition.Expected, out string actual))
+            {
+                return Reply.Success(fields);
+            }
+            if (now >= deadline)
+            {
+                string waited = condition.TimeoutSeconds.ToString(CultureInfo.InvariantCulture);
+                return Reply.Failure($"{condition.Path} is {actual}, not {condition.Expected}, after {waited} s", fields);
+            }
+            return null;
+        };
+        return null;
+    }
+
+    // The reply a condition reads, and the path to its value within it.
+    private IReadOnlyDictionary<string, object?> Read(WaitCondition condition, out string fieldPath)
+    {
+        if (condition.UiObject != null)
+        {
+            fieldPath = condition.UiField!;
+            return probe.Ui(condition.UiObject);
+        }
+        fieldPath = condition.Path;
+        return probe.State();
+    }
+}
