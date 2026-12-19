@@ -80,13 +80,13 @@ internal static class PrefabReader
     }
 
     /// <summary>
-    /// The lowest corner of the body's colliders: those under the child named "Collider", or else every collider of
-    /// the car outside its "Axles"; null when there is none.
+    /// The lowest corner of the body's colliders: those under the root's own child named "Collider", or else every
+    /// collider of the car outside its "Axles"; null when there is none. Only the root's child counts: cosmetic parts
+    /// such as the spare wheel carry a "Collider" of their own deeper down.
     /// </summary>
     private static double? BodyBottom(GameObject prefab, Transform root)
     {
-        Transform? colliderRoot = prefab.GetComponentsInChildren<Transform>(true)
-            .FirstOrDefault(child => child.name == ColliderChildName);
+        Transform? colliderRoot = root.Find(ColliderChildName);
         GameObject searched = colliderRoot is null ? prefab : colliderRoot.gameObject;
         IEnumerable<LocalPoint> corners = searched.GetComponentsInChildren<Collider>(true)
             .Where(collider => !collider.isTrigger && (colliderRoot is not null || !UnderAxles(collider.transform, root)))
