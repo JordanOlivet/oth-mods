@@ -9,7 +9,8 @@
     uv run tools/codriver.py --timeout 300 <file>             # a longer run (120 s by default)
 
 The game folder is OTH_GAME_FOLDER, or the Steam path. Each reply is printed as its JSON line. Exit code 0
-when every command answered ok, 1 when one failed or the run timed out, 2 when the game never took the file.
+when every command answered ok, 1 when one failed or the run timed out, 2 when the game never took the file
+or its process ended.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ import json
 import os
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 STEAM_GAME = Path(r"C:\Program Files (x86)\Steam\steamapps\common\over the hill")
@@ -61,7 +63,10 @@ def replies(outbox: Path, start: int, file_name: str):
         yield None
 
 
-def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = TAKE_DEADLINE_SECONDS) -> int:
+def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = TAKE_DEADLINE_SECONDS,
+        alive: Callable[[], bool] | None = None) -> int:
+    """Sends the lines and prints their replies. `alive` says whether the game's process still runs, when the
+    caller knows it: the wait then ends as soon as the game is gone."""
     expected = commands_of(lines)
     if expected == 0:
         print("codriver: no command to send")
@@ -82,6 +87,10 @@ def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = T
             if elapsed > timeout:
                 print(f"codriver: timed out after {timeout:g} s, {answered} of {expected} replies")
                 return 1
+            if alive is not None and not alive():
+                sent.unlink(missing_ok=True)
+                print(f"codriver: the game's process ended, {answered} of {expected} replies")
+                return 2
             time.sleep(POLL_SECONDS)
             continue
         print(json.dumps(reply, ensure_ascii=False))
