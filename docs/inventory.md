@@ -27,18 +27,19 @@ What is installed in the game folder of this machine, where each mod comes from,
 | Fast Travel | 0.10.0 | Winters | Nexus [89](https://www.nexusmods.com/overthehill/mods/89) | nothing missing | no | none; as Wet World |
 | Improved Engine Sounds | 0.1.0 | Hansenbansen | Nexus [131](https://www.nexusmods.com/overthehill/mods/131) | nothing missing | no | none; the page asks before a change |
 | Elevation | 0.1.0 | letulip | Nexus [127](https://www.nexusmods.com/overthehill/mods/127) | nothing missing | no | none; the page asks before a change |
-| Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([123](https://www.nexusmods.com/overthehill/mods/123)) | Nexus [168](https://www.nexusmods.com/overthehill/mods/168) | nothing missing; one reflection call not checked | no | none; both pages ask before a change |
+| Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([123](https://www.nexusmods.com/overthehill/mods/123)) | Nexus [168](https://www.nexusmods.com/overthehill/mods/168) | nothing missing; one reflection call not checked | no (R-11 tests with it) | none; both pages ask before a change |
 | OTH.PebbleMultiplier | 0.1.0 | this repository | `src/OTH.PebbleMultiplier` | nothing missing | ours | MIT |
-| Gunther's Performance Plus | 0.11.8-mp-beta1 | GoblinSlayerMods, updating Juke45's ([39](https://www.nexusmods.com/overthehill/mods/39)) | Nexus [154](https://www.nexusmods.com/overthehill/mods/154) | disabled after a trial | R-10 | none; both pages ask before a change |
+| Gunther's Performance Plus | 0.11.8-mp-beta1 | GoblinSlayerMods, updating Juke45's ([39](https://www.nexusmods.com/overthehill/mods/39)) | Nexus [154](https://www.nexusmods.com/overthehill/mods/154) | disabled after a trial | to settle (R-10) | none; both pages ask before a change |
 | Over the Hill Unlimited | 0.4.5 | t04glovern | Nexus [9](https://www.nexusmods.com/overthehill/mods/9), <https://github.com/t04glovern/over-the-hill-unlimited> | disabled after a trial; 0.4.6 out | R-10 | MIT on GitHub; the page asks before a change |
-| QuickShift | 0.1.0 | LaValle00 | Nexus [169](https://www.nexusmods.com/overthehill/mods/169) | disabled after a trial | R-10 | none; the page asks before a change |
-| Salochi cars: Accessory Editor, Baja Bug, 4Runner, Tacoma TRD Pro | 1.1.1, 1.0.0, 0.1.1, 0.2.0 | Salochi | Nexus [137](https://www.nexusmods.com/overthehill/mods/137), <https://github.com/Salochi/oth-cars> | disabled after a trial | R-10 | MIT; the car models CC BY 4.0 (LagzDesign, 3DDomino, sadiqminhas), credit required |
-| Salochi fixes: Shift Fix, Winch Fix | 1.0.1, 1.0.0 | Salochi | Nexus [143](https://www.nexusmods.com/overthehill/mods/143), <https://github.com/Salochi/oth-salochi-fixes> | disabled after a trial | R-10 | MIT; the page asks for a link rather than a re-upload |
+| QuickShift | 0.1.0 | LaValle00 | Nexus [169](https://www.nexusmods.com/overthehill/mods/169) | disabled after a trial | to settle (R-10) | none; the page asks before a change |
+| Salochi cars: Accessory Editor, Baja Bug, 4Runner, Tacoma TRD Pro | 1.1.1, 1.0.0, 0.1.1, 0.2.0 | Salochi (GitHub owner) | Salochi Launcher, Nexus [137](https://www.nexusmods.com/overthehill/mods/137); <https://github.com/Salochi/oth-cars> | disabled after a trial | to settle (R-10) | MIT; the car models CC BY 4.0 (LagzDesign, 3DDomino, sadiqminhas), credit required |
+| Salochi fixes: Shift Fix, Winch Fix | 1.0.1, 1.0.0 | Salochi (GitHub owner) | Nexus [143](https://www.nexusmods.com/overthehill/mods/143), <https://github.com/Salochi/oth-salochi-fixes> | disabled after a trial | to settle (R-10) | MIT; the page asks for a link rather than a re-upload |
 
 ## Notes
 
 - The MelonLoader mods are in `Mods/`, the BepInEx ones in `BepInEx/plugins/` (Salochi's in `BepInEx/plugins/Salochi/`); a disabled one is renamed `*_disabled`.
 - Winters' four DLLs declare the author "Johnathan"; QuickShift's "Spencer"; Upgrade Refund's the template's "you". The table gives the pages' names, which a rework credits.
+- Salochi Core is a fork of OverTheHillPlus by legomaster188, MIT, <https://github.com/legomaster188/OverTheHillPlus-QoL>: a rework of it credits both.
 - Salochi Core's installed copy is patched locally for issue Salochi/oth-cars#1, still open; the patch is not shared. OTH.PebbleMultiplier's menu row needs it until the ModConfigurator rework (ADR-007, R-6).
 - Upgrade Refund's update was made by disassembling panlat's DLL, its page says; Gunther's Performance Plus' by an AI from Juke45's source.
 - `BepInEx/config/com.bepis.bepinex.configurationmanager.cfg` is left from a trial of BepInEx's Configuration Manager, whose DLL is gone.
