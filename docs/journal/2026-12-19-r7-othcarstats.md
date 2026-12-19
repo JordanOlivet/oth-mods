@@ -135,3 +135,10 @@ The implementing session never saw the original's code; it started at E.1 from t
 - Verified in the game on 2026-12-19 22:48, the user navigating: `uv run tools/codriver.py tests/e2e/e3-codriver-base.cmd` gave 6 replies, 0 failed. `state` in the main menu: scene `2_MainMenu`, top state `StateMainMenu`, 60 fps, 3840x2160. `ui OTH.NoSuchObject`: `exists: false`. `wait until 300 merchant.open true` answered when the user opened the mechanic menu: scene `FusionLevelLoader`, top state `StateMerchantMenu`, `context: MerchantMenu(Clone)`, `subMenu: SelectVehicle`, `garage: true`, `focused: true`. Both captures were written (3840x2160 PNG, about 9 MB), and the menu capture shows the garage's vehicle screen. Then `ui MerchantMenu(Clone)`: active, rect 0,0 3840x2160, every text under it with its path (`Title` = `Personnalisations`, price texts), and `subMenu` followed the user to `CosmeticUpgrades`.
 - The mod's `Update`: mean 0.013 ms over 518 frames in the main menu (worst 1.078 ms), mean 0.025 ms over 2,955 frames to the menu (worst 25.33 ms, a single frame, during the scene load or the take of a command file: not told apart).
 - The log showed no error of OTH.CoDriver, but two Il2CppInterop warnings at load: the `Driver` property of the injected component has a managed type Il2Cpp cannot expose. It is now marked `[HideFromIl2Cpp]`; not verified in the game yet (the new DLL is copied at the next game close).
+
+### Session close (2026-12-19)
+
+- Commits: `e1317f4` (E.1, ADR-012), `d17dbc6` (E.2, the build), `20dc5d6` (E.3, OTH.CoDriver's base), `d0a7d85` (E.3, `[HideFromIl2Cpp]` on the component's driver).
+- Not verified: the Il2CppInterop warnings gone at load (`d0a7d85`): the game was running, so the game's `BepInEx/plugins/OTH.CoDriver.dll` is still the build of `20dc5d6`. Copy the new one at the next session's start, the game closed, and read the load lines.
+- Not done yet: the review of the branch's diff, planned at E.11 before the PR. `STATUS.md` is rewritten at E.11 too, when the rework's state changes.
+- Next: E.4, OTH.GarageStatistics's core, from the spec's sections 6.9 to 6.11.
