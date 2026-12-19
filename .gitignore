@@ -25,4 +25,5 @@ Thumbs.db
 /.claude/*
 !/.claude/skills/
 .claude/skills/**/.ledger.jsonl
+.claude/skills/**/.ledger.jsonl.lock
 .claude/skills/**/.sidecar.json

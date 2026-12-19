@@ -1,0 +1,20 @@
+---
+name: clean-room-mod-rework
+description: Use when reworking a BepInEx mod clean-room from a spec.
+category: mod-rework
+---
+
+# Clean-room mod rework
+
+Rework an abandoned mod from its observed behavior: a reading session writes a spec with no line of code, and a session that never saw the original writes the mod from that spec alone.
+
+1. Reading session: decompile the original DLL in the scratchpad only. Write `docs/specs/NAME.md` with the behavior, the settings, the formulas and the game members the mod touches. The spec holds no code and no decompiled snippet.
+2. The user reads the spec and signs it off before anything is implemented.
+3. Implementing session: work from the spec only. Do not open the decompiled code or the scratchpad.
+4. The original DLL and decompiled code never enter the repository.
+5. Rework even when the original is MIT: some authors' pages ask permission before a fork.
+6. Each rework has its own name. Its README credits the original as its inspiration, with a link.
+7. The spec covers the whole mod. The first release ships the features the players use, tested in the game; the rest follows in later releases, each tested.
+8. Each rework is a native BepInEx plugin, released on its own GitHub release.
+
+ADR-010 holds this rule; it superseded ADR-004's "its code is never read". Source: journal 2026-12-19-direction.
