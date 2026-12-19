@@ -30,7 +30,8 @@
 - An agent without this session's context reviewed the branch: no blocking defect, three minor findings, all fixed in the commits they belong to: the old roadmap IDs in two imported journals' titles now say so, ADR-007 says why a decision dated 2026-12-04 amends ADR-002, and the README says how to play a test of the mod.
 - The DLL built here and the one built from the old repository's `main` (`ff395b3`), decompiled with ilspycmd 11.2 against the OTH.Core stub, differ only in `AssemblyInformationalVersion`, which carries the source commit.
 
+- After the merge (pull request 1, CI green on its head): the old repository's README points to oth-mods (its last commit), and `gh repo view JordanOlivet/OTH.PebbleMultiplier --json isArchived` gives `true`.
+
 ## Not verified
 
 - The DLL built here in the game: its code is the one installed and tested on 2026-12-04, which loaded without an error on 2026-12-19.
-- The archive of the old repository: after the merge.
