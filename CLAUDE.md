@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-oth-mods keeps the Over the Hill mods the user plays with a friend working across game updates: one repository holding every maintained mod as a BepInEx 6 IL2CPP plugin, the tools that find what a game update broke, and the inventory of the installed mods (ADR-001). Mods whose authors stopped updating them are rewritten here from their behavior, never from their code, so the result can be shared and published (ADR-004). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 11 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788, without any game assembly (ADR-002). License: MIT. The repository is private for now; it is meant to be publishable as it stands.
+oth-mods is a workspace to rework the Over the Hill mods nobody maintains, so the user and a friend can keep playing with them across game updates. It is not a modpack: it holds the mods written here, each a native BepInEx 6 IL2CPP plugin, the tools that find what a game update broke, a test mod that drives the game from command files (ADR-011), and the inventory of the installed mods (ADR-001). A third-party mod is reworked as soon as it bothers the two players, in a clean room: a reading agent writes `docs/specs/<mod>.md` from its code, the user reads it, and a session that never saw that code writes the rework from the spec alone (ADR-010). Each rework ends with a GitHub release: the DLLs built here, and an install note linking the third-party mods still used (ADR-009). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 11 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788, without any game assembly (ADR-002). License: MIT. The repository is private until the first release (R-9), then public: everything in it must be publishable as it stands.
 
 Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`, the plan of the subject in progress (`docs/plans/`). Talk to the user in French; code, comments and docs in English.
 
@@ -26,7 +26,7 @@ Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user
 |-------|---------|------------|
 | unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core, and the missing members tool on assemblies its tests compile | yes |
 | integration | absent: the only seam is the game's IL2CPP runtime, which cannot run outside the game. The end-to-end test stands in. | no |
-| end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. | no: needs the game, a window and a GPU |
+| end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. From R-7, scripts drive the game through the test mod (ADR-011), and the user still plays a control pass. | no: needs the game, a window and a GPU |
 
 ## Hot paths
 
@@ -41,6 +41,7 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 - OTH.PebbleMultiplier: `PebbleMath` is its core (the count to add); `MoneyPatch` is the Harmony prefix on `PlayerInventory.AddItem(uint, int, bool, bool, ProfileSave)` (ADR-005); `ConfigWatcher` reloads the configuration file when it is saved (ADR-006); `OthCoreMenu` is its row on OTH Mod Manager's MODS page and the only code that references `stubs/OTH.Core` (ADR-007).
 - `tools/check.py`: the check (ADR-003).
 - `tools/MissingMembers/`: the missing members tool (ADR-008). Pure core: `NameMapper` (MelonLoader's `Il2Cpp` names onto BepInEx's), `GameIndex` and `Checker`; Cecil readers: `GameIndexReader` (the interop), `ModScanner`, `HarmonyPatches`, `ReflectionCallScanner` (follows the IL stack) and `ReflectionTargets` (what the constants passed to `AccessTools`, `Type.GetType` and `System.Type`'s lookups name). Tested in `tests/MissingMembers.Tests` on assemblies Roslyn compiles in a temporary game folder.
+- `docs/specs/<mod>.md`: a third-party mod's clean-room spec, its behavior without its code (ADR-010).
 - `docs/inventory.md`: the installed mods, their source, license, state after the last game update, and what is done about each (R-4).
 
 ## Departures from the global rules
@@ -51,7 +52,8 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 
 - Restoring `BepInEx.Unity.IL2CPP` needs the Samboy feed besides the BepInEx feed (a Cpp2IL development build); both are in `nuget.config`.
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
-- Never commit a game file, an interop assembly, a third-party mod or decompiled code: `.gitignore` refuses every `*.dll` (ADR-002, ADR-004).
+- Never commit a game file, an interop assembly, a third-party mod or decompiled code: `.gitignore` refuses every `*.dll` (ADR-002, ADR-010).
+- A session that read a mod's decompiled code or source, or the reading agent's transcript, never writes that mod's rework: hand the spec to a new session (ADR-010).
 - The game folder is not a repository: mods are built here and copied there.
 - MelonLoader mods name game types with an `Il2Cpp` prefix (assembly `Il2CppFusion.Runtime`, namespace `Il2Cpp` for the global one), and `MelonLoader/Il2CppAssemblies` is stale: MelonBridge runs them on BepInEx's interop, so check them against `BepInEx/interop`.
 - Il2CppInterop's `XrefScanner.UsedBy` misses callers: it listed no reward among `AddItem`'s callers, yet meteorites and point of interest rewards call it. Trust a run in the game over a static scan.
