@@ -17,7 +17,7 @@ What is installed in the game folder of this machine, where each mod comes from,
 | ModConfigurator | 0.9.0 | Probastian | broken: 1 member | MIT on GitHub up to 0.7.2; Nexus asks permission | R-6, pack links |
 | OTHCarStats | 1.0.1 | KoZi | broken: 2 members | MIT file in the archive, no public source; Nexus asks permission | R-7, pack links |
 | Performance Fixes | 0.3.1 | Hansenbansen | one feature broken | none, Nexus asks permission | R-8, pack links |
-| Salochi Core | 1.5.3 | Salochi | 11 members changed, patched locally | MIT, public source | R-14, pack links |
+| Salochi Core | 1.5.3 | Salochi | 11 members changed, patched locally | MIT, public source; the page asks for a link rather than a re-upload | R-14, pack links |
 | Better Shadows | 0.10.2 | Winters | nothing missing | none, "ask before reusing or re-uploading" | kept, pack links |
 | Dynamic Weather | 0.15.1 | Winters | nothing missing | same | kept, pack links |
 | Fast Travel | 0.10.0 | Winters | nothing missing | same | kept, pack links |
@@ -30,8 +30,8 @@ What is installed in the game folder of this machine, where each mod comes from,
 ## Loaders
 
 - **BepInEx** 6.0.0-be.788 (commit `5b766a3`), the loader every mod runs on. LGPL-2.1, <https://github.com/BepInEx/BepInEx>. Its license allows the pack to ship it unchanged, with its license.
-- **MelonBridge** 0.1.0, `BepInEx/plugins/MelonBridge/`: runs the MelonLoader mods on BepInEx. The user's own, MIT, <https://github.com/JordanOlivet/MelonBridge>. Its `MelonLoader.dll` is MelonBridge's implementation of the MelonLoader API, built from the same commit (`170255a`), not LavaGang's. `Tomlet.dll` 6.2.0 is SamboyCoding's TOML library, MIT, <https://github.com/SamboyCoding/Tomlet>.
-- **MelonLoader** 0.7.x by LavaGang (Apache-2.0), still in the game folder (`MelonLoader/`, `version.dll`) but turned off (`disable = true` in `UserData/Loader.cfg`): MelonBridge runs the mods in `Mods/` instead.
+- **MelonBridge** 0.1.0, `BepInEx/plugins/MelonBridge/`: runs the MelonLoader mods on BepInEx. The user's own, MIT, <https://github.com/JordanOlivet/MelonBridge> (a private repository on 2026-12-19: it has to be public before the pack links to it or ships it). Its `MelonLoader.dll` is MelonBridge's implementation of the MelonLoader API, built from the same commit (`170255a`), not LavaGang's. `Tomlet.dll` 6.2.0 is SamboyCoding's TOML library, MIT, <https://github.com/SamboyCoding/Tomlet>.
+- **MelonLoader** 0.7.3 by LavaGang (Apache-2.0), still in the game folder (`MelonLoader/`, `version.dll`) but turned off (`disable = true` in `UserData/Loader.cfg`): MelonBridge runs the mods in `Mods/` instead.
 
 ## Broken by the 2026-12-17 update
 
@@ -71,9 +71,9 @@ What is installed in the game folder of this machine, where each mod comes from,
 
 - **File**: `BepInEx/plugins/Salochi/OTH.Core.dll`, BepInEx. `[BepInPlugin]`: `com.oth.core`, "OTH Mod Manager" 1.5.3. Installed by the Salochi Launcher (`.salochi-installed.json`).
 - **Source**: Nexus Mods page 140, "Salochi Core", by SalochiOTH, last updated 2026-11-12. Source at <https://github.com/Salochi/oth-cars>; releases at <https://github.com/Salochi/oth-salochi-launcher>. A fork of OverTheHillPlus by legomaster188, <https://github.com/legomaster188/OverTheHillPlus-QoL>.
-- **Permissions**: MIT, and the page invites use and modification, asking that a modified version shared get a different name. OverTheHillPlus is MIT as well.
+- **Permissions**: MIT, and the page invites use and modification, asking that a modified version shared get a different name. It also asks: "Please link to this page or the Salochi Launcher rather than re-uploading", so that players' copies stay up to date. OverTheHillPlus is MIT as well.
 - **State**: the installed copy is patched locally with Mono.Cecil for issue Salochi/oth-cars#1 (open, no answer on 2026-12-19); `OTH.Core.dll.bak-profile-name` is a backup taken before one of those patches. It still uses 11 game members that changed (journal 2026-12-19-missing-members-tool). OTH.PebbleMultiplier's row on its MODS page depends on it (ADR-007).
-- **Done**: R-14. Its license allows a fork under another name. The pack links to page 140; the local patch is not shared (ADR-004).
+- **Done**: R-14. Its license allows a fork under another name. The pack links to page 140, as the page asks; the local patch is not shared (ADR-004).
 
 ## Loaded without an error
 
@@ -95,7 +95,7 @@ None was played since the update.
 Renamed `*_disabled` after a trial; each is settled in R-10.
 
 - **Gunther's Performance Plus**: `Mods/OTH.GunthersPlus.dll_disabled`, "Gunther's Performance Plus" 0.11.8-mp-beta1, author field "Custom local mod". Nexus page 154, "updated Gunther's performance plus", by GoblinSlayerMods, 2026-11-23, an update made with AI from the source of page 39, "Gunther's Performance Plus", by Juke45, 2026-11-01. No license; both pages ask permission to modify and forbid an upload elsewhere.
-- **Over the Hill Unlimited**: `Mods/OverTheHillUnlimited.MelonLoader.dll_disabled`, 0.4.5 by t04glovern. Source <https://github.com/t04glovern/over-the-hill-unlimited>, MIT, 0.4.5's commit public; 0.4.6 released 2026-11-14. Nexus page 9 asks permission to modify and forbids an upload elsewhere.
-- **QuickShift**: `Mods/QuickShift.dll_disabled`, "QuickShift" 0.1.0, author field "Spencer". Nexus page 169, by LaValle00, 2026-11-30. No license; the page asks permission to modify and forbids an upload elsewhere.
-- **Salochi cars**: `BepInEx/plugins/Salochi/`, Accessory Editor 1.1.1, Baja Bug 1.0.0, 4Runner (4th gen) 0.1.1, Tacoma TRD Pro (3rd gen) 0.2.0. Source <https://github.com/Salochi/oth-cars>, MIT; the car models are CC BY 4.0 by LagzDesign, 3DDomino and sadiqminhas (Sketchfab), credit required (Nexus page 137, Salochi Launcher).
-- **Salochi fixes**: Shift Fix 1.0.1 and Winch Fix 1.0.0, same folder. Nexus page 143, "Salochi Fixes", source <https://github.com/Salochi/oth-salochi-fixes>, MIT.
+- **Over the Hill Unlimited**: `Mods/OverTheHillUnlimited.MelonLoader.dll_disabled`, 0.4.5 by t04glovern. Source <https://github.com/t04glovern/over-the-hill-unlimited>, MIT, 0.4.5's commit public; 0.4.6 released 2026-11-14. Nexus page 9 asks permission to modify and forbids an upload elsewhere: its license and its page disagree (ADR-009). Its `.pdb_disabled` lies beside it.
+- **QuickShift**: `Mods/QuickShift.dll_disabled`, "QuickShift" 0.1.0, author field "Spencer". Nexus page 169, by LaValle00, 2026-11-30; `Mods/README.txt` is its archive's install note. No license; the page asks permission to modify and forbids an upload elsewhere.
+- **Salochi cars**: `BepInEx/plugins/Salochi/`, Accessory Editor 1.1.1, Baja Bug 1.0.0, 4Runner (4th gen) 0.1.1, Tacoma TRD Pro (3rd gen) 0.2.0. Source <https://github.com/Salochi/oth-cars>, MIT; the car models are CC BY 4.0 by LagzDesign, 3DDomino and sadiqminhas (Sketchfab), credit required (Nexus page 137, Salochi Launcher, which asks for a link to it or to the GitHub releases rather than a re-upload).
+- **Salochi fixes**: Shift Fix 1.0.1 and Winch Fix 1.0.0, same folder. Nexus page 143, "Salochi Fixes", source <https://github.com/Salochi/oth-salochi-fixes>, MIT; the page asks for a link rather than a re-upload.
