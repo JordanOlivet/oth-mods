@@ -5,3 +5,8 @@
 - Broken in the installed game, seen in `BepInEx/LogOutput.log` on 2026-12-19: Wet World (`MicroSplatDisplacementUtilities.GetAnimalVerticalOffset` and `CameraTerrainOffset.get_snowDisplacementScale` are gone), OTHCarStats (`InventoryUtility.GetAllMountedParts` is gone), ModConfigurator (`ContextUISettingsMenu.get_InterfaceButton` is gone), Performance Fixes (its remote headlight shadows patch does not install). Salochi Core runs with a local Cecil patch (issue Salochi/oth-cars#1), yet still uses 11 game members that changed (journal 2026-12-19-missing-members-tool). The unidentified Harmony warning, `LightsController.Start` not found, is Performance Fixes'.
 - Loaded without an error on 2026-12-19: Better Shadows, Dynamic Weather, Fast Travel, Elevation, Improved Engine Sounds, Upgrade Refund, OTH.PebbleMultiplier. Not tested in play since the update.
 - After a game update, `dotnet run --project tools/MissingMembers -c Release -- "<game folder>"` lists what each installed mod uses that the game no longer has (R-3, ADR-008); launch the game once first, so BepInEx regenerates its interop.
+- Direction settled with the user on 2026-12-19 (journal 2026-12-19-direction): a public workspace to rework unmaintained mods as native BepInEx plugins, from a clean-room spec, tested with a test mod of our own, released on GitHub one rework at a time; no pack. The docs still speak of a pack until R-15.
+
+## Next
+
+- R-15 first: the ADRs, README, `CLAUDE.md` and roadmap still describe the pack. Then R-4's lighter inventory, then the OTHCarStats rework with the test mod's base.
