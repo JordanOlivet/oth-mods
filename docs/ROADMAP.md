@@ -14,7 +14,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.2.0
 
-- [ ] R-6 Rework ModConfigurator: BepInEx's configuration entries, and MelonPreferences while MelonBridge runs MelonLoader mods; OTH.PebbleMultiplier's row moves there from Salochi Core's MODS page (ADR-007)
+- [ ] R-6 Rework ModConfigurator, and move OTH.PebbleMultiplier's row there (ADR-007)
 
 ## v0.3.0
 
@@ -30,7 +30,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-11 OTH.PebbleMultiplier: test a refund from Upgrade Refund in the game
 - [ ] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
-- [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10: reworked only if its cars come back
+- [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
 
 ## Dropped
 
