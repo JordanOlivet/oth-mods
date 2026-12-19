@@ -5,7 +5,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 ## Pack v0.1.0
 
 - [x] R-1 Repository bootstrap: docs, check, CI
-- [ ] R-2 Move OTH.PebbleMultiplier into this repository, with its history, and archive its old repository
+- [~] R-2 Move OTH.PebbleMultiplier into this repository, with its history, and archive its old repository
 - [ ] R-3 A tool that lists every game member a mod DLL references and is missing from the installed game
 - [ ] R-4 Inventory of the installed mods: author, version, source, license, state, what is done about it
 - [ ] R-5 Restore Wet World (a game method it uses is gone)
