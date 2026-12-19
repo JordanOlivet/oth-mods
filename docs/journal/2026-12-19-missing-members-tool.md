@@ -30,6 +30,7 @@
 - `tools/MissingMembers`, ADR-008: the game index from `BepInEx/interop`, the `Il2Cpp` name mapping, the compiled references, `[HarmonyPatch]` targets (type, name, `MethodType`, argument types), and the constants passed to `AccessTools` and `Type.GetType`, followed through the IL stack. Report on the console, exit code 1 when something is missing.
 - `tests/MissingMembers.Tests`: 34 tests; the Cecil part runs on assemblies Roslyn compiles into a temporary game folder (a game before and after a change, a Harmony stand-in, a mod).
 - README, `CLAUDE.md` (command, architecture, a gotcha on MelonLoader names), ADR index.
+- Merged by rebase in PR 2 (https://github.com/JordanOlivet/oth-mods/pull/2): `43664c8` the tool, `d9e317f` the docs. Found during the work and added to the roadmap: R-14, Salochi Core's changed members.
 
 ## Verified
 
