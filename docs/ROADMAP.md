@@ -9,7 +9,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-3 A tool that lists every game member a mod DLL references and is missing from the installed game
 - [x] R-15 Apply the direction of 2026-12-19 to the docs: ADR-001 amended, a clean-room ADR superseding ADR-004, the test mod's ADR, README, `CLAUDE.md`, the roadmap's sections per release (journal 2026-12-19-direction)
 - [x] R-4 Inventory of the installed mods: source, author, version, state, rework, license (`docs/inventory.md`)
-- [ ] R-16 The game launched by `tools/game.py` stays invisible to the user: it opens under the other windows, never takes the keyboard or mouse focus, never comes to the front; researched and planned before any code (amends ADR-013; journal 2026-12-19-r7-othcarstats, E.5a)
+- [~] R-16 The game launched by `tools/game.py` stays invisible to the user: it runs on a Win32 desktop of its own, with no window, no focus change and nothing in front on the user's (ADR-015 amends ADR-013; journal 2026-12-20-r16-invisible-game). Done on the branch `feat/r7-othcarstats`; remains: R-7's PR, which carries it, and the user's word on what they saw of a run
 - [~] R-7 Rework OTHCarStats from a clean-room spec, with the test mod's base (ADR-010, ADR-011)
 - [ ] R-9 The first release: the install note, the GitHub release, the repository made public (ADR-009)
 
