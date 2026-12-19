@@ -81,7 +81,9 @@ internal sealed class Runner
         }
     }
 
-    // A command that throws answers with the exception's message, so a script sees why it failed.
+    // A command that throws answers with the exception's message, so a script sees why it failed. Any other
+    // exception (the game's own, through the interop) answers too, with its type: unanswered, the command
+    // would be lost and its script would wait to its deadline. The driver logs every failed reply.
     private static Reply? Guard(Func<Reply?> step)
     {
         try
@@ -91,6 +93,10 @@ internal sealed class Runner
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or FormatException)
         {
             return Reply.Failure(exception.Message);
+        }
+        catch (Exception exception)
+        {
+            return Reply.Failure($"{exception.GetType().Name}: {exception.Message}");
         }
     }
 
@@ -103,7 +109,12 @@ internal sealed class Runner
             case "state" when words.Count == 0:
                 return Reply.Success(probe.State());
             case "ui" when words.Count > 0:
-                return Reply.Success(probe.Ui(string.Join(' ', words)));
+                return Reply.Success(probe.Ui(UiPath.Parse(string.Join(' ', words))));
+            case "click" when words.Count > 0:
+                return Reply.Success(probe.Click(UiPath.Parse(string.Join(' ', words))));
+            case "quit" when words.Count == 0:
+                probe.Quit();
+                return Reply.Success();
             case "screenshot" when words.Count == 1:
                 return StartScreenshot(words[0], nowSeconds);
             case "wait" when words.Count == 2 && words[0] == "seconds":
@@ -182,7 +193,7 @@ internal sealed class Runner
         if (condition.UiObject != null)
         {
             fieldPath = condition.UiField!;
-            return probe.Ui(condition.UiObject);
+            return probe.Ui(UiPath.Parse(condition.UiObject));
         }
         fieldPath = condition.Path;
         return probe.State();

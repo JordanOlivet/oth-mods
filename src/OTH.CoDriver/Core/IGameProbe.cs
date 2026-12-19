@@ -12,14 +12,26 @@ internal interface IGameProbe
     IReadOnlyDictionary<string, object?> State();
 
     /// <summary>
-    /// The fields of the <c>ui</c> reply for the object of that name: <c>exists</c>, and when it does,
-    /// <c>active</c>, <c>rect</c>, <c>text</c> (its own text, or null) and <c>texts</c> (every active text under it).
+    /// The fields of the <c>ui</c> reply for the object at that path: <c>exists</c>, and when it does,
+    /// <c>active</c>, <c>rect</c>, <c>path</c> (from its scene's root), <c>components</c> (their type names),
+    /// <c>children</c> (the direct children's names),
+    /// <c>text</c> (its own text, or null) and <c>texts</c> (every active text under it).
     /// </summary>
-    IReadOnlyDictionary<string, object?> Ui(string objectName);
+    IReadOnlyDictionary<string, object?> Ui(UiPath path);
 
     /// <summary>Asks for the next frame to be written to that PNG file, removing an older file of that name.</summary>
     void StartScreenshot(string path);
 
     /// <summary>Whether the capture asked for is written whole.</summary>
     bool ScreenshotWritten(string path);
+
+    /// <summary>
+    /// Plays a click on the active object at that path through the game's UI, and gives the fields of the
+    /// <c>click</c> reply: the object's <c>path</c> and the <c>handler</c> that took the click. Throws an
+    /// <see cref="System.InvalidOperationException"/> with the reason when the object cannot be clicked.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> Click(UiPath path);
+
+    /// <summary>Asks the game to quit once the replies of this frame are written.</summary>
+    void Quit();
 }

@@ -23,7 +23,8 @@ internal sealed class GameProbe : IGameProbe
     public IReadOnlyDictionary<string, object?> State()
     {
         GameStateManager? manager = HybridSingleton<GameStateManager>.Instance;
-        var top = manager?.PeekState();
+        // PeekState throws on an empty stack, as it is while the game starts.
+        var top = manager?.gameStateMachine?.stateStack?.Count > 0 ? manager.PeekState() : null;
         StateMerchantMenu? merchant = top?.TryCast<StateMerchantMenu>();
         return new Dictionary<string, object?>
         {
@@ -59,7 +60,14 @@ internal sealed class GameProbe : IGameProbe
         };
     }
 
-    public IReadOnlyDictionary<string, object?> Ui(string objectName) => UiDump.Of(objectName);
+    /// <summary>Whether a <c>quit</c> command asked the game to quit.</summary>
+    public bool QuitAsked { get; private set; }
+
+    public IReadOnlyDictionary<string, object?> Ui(UiPath path) => UiDump.Of(path);
+
+    public IReadOnlyDictionary<string, object?> Click(UiPath path) => UiClick.On(path);
+
+    public void Quit() => QuitAsked = true;
 
     public void StartScreenshot(string path)
     {

@@ -185,3 +185,24 @@ Plan validated by the user on 2026-12-19, in a session that never saw the origin
 - The path from the main menu to the garage is found with `ui` dumps on a game the tool launched, and written into `tests/e2e/e5a-scale-alone.cmd`.
 - Test levels: unit for `click` and `quit` in `Runner` (on the fake probe); end-to-end: the run of E.5's check alone is the evidence.
 - Risks: the game's buttons may not be Unity `Button`s; intro screens or a profile choice lengthen the path; `Application.Quit` may hang in Fusion (then `stop` kills); the game takes the screen and the sound during a run.
+
+#### Done
+
+- OTH.CoDriver: `click <path>` (`Game/UiClick`: pointer click, else submit, through `ExecuteEvents`; refuses a missing, inactive or non interactable object) and `quit` (the driver calls `Application.Quit` after the frame's replies are written, with a log line). `ui` and `click` take a `UiPath` (`Core/UiPath`): an object's name, then `/`-separated steps down its children, by name or `#n` for the n-th child, because the game's region and area buttons are siblings of one name. The `ui` reply gains `path` (from the scene's root), `components` (type names) and `children` (direct children, inactive ones marked). The plugin sets `Application.runInBackground`, so the game runs unfocused.
+- `tools/game.py` (`launch`, `stop`, `run`, `backup`) as planned, plus the user's asks of this session: the save backup before each launch (26 files, 95.2 MB, about 2 s; the 10 newest kept under `%LOCALAPPDATA%\oth-mods\save-backups`), and the game's window sent behind the others with the focus given back to the user's window. `tools/codriver.py`'s `run` takes a longer take deadline, for the launch.
+- Bug found by the first launch, fixed with its test: a `state` sent while the game starts hit `GameStateManager.PeekState()` on an empty stack, which throws an `Il2CppException`; the runner caught only argument errors, so the exception left `Update` and the command was lost, its script waiting to the deadline. The runner now answers any exception as a failed reply with its type (`AnswersACommandTheGameFailsUnexpectedlyAndGoesOn`), and `State()` reads `gameStateMachine.stateStack.Count` before peeking. It sits in the same commit as the commands: the two touch the same lines.
+- `tasklist` writes in the console's code page (`Information : aucune tâche...`): read as `oem`.
+- Tests: 62 CoDriver tests (16 new). Each new one was seen failing: the three click and quit facts before the code; the unexpected exception test before the fix; the wrong argument cases and the `UiPath` tests by two batches of planted bugs in `Runner` and `UiPath`, then restored.
+
+#### Verified in the game (2026-12-19, 23:32 to 23:47, without the user)
+
+- `launch`: ready after 7 to 11 s (the `state` reply, scene `0_Entry`). `stop`: `quit` answered, the game closed within 4 s, `Quitting the game, as a quit command asked` in the log.
+- The focus: after a launch and a navigation, the foreground window was the user's (Orca). Windows refused the first hand-back (taken during the splash), the second, once the game was ready, went through.
+- The path found with `ui` and `click`, every click answered by `pointerClick` on the game's `UIButtonSelector`: main menu (`StateMainMenu`, `MainMenu(Clone)`) → `click Button - Singleplayer` → region (`StateRegionSelectionMenu`) → `click RegionSelectionMenu(Clone)/Viewport/#0` (the Valhallas) → area (`StateAreaSelectionMenu`) → `click AreaSelectionMenu(Clone)/Viewport/#0` (Emerald Lake) → the game loads `FusionLevelLoader` and shows the lobby (`StateLobbyMenu`, `LobbyMenu(Clone)`, "Préparatifs").
+- The lobby opens the garage with a key, F on the keyboard and Y on the gamepad (the user's word), shown as `LabelsGroup/BindingWithLabel_1` "Garage": a label with no click handler. The key reaches `StateLobbyMenu.GarageButtonPressed()` through the Input System. A click cannot go further: the next step needs a decision (below).
+
+#### Open: the last step to the garage
+
+- (a) A `key <name>` command that queues a key press in Unity's Input System (not the operating system's input), so the game's own binding runs: the player's path. Risk: the interop's generic `QueueStateEvent`/`InputState.Change` calls.
+- (b) A command that calls the top state's `GarageButtonPressed()`: simple, but it skips the binding, which ADR-013 rejected for reaching a screen.
+- Either amends ADR-013 with a new ADR. Then `tests/e2e/e5a-scale-alone.cmd` and its `game.py run`.

@@ -13,6 +13,7 @@ internal sealed class Driver
 
     private readonly ManualLogSource log;
     private readonly Mailbox mailbox;
+    private readonly GameProbe probe;
     private readonly Runner runner;
     private readonly FrameRate frameRate = new();
     private readonly UpdateCost cost = new();
@@ -23,7 +24,8 @@ internal sealed class Driver
     {
         this.mailbox = mailbox;
         this.log = log;
-        runner = new Runner(new GameProbe(frameRate, cost), mailbox.ShotsFolder);
+        probe = new GameProbe(frameRate, cost);
+        runner = new Runner(probe, mailbox.ShotsFolder);
     }
 
     public void Update()
@@ -50,6 +52,12 @@ internal sealed class Driver
                     log.LogWarning($"{command.File}:{command.Line} \"{command.Text}\" failed: {reply.Error}");
                 }
             }
+        }
+        if (probe.QuitAsked)
+        {
+            // After the replies: the script reads its answer to quit before the process ends.
+            log.LogInfo("Quitting the game, as a quit command asked");
+            Application.Quit();
         }
         cost.Add((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
         if (now >= nextCostLog)

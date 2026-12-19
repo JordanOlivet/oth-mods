@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -43,6 +44,20 @@ public class RunnerTests
         Assert.False(answers[0].Reply.Ok);
         Assert.Equal("unknown command or wrong use: jump", answers[0].Reply.Error);
         Assert.True(answers[1].Reply.Ok);
+    }
+
+    [Fact]
+    public void AnswersACommandTheGameFailsUnexpectedlyAndGoesOn()
+    {
+        probe.StateFailure = new NotSupportedException("Stack empty.");
+        Enqueue("state", "ui Card");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal(2, answers.Count);
+        Assert.Equal("NotSupportedException: Stack empty.", answers[0].Reply.Error);
+        Assert.True(answers[1].Reply.Ok);
+        Assert.Equal(0, runner.Pending);
     }
 
     [Fact]
@@ -135,7 +150,46 @@ public class RunnerTests
         Assert.False(reply.Ok);
     }
 
+    [Fact]
+    public void ClicksTheObjectOfTheWholeName()
+    {
+        Enqueue("click Play Button");
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.Equal("Play Button", probe.LastClicked);
+        Assert.Equal("pointerClick", reply.Fields["handler"]);
+    }
+
+    [Fact]
+    public void FailsAClickTheGameRefusesWithItsReason()
+    {
+        probe.ClickRefusal = "Play is not interactable";
+        Enqueue("click Play", "state");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal("Play is not interactable", answers[0].Reply.Error);
+        Assert.True(answers[1].Reply.Ok);
+    }
+
+    [Fact]
+    public void AnswersQuitAfterAskingTheGameToQuit()
+    {
+        Enqueue("quit");
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.True(probe.QuitAsked);
+    }
+
     [Theory]
+    [InlineData("click")]
+    [InlineData("click Menu//Play")]
+    [InlineData("ui /Menu")]
+    [InlineData("quit now")]
     [InlineData("screenshot ../escape")]
     [InlineData("screenshot .hidden")]
     [InlineData("wait seconds -1")]
@@ -148,6 +202,9 @@ public class RunnerTests
 
         Assert.False(reply.Ok);
         Assert.Null(probe.ShotAsked);
+        Assert.Null(probe.LastClicked);
+        Assert.Null(probe.LastUiName);
+        Assert.False(probe.QuitAsked);
     }
 
     private sealed class FakeProbe : IGameProbe
@@ -160,20 +217,48 @@ public class RunnerTests
 
         public string? LastUiName { get; private set; }
 
-        public IReadOnlyDictionary<string, object?> State() => new Dictionary<string, object?>
-        {
-            ["scene"] = "Garage",
-            ["merchant"] = new Dictionary<string, object?> { ["open"] = MerchantOpen },
-        };
+        public string? LastClicked { get; private set; }
 
-        public IReadOnlyDictionary<string, object?> Ui(string objectName)
+        public string? ClickRefusal { get; set; }
+
+        public Exception? StateFailure { get; set; }
+
+        public bool QuitAsked { get; private set; }
+
+        public IReadOnlyDictionary<string, object?> State()
         {
-            LastUiName = objectName;
+            if (StateFailure != null)
+            {
+                throw StateFailure;
+            }
+            return new Dictionary<string, object?>
+            {
+                ["scene"] = "Garage",
+                ["merchant"] = new Dictionary<string, object?> { ["open"] = MerchantOpen },
+            };
+        }
+
+        public IReadOnlyDictionary<string, object?> Ui(UiPath path)
+        {
+            LastUiName = path.Text;
             return new Dictionary<string, object?> { ["exists"] = true, ["active"] = true, ["text"] = "512" };
         }
 
         public void StartScreenshot(string path) => ShotAsked = path;
 
         public bool ScreenshotWritten(string path) => ShotWritten && path == ShotAsked;
+
+        public IReadOnlyDictionary<string, object?> Click(UiPath path)
+        {
+            string objectName = path.Text;
+            if (ClickRefusal != null)
+            {
+                throw new InvalidOperationException(ClickRefusal);
+            }
+            LastClicked = objectName;
+            return new Dictionary<string, object?> { ["path"] = "Canvas/" + objectName, ["handler"] = "pointerClick" };
+        }
+
+        public void Quit() => QuitAsked = true;
     }
 }

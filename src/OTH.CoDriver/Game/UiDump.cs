@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Il2CppInterop.Runtime;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using OTH.CoDriver.Core;
 using TMPro;
 using UnityEngine;
 
@@ -13,9 +14,9 @@ namespace OTH.CoDriver.Game;
 /// </summary>
 internal static class UiDump
 {
-    public static IReadOnlyDictionary<string, object?> Of(string objectName)
+    public static IReadOnlyDictionary<string, object?> Of(UiPath path)
     {
-        GameObject? found = Find(objectName);
+        GameObject? found = Find(path);
         if (found == null)
         {
             return new Dictionary<string, object?> { ["exists"] = false };
@@ -25,14 +26,55 @@ internal static class UiDump
             ["exists"] = true,
             ["active"] = found.activeInHierarchy,
             ["rect"] = ScreenRect(found),
+            ["path"] = HierarchyPath(found.transform),
+            ["components"] = Components(found),
+            ["children"] = Children(found),
             ["text"] = found.GetComponent<TMP_Text>()?.text,
             ["texts"] = Texts(found),
         };
     }
 
+    /// <summary>The object at that path: its root found by name, then each step down its children.</summary>
+    public static GameObject? Find(UiPath path)
+    {
+        GameObject? current = FindByName(path.Root);
+        foreach (UiPathStep step in path.Steps)
+        {
+            if (current == null)
+            {
+                return null;
+            }
+            current = step.Name == null ? ChildAt(current.transform, step.Index) : ChildNamed(current.transform, step.Name);
+        }
+        return current;
+    }
+
+    private static GameObject? ChildAt(Transform parent, int index) =>
+        index < parent.childCount ? parent.GetChild(index).gameObject : null;
+
+    // The first active child of that name, else the first inactive one.
+    private static GameObject? ChildNamed(Transform parent, string name)
+    {
+        GameObject? inactive = null;
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            GameObject child = parent.GetChild(index).gameObject;
+            if (child.name != name)
+            {
+                continue;
+            }
+            if (child.activeInHierarchy)
+            {
+                return child;
+            }
+            inactive ??= child;
+        }
+        return inactive;
+    }
+
     // The object of that name in a loaded scene, an active one first: FindObjectsOfTypeAll also returns
     // prefabs and assets, which belong to no scene.
-    private static GameObject? Find(string objectName)
+    private static GameObject? FindByName(string objectName)
     {
         GameObject? inactive = null;
         foreach (UnityEngine.Object candidate in Resources.FindObjectsOfTypeAll(Il2CppType.Of<GameObject>()))
@@ -86,6 +128,33 @@ internal static class UiDump
         };
     }
 
+    /// <summary>The object's path from its scene's root, as in Unity's hierarchy.</summary>
+    public static string HierarchyPath(Transform transform) => PathFrom(null, transform);
+
+    // The type names of the object's components, so a script sees what a click on it can reach.
+    private static List<object?> Components(GameObject gameObject)
+    {
+        var names = new List<object?>();
+        foreach (Component component in gameObject.GetComponents<Component>())
+        {
+            names.Add(component.GetIl2CppType().Name);
+        }
+        return names;
+    }
+
+    // The direct children's names, inactive ones marked, so a script walks down to an object without text.
+    private static List<object?> Children(GameObject gameObject)
+    {
+        var children = new List<object?>();
+        Transform parent = gameObject.transform;
+        for (int index = 0; index < parent.childCount; index++)
+        {
+            GameObject child = parent.GetChild(index).gameObject;
+            children.Add(child.activeSelf ? child.name : child.name + " (inactive)");
+        }
+        return children;
+    }
+
     // Every active text under the object, with its path from it.
     private static List<object?> Texts(GameObject gameObject)
     {
@@ -101,10 +170,10 @@ internal static class UiDump
         return texts;
     }
 
-    private static string PathFrom(Transform root, Transform transform)
+    private static string PathFrom(Transform? root, Transform transform)
     {
         var names = new List<string>();
-        for (Transform? current = transform; current != null && current.Pointer != root.Pointer; current = current.parent)
+        for (Transform? current = transform; current != null && current.Pointer != root?.Pointer; current = current.parent)
         {
             names.Add(current.name);
         }

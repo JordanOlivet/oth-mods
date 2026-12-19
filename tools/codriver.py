@@ -61,7 +61,7 @@ def replies(outbox: Path, start: int, file_name: str):
         yield None
 
 
-def run(folder: Path, lines: list[str], timeout: float) -> int:
+def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = TAKE_DEADLINE_SECONDS) -> int:
     expected = commands_of(lines)
     if expected == 0:
         print("codriver: no command to send")
@@ -75,9 +75,9 @@ def run(folder: Path, lines: list[str], timeout: float) -> int:
     for reply in replies(outbox, start, sent.name):
         if reply is None:
             elapsed = time.monotonic() - began
-            if answered == 0 and sent.exists() and elapsed > TAKE_DEADLINE_SECONDS:
+            if answered == 0 and sent.exists() and elapsed > take_deadline:
                 sent.unlink(missing_ok=True)
-                print(f"codriver: {sent.name} not taken after {TAKE_DEADLINE_SECONDS} s: is the game running with OTH.CoDriver?")
+                print(f"codriver: {sent.name} not taken after {take_deadline:g} s: is the game running with OTH.CoDriver?")
                 return 2
             if elapsed > timeout:
                 print(f"codriver: timed out after {timeout:g} s, {answered} of {expected} replies")
