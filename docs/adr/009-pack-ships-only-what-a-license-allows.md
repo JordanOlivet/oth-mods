@@ -8,7 +8,7 @@ The pack (R-9) is shared with a friend and may be published (ADR-001, ADR-004). 
 
 - The pack holds the mods of this repository, and a third-party file only when its license allows redistribution and its author's page does not forbid it. BepInEx (LGPL-2.1) meets both, and so will MelonBridge's files (MIT) once its repository is public.
 - Every other mod the pack needs is installed from its author's page: the pack's instructions give the link and the version tested, and the inventory records them.
-- When a license and the author's page disagree, the stricter one is followed until the author answers. An MIT license in a mod's archive or repository makes a fork lawful, but the fork waits for the author's answer when the page asks for permission. This amends ADR-004, whose fork of a licensed mod did not wait for the author.
+- When a license and the author's page disagree, the stricter one is followed until the author answers. An MIT license in a mod's archive or repository makes a fork lawful, but the fork waits for the author's answer when the page asks for permission. This amends ADR-004, which let a licensed mod be forked without waiting for its author's answer.
 
 ## Rejected alternatives
 

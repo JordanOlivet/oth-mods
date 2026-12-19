@@ -33,7 +33,7 @@ No plan: the change is documentation only, and touches no contract.
 - The 19 Nexus pages read in Orca's browser on 2026-12-19: 100, 95, 62, 84, 96, 89, 68, 127, 154, 169, 168, 131, 123, 143, 140, 137, 39, 9 (and 117, an unrelated hit of the search).
 - Licenses of the GitHub repositories with `gh api repos/<owner>/<repo>`; the commits the installed DLLs were built from (their `AssemblyInformationalVersion`) looked up in those repositories.
 - `dotnet run --project tools/MissingMembers -c Release -- "<game folder>"`, 2026-12-19 20:41, exit code 1: the same breaks as the journal 2026-12-19-missing-members-tool, and `Mods/UpgradeRefund.dll: nothing missing`, with `not checked: Type.GetMethod(StateMerchantMenu, ?) in UpgradeRefund.RefundMod.Call`.
-- `uv run tools/check.py`: 7 steps passed, 27 and 34 unit tests.
+- `uv run tools/check.py`: 7 steps passed, 27 unit tests in `OTH.PebbleMultiplier.Tests` and 34 in `MissingMembers.Tests`, on each commit of the branch.
 - An agent without this session's context reviewed the branch: see "Review".
 
 ## Not verified
@@ -44,5 +44,7 @@ No plan: the change is documentation only, and touches no contract.
 ## Review
 
 Fixed: Over the Hill Unlimited is a third mod whose license and page disagree (ADR-009, this journal, status); ADR-009 said every page forbids an upload, Winters' and Salochi's do not; Salochi's pages ask for a link rather than a re-upload, now quoted; MelonBridge's repository is private, said where the inventory and ADR-009 cite it; the Upgrade Refund call not checked now has its run above; ADR-004 is marked amended by 009; the status named one of OTHCarStats' two missing members; MelonLoader's version, QuickShift's `README.txt` and Over the Hill Unlimited's `.pdb` added.
+
+A second review, of the fix commit alone, found four wording points, fixed in the next commit.
 
 Left: the author field "Johnathan" stays beside the pseudonym Winters. It is what the public DLLs declare, and the bootstrap journal already cites it.
