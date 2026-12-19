@@ -1,0 +1,14 @@
+---
+name: oth-mod-build-and-deploy
+description: Use when deploying an OTH mod DLL to the game plugins.
+category: mod-build
+---
+
+# Build an OTH mod DLL with its Game/ layer, then deploy it
+
+Copy into `<game>/BepInEx/plugins/` only a DLL built against the installed game's interop, so its `Game/` layer is inside it.
+
+1. Build with the game folder: `dotnet build oth-mods.slnx -c Release -p:OthGameFolder="<game folder>"`, or set `OTH_GAME_FOLDER`. The build prints `<Mod>: Game/ built against ...`; read that line before copying.
+2. Any later check run with a missing game folder (the CI path) overwrites `src/<Mod>/bin/Release/net6.0/<Mod>.dll` with a build where `Game/` is left out. Rebuild with the game folder before copying, whatever ran last.
+3. A `Game/` file that uses a game type from an assembly not yet listed needs a `<GameInterop Include="...">` item in the mod's csproj, next to the existing ones (ADR-012). A missing one shows as a compile error on that type.
+4. After copying, list the plugins folder with `ls -l` and check the DLL's timestamp is the time of this build.

@@ -9,6 +9,7 @@ category: mod-rework
 Rework an abandoned mod from its observed behavior: a reading session writes a spec with no line of code, and a session that never saw the original writes the mod from that spec alone.
 
 1. Reading session: decompile the original DLL in the scratchpad only. Write `docs/specs/NAME.md` with the behavior, the settings, the formulas and the game members the mod touches. The spec holds no code and no decompiled snippet.
+   Before the spec is committed, the main session checks it itself, not on the reading agent's word: grep the spec for code-like patterns (`=>`, statement-ending `;`, `if (`, `var `, `new X`, braces alone on a line, fenced blocks), then list the scratchpad to confirm the decompiled tree is gone. Commit the spec alone, after the check passes.
 2. The user reads the spec and signs it off before anything is implemented.
 3. Implementing session: work from the spec only. Do not open the decompiled code or the scratchpad.
 4. The original DLL and decompiled code never enter the repository.
