@@ -27,9 +27,13 @@ No plan: documentation only. A first inventory, built for the pack of ADR-001, w
 
 - On the first branch, 2026-12-19: each DLL's attributes read as metadata with Mono.Cecil; the 19 Nexus pages read in Orca's browser; the GitHub licenses with `gh api`; the missing members tool run at 20:41, exit code 1, with the breaks of journal 2026-12-19-missing-members-tool. Two reviews checked those facts.
 - This file copies them: no fact was gathered again.
-- `uv run tools/check.py`: see the pull request.
+- `uv run tools/check.py`: 7 steps passed, before and after the review's fixes.
 
 ## Not verified
 
 - The state of the mods that load is static: none was played since the update.
 - Improved Engine Sounds' page (131) is found by its name and author, not by an archive.
+
+## Review
+
+An agent without this session's context checked every fact against the first branch's inventory: all match. Fixed: page 137 is the Salochi Launcher's, and "Salochi" is the GitHub owner, not a page's name; Salochi Core's credit to OverTheHillPlus (legomaster188) is back; the disabled mods say "to settle (R-10)" rather than a rework; Upgrade Refund points to R-11; the check's result is recorded here.
