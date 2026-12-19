@@ -235,3 +235,12 @@ Plan validated by the user on 2026-12-19, in a session that never saw the origin
 
 - The keyboard disabled case (`key` failing): the game unfocused kept its keyboard enabled.
 - The kill branch of `stop`: `quit` ended the game each time.
+
+### Session close (2026-12-20, E.5a)
+
+- Commits: `5c2bde3` (the `key` command, ADR-014, `tests/e2e/e5a-scale-alone.cmd`), `c77e68e` (`game.py`'s focus hand-back through `AttachThreadInput`).
+- Verified: the check, 7 steps (66 OTH.CoDriver tests); in the game, three passed runs of E.5's check without the user.
+- Not verified: the keyboard disabled case of `key`; the kill branch of `stop`.
+- The focus, decided with the user on 2026-12-20: a run must be invisible to them (the game opens under the other windows, never takes the focus, never comes to the front). Fixing it on the fly by taking the focus back (`c77e68e`, or a loop that hands it back every 0.25 s) is the wrong way: it fights the symptom. It becomes its own subject, R-16 (`619271e` on `main`), researched and planned before any code; the revert of `c77e68e` is proposed there.
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `5c2bde3`.
+- Next: R-16, then E.6.
