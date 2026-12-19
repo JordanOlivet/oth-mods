@@ -18,3 +18,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [006](006-live-configuration.md) | OTH.PebbleMultiplier: apply a change of the multiplier while the game runs, by watching the configuration file | 2026-12-04 | active, amended by 007 |
 | [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | active |
 | [008](008-missing-members-tool.md) | Find what a game update broke with a C# tool reading the mods' metadata with Mono.Cecil | 2026-12-19 | active |
+| [009](009-pack-ships-only-what-a-license-allows.md) | The pack ships a third-party mod only when its license and its author's page both allow it, and links to the others | 2026-12-19 | active |
