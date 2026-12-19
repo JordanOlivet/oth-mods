@@ -7,7 +7,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-1 Repository bootstrap: docs, check, CI
 - [x] R-2 Move OTH.PebbleMultiplier into this repository, with its history, and archive its old repository
 - [x] R-3 A tool that lists every game member a mod DLL references and is missing from the installed game
-- [ ] R-4 Inventory of the installed mods: author, version, source, license, state, what is done about it
+- [~] R-4 Inventory of the installed mods: author, version, source, license, state, what is done about it
 - [ ] R-5 Restore Wet World (a game method it uses is gone)
 - [ ] R-6 Restore ModConfigurator (its Settings tab fails)
 - [ ] R-7 Restore OTHCarStats (its stats card fails)
