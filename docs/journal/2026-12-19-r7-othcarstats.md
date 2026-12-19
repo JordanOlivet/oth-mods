@@ -85,7 +85,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.3 OTH.CoDriver's base and `tools/codriver.py`. In the game: `state`, `ui` on a game object, a capture.
 - [x] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
 - [x] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
-- [ ] E.5a The game driven without the user: launch, `click`, `quit`, the path to the garage, E.5's check run alone (plan change below, ADR amending ADR-011).
+- [~] E.5a The game driven without the user: launch, `click`, `quit`, the path to the garage, E.5's check run alone (plan change below, ADR amending ADR-011). Remains: the `key` command for the lobby's garage key (decision (a)), its ADR, `tests/e2e/e5a-scale-alone.cmd` and its run.
 - [ ] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [ ] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
@@ -206,3 +206,12 @@ Plan validated by the user on 2026-12-19, in a session that never saw the origin
 - (a) A `key <name>` command that queues a key press in Unity's Input System (not the operating system's input), so the game's own binding runs: the player's path. Risk: the interop's generic `QueueStateEvent`/`InputState.Change` calls.
 - (b) A command that calls the top state's `GarageButtonPressed()`: simple, but it skips the binding, which ADR-013 rejected for reaching a screen.
 - Either amends ADR-013 with a new ADR. Then `tests/e2e/e5a-scale-alone.cmd` and its `game.py run`.
+- Decided by the user on 2026-12-19: (a), the key through the Input System.
+
+### Session close (2026-12-19, E.5a in part)
+
+- Commits: `ff1e405` (ADR-013 and the E.5a plan), `109a2a5` (click, quit, UI paths, `tools/game.py`, the lost command fixed).
+- Verified: the check, 7 steps (62 OTH.CoDriver tests); in the game, launch, stop, the focus kept by the user's window, and the path to the lobby by clicks.
+- Not verified: `game.py run` and its `# expect-log:` check (no command file reaches the garage yet); the kill branch of `stop` (`quit` always ended the game).
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `109a2a5` and the committed OTH.GarageStatistics of `88a932e` (the diagnostic build of E.5 is gone).
+- Next: the `key` command (a), its ADR, then E.5's check run alone; then E.6.
