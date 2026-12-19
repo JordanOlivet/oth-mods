@@ -167,3 +167,10 @@ The implementing session never saw the original's code; it started at E.1 from t
 ### Plan change: the game driven without the user (E.5a)
 
 - The user asked on 2026-12-19, after E.5, that a test which needs no human eye run without them: the session launches the game, reaches the mechanic menu, reads the log and closes the game. This reverses the plan's "not in the base: input injection and quit" (ADR-011, section "The test mod's base"). E.5a comes before E.6, in a new session: a tool that launches the game and waits for OTH.CoDriver's load line, `click` (a UI button by its object name) and `quit` in OTH.CoDriver, the path from the main menu to the garage found with `ui`, and an end-to-end script that runs E.5's check alone. It needs an ADR that amends ADR-011.
+
+### Session close (2026-12-19, E.4 and E.5)
+
+- Commits: `c22b388` (E.4, the core), `fa7c073` (E.5, readers and the scale), `88a932e` (E.5, the body bottom from the root's own "Collider" child, and this journal's E.5 section).
+- Verified: the check, 7 steps (146 OTH.GarageStatistics tests); the scale line in the game equal to the original's; OTH.CoDriver's load warnings gone.
+- Not done yet: the review of the branch's diff (planned at E.11, before the PR); the `CLAUDE.md` entries of OTH.GarageStatistics (architecture, hot path), planned at E.6 and E.11.
+- Next: E.5a, the game driven without the user, in a new session; then E.6.
