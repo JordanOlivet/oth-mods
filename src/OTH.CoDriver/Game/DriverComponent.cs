@@ -1,4 +1,5 @@
 using System;
+using Il2CppInterop.Runtime.Attributes;
 using UnityEngine;
 
 namespace OTH.CoDriver.Game;
@@ -12,6 +13,8 @@ internal sealed class DriverComponent : MonoBehaviour
     {
     }
 
+    // A managed type Il2Cpp cannot hold: hidden, or the injection warns at load.
+    [HideFromIl2Cpp]
     public Driver? Driver { get; set; }
 
     private void Update()
