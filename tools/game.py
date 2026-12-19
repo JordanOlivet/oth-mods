@@ -99,35 +99,8 @@ def send_to_back(previous: int) -> None:
     user32 = ctypes.windll.user32
     hwnd_bottom, no_size, no_move, no_activate = 1, 0x1, 0x2, 0x10
     user32.SetWindowPos(hwnd, hwnd_bottom, 0, 0, 0, 0, no_size | no_move | no_activate)
-    if previous:
-        give_focus(previous)
-
-
-def give_focus(window: int) -> None:
-    """Gives the focus to that window. Windows refuses SetForegroundWindow to a process that is not in the
-    foreground, as this one is not once the game took the screen; a thread attached to the input of the
-    foreground window's thread shares its right to change the focus."""
-    user32 = ctypes.windll.user32
-    foreground_thread = user32.GetWindowThreadProcessId(user32.GetForegroundWindow(), None)
-    own_thread = ctypes.windll.kernel32.GetCurrentThreadId()
-    attached = foreground_thread != own_thread and user32.AttachThreadInput(own_thread, foreground_thread, True)
-    try:
-        user32.BringWindowToTop(window)
-        user32.SetForegroundWindow(window)
-    finally:
-        if attached:
-            user32.AttachThreadInput(own_thread, foreground_thread, False)
-    if user32.GetForegroundWindow() == window:
-        print("game: focus given back to the previous window")
-    else:
+    if previous and not user32.SetForegroundWindow(previous):
         print("game: WARNING: Windows refused to give the focus back to the previous window")
-
-
-def report_focus() -> None:
-    """Says whether the game holds the focus, so a run proves it left the user's window in front."""
-    game = game_window()
-    holds = game is not None and ctypes.windll.user32.GetForegroundWindow() == game
-    print(f"game: {'WARNING: the game holds the focus' if holds else 'the game runs behind the focused window'}")
 
 
 def wait_for(condition, seconds: float) -> bool:
@@ -224,7 +197,6 @@ def run(file: Path, timeout: float) -> int:
         stop()
         return code
     sent = codriver.run(mailbox(), lines, timeout)
-    report_focus()
     stopped = stop()
     logged = check_log(expected_log_lines(lines))
     result = 1 if sent or stopped or logged else 0
