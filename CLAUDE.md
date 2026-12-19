@@ -1,0 +1,51 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+oth-mods keeps the Over the Hill mods the user plays with a friend working across game updates: one repository holding every maintained mod as a BepInEx 6 IL2CPP plugin, the tools that find what a game update broke, and the inventory of the installed mods (ADR-001). Mods whose authors stopped updating them are rewritten here from their behavior, never from their code, so the result can be shared and published (ADR-004). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 11 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788, without any game assembly (ADR-002). License: MIT. The repository is private for now; it is meant to be publishable as it stands.
+
+Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`, the plan of the subject in progress (`docs/plans/`). Talk to the user in French; code, comments and docs in English.
+
+## Commands
+
+```sh
+uv run tools/check.py                         # check: file sizes, ADR numbers, white space, roadmap, ruff, C# build with analyzers, unit tests (before each commit; CI runs it)
+uv run tools/check.py --fix-whitespace        # repair what the white space step reports
+uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
+dotnet build oth-mods.slnx -c Release         # build every mod: src/<Mod>/bin/Release/net6.0/<Mod>.dll
+```
+
+Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user launches it: they play the test); `<game>/BepInEx/LogOutput.log` shows each plugin's load line. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`, Steam app 2929250.
+
+## Test levels
+
+| Level | Command | Runs in CI |
+|-------|---------|------------|
+| unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core | yes |
+| integration | absent: the only seam is the game's IL2CPP runtime, which cannot run outside the game. The end-to-end test stands in. | no |
+| end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. | no: needs the game, a window and a GPU |
+
+## Hot paths
+
+None yet. A mod that patches a per-frame method (an `Update`, a `FixedUpdate`, terrain or render code) adds its hot path here, with how it is measured.
+
+## Architecture
+
+- `src/<Mod>/`: one BepInEx plugin per project, its framework-free core apart from its Harmony patches.
+- `tests/<Mod>.Tests/`: xUnit, `net10.0` or later, touching only the core, so BepInEx is never loaded.
+- `stubs/`: compile-time stand-ins for third-party APIs a mod calls, never shipped.
+- `tools/check.py`: the check (ADR-003).
+- `docs/inventory.md`: the installed mods, their source, license, state after the last game update, and what is done about each (R-4).
+
+## Departures from the global rules
+
+- The first commits went straight to `main`, with the user's agreement: an empty repository had nothing to review against.
+
+## Gotchas
+
+- Restoring `BepInEx.Unity.IL2CPP` needs the Samboy feed besides the BepInEx feed (a Cpp2IL development build); both are in `nuget.config`.
+- `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
+- Never commit a game file, an interop assembly, a third-party mod or decompiled code: `.gitignore` refuses every `*.dll` (ADR-002, ADR-004).
+- The game folder is not a repository: mods are built here and copied there.

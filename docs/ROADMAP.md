@@ -1,0 +1,25 @@
+# Roadmap
+
+The one ordered list of the planned work; the rule is in the common process rules, "Roadmap". States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
+
+## Pack v0.1.0
+
+- [~] R-1 Repository bootstrap: docs, check, CI
+- [ ] R-2 Move OTH.PebbleMultiplier into this repository, with its history, and archive its old repository
+- [ ] R-3 A tool that lists every game member a mod DLL references and is missing from the installed game
+- [ ] R-4 Inventory of the installed mods: author, version, source, license, state, what is done about it
+- [ ] R-5 Restore Wet World (a game method it uses is gone)
+- [ ] R-6 Restore ModConfigurator (its Settings tab fails)
+- [ ] R-7 Restore OTHCarStats (its stats card fails)
+- [ ] R-8 Restore Performance Fixes' remote headlight shadows
+- [ ] R-9 The pack: one archive and its install instructions, for both players
+
+## Not scheduled
+
+- [ ] R-10 The mods disabled after a trial: GunthersPlus, OverTheHillUnlimited, QuickShift, the Salochi cars and fixes
+
+## Dropped
+
+## Released
+
+None yet.
