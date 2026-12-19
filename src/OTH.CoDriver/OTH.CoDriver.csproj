@@ -15,8 +15,13 @@
 
   <ItemGroup>
     <!-- The installed game's interop assemblies Game/ uses (ADR-012). -->
-    <GameInterop Include="UnityEngine.CoreModule" />
+    <GameInterop Include="Assembly-CSharp" />
+    <GameInterop Include="Funselektor.FunCore.Runtime" />
     <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="Unity.TextMeshPro" />
+    <GameInterop Include="UnityEngine.CoreModule" />
+    <GameInterop Include="UnityEngine.ScreenCaptureModule" />
+    <GameInterop Include="UnityEngine.UIModule" />
   </ItemGroup>
 
   <ItemGroup>

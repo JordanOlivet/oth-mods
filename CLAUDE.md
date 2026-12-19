@@ -17,6 +17,7 @@ uv run tools/check.py --update-baseline       # after a file listed in ratchet-b
 dotnet build oth-mods.slnx -c Release         # build every mod: src/<Mod>/bin/Release/net6.0/<Mod>.dll
 dotnet build oth-mods.slnx -c Release -p:OthGameFolder=<folder>   # build against another game folder (or set OTH_GAME_FOLDER); a missing folder leaves every Game/ out, as in CI
 dotnet run --project tools/MissingMembers -c Release -- "<game folder>"   # what each installed mod uses that the game no longer has (ADR-008)
+uv run tools/codriver.py tests/e2e/<step>.cmd   # send a command file to OTH.CoDriver in the running game, print its replies (ADR-011); -c <command> for one line
 ```
 
 Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user launches it: they play the test); `<game>/BepInEx/LogOutput.log` shows each plugin's load line. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`, Steam app 2929250.
@@ -27,11 +28,13 @@ Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user
 |-------|---------|------------|
 | unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core, and the missing members tool on assemblies its tests compile | yes |
 | integration | absent: the only seam is the game's IL2CPP runtime, which cannot run outside the game. The end-to-end test stands in. | no |
-| end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. From R-7, scripts drive the game through the test mod (ADR-011), and the user still plays a control pass. | no: needs the game, a window and a GPU |
+| end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. From R-7, command files in `tests/e2e/` read the game through the test mod with `tools/codriver.py` while the user plays (ADR-011); their replies and captures are the evidence. | no: needs the game, a window and a GPU |
 
 ## Hot paths
 
-None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a few times per minute of play. A mod that patches a per-frame method (an `Update`, a `FixedUpdate`, terrain or render code) adds its hot path here, with how it is measured.
+A mod that patches a per-frame method (an `Update`, a `FixedUpdate`, terrain or render code) adds its hot path here, with how it is measured. OTH.PebbleMultiplier's patch is not one: it runs once per item added to the inventory, a few times per minute of play.
+
+- OTH.CoDriver's `Update` (development only, never shipped): a clock check each frame, the inbox listed four times a second, and the commands while some are pending. It times itself: `state` gives the current window's frames, mean and worst (`codriver.updateMeanMs`, `codriver.updateWorstMs`), and the log gives them every 300 s (`Update cost over the last 300 s: ...`). Measure: read both, idle and while a command file runs.
 
 ## Architecture
 
@@ -41,6 +44,7 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 - `tools/`: the check, and the tools run on the developer's machine (`net10.0`).
 - `stubs/`: compile-time stand-ins for third-party APIs a mod calls, never shipped.
 - OTH.PebbleMultiplier: `PebbleMath` is its core (the count to add); `MoneyPatch` is the Harmony prefix on `PlayerInventory.AddItem(uint, int, bool, bool, ProfileSave)` (ADR-005); `ConfigWatcher` reloads the configuration file when it is saved (ADR-006); `OthCoreMenu` is its row on OTH Mod Manager's MODS page and the only code that references `stubs/OTH.Core` (ADR-007).
+- OTH.CoDriver, the test mod (ADR-011, development only): its core is `Command` (a line), `Runner` (the queue, the waits, the replies through `IGameProbe`), `WaitCondition` and `StatePath` (Rehearsal's path and comparison rules), `Reply` (the outbox's JSON line), `FrameRate` and `UpdateCost`. `Game/`: `Mailbox` (the folder `<game>/BepInEx/codriver/`: `inbox/`, `outbox.jsonl`, `shots/`), `GameProbe` (`state`, captures), `UiDump` (`ui`), `Driver` and `DriverComponent` (the frame). Commands: `state`, `ui <object name>`, `screenshot <name>`, `wait seconds <s>`, `wait until [timeout] <path> <value>`, the path through the `state` reply or `ui.<object name>.<field>`. `tools/codriver.py` sends a file and waits for its replies; the files of each step are in `tests/e2e/`.
 - `tools/check.py`: the check (ADR-003).
 - `tools/MissingMembers/`: the missing members tool (ADR-008). Pure core: `NameMapper` (MelonLoader's `Il2Cpp` names onto BepInEx's), `GameIndex` and `Checker`; Cecil readers: `GameIndexReader` (the interop), `ModScanner`, `HarmonyPatches`, `ReflectionCallScanner` (follows the IL stack) and `ReflectionTargets` (what the constants passed to `AccessTools`, `Type.GetType` and `System.Type`'s lookups name). Tested in `tests/MissingMembers.Tests` on assemblies Roslyn compiles in a temporary game folder.
 - `docs/specs/<mod>.md`: a third-party mod's clean-room spec, its behavior without its code (ADR-010).

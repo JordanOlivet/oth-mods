@@ -1,0 +1,179 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using OTH.CoDriver.Core;
+using Xunit;
+
+namespace OTH.CoDriver.Tests;
+
+public class RunnerTests
+{
+    private readonly FakeProbe probe = new();
+    private readonly Runner runner;
+
+    public RunnerTests()
+    {
+        runner = new Runner(probe, "shots");
+    }
+
+    private void Enqueue(params string[] lines) => runner.Enqueue("a.cmd", lines);
+
+    private List<string> Lines(double now) => runner.Tick(now).Select(answer => answer.Reply.ToJsonLine(answer.Command)).ToList();
+
+    [Fact]
+    public void AnswersEachCommandInOrderAndSkipsComments()
+    {
+        Enqueue("# look", "state", "", "ui Card");
+
+        List<string> lines = Lines(0);
+
+        Assert.Equal(2, lines.Count);
+        Assert.StartsWith("{\"file\":\"a.cmd\",\"line\":2,\"cmd\":\"state\",\"ok\":true,\"scene\":\"Garage\"", lines[0]);
+        Assert.StartsWith("{\"file\":\"a.cmd\",\"line\":4,\"cmd\":\"ui Card\",\"ok\":true,\"exists\":true", lines[1]);
+        Assert.Equal(0, runner.Pending);
+    }
+
+    [Fact]
+    public void FailsAnUnknownCommandAndGoesOn()
+    {
+        Enqueue("jump", "state");
+
+        var answers = runner.Tick(0);
+
+        Assert.False(answers[0].Reply.Ok);
+        Assert.Equal("unknown command or wrong use: jump", answers[0].Reply.Error);
+        Assert.True(answers[1].Reply.Ok);
+    }
+
+    [Fact]
+    public void HoldsTheNextCommandsWhileItWaits()
+    {
+        Enqueue("wait seconds 2", "state");
+
+        Assert.Empty(runner.Tick(10));
+        Assert.Equal(2, runner.Pending);
+        Assert.Empty(runner.Tick(11.9));
+
+        var answers = runner.Tick(12);
+
+        Assert.Equal("wait seconds 2|state", string.Join('|', answers.Select(answer => answer.Command.Text)));
+    }
+
+    [Fact]
+    public void AnswersAWaitUntilWhenTheValueComes()
+    {
+        Enqueue("wait until merchant.open true");
+        Assert.Empty(runner.Tick(0));
+
+        probe.MerchantOpen = true;
+        Assert.Empty(runner.Tick(0.05));
+        var answers = runner.Tick(0.1);
+
+        Assert.True(answers.Single().Reply.Ok);
+        Assert.Equal("Garage", answers.Single().Reply.Fields["scene"]);
+    }
+
+    [Fact]
+    public void FailsAWaitUntilAtItsDeadlineWithTheValueItHad()
+    {
+        Enqueue("wait until 3 merchant.open true");
+        runner.Tick(0);
+        Assert.Empty(runner.Tick(2.9));
+
+        Reply reply = runner.Tick(3).Single().Reply;
+
+        Assert.False(reply.Ok);
+        Assert.Equal("merchant.open is false, not true, after 3 s", reply.Error);
+    }
+
+    [Fact]
+    public void WaitsOnAUiObjectsField()
+    {
+        Enqueue("wait until ui.OTH.Card.text 512");
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.Equal("OTH.Card", probe.LastUiName);
+    }
+
+    [Fact]
+    public void FailsAWaitOnAMapAtOnce()
+    {
+        Enqueue("wait until merchant x", "state");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal("merchant is a map or a list: wait for one of its keys", answers[0].Reply.Error);
+        Assert.True(answers[1].Reply.Ok);
+    }
+
+    [Fact]
+    public void AnswersACaptureOnceItIsWritten()
+    {
+        Enqueue("screenshot card-1");
+        string path = Path.Combine("shots", "card-1.png");
+
+        Assert.Empty(runner.Tick(0));
+        Assert.Equal(path, probe.ShotAsked);
+
+        probe.ShotWritten = true;
+        Reply reply = runner.Tick(0.2).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.Equal(path, reply.Fields["path"]);
+    }
+
+    [Fact]
+    public void FailsACaptureNotWrittenInTime()
+    {
+        Enqueue("screenshot card");
+        runner.Tick(0);
+
+        Reply reply = runner.Tick(Runner.ScreenshotTimeoutSeconds).Single().Reply;
+
+        Assert.False(reply.Ok);
+    }
+
+    [Theory]
+    [InlineData("screenshot ../escape")]
+    [InlineData("screenshot .hidden")]
+    [InlineData("wait seconds -1")]
+    [InlineData("wait seconds soon")]
+    public void RefusesAWrongArgument(string line)
+    {
+        Enqueue(line);
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.False(reply.Ok);
+        Assert.Null(probe.ShotAsked);
+    }
+
+    private sealed class FakeProbe : IGameProbe
+    {
+        public bool MerchantOpen { get; set; }
+
+        public bool ShotWritten { get; set; }
+
+        public string? ShotAsked { get; private set; }
+
+        public string? LastUiName { get; private set; }
+
+        public IReadOnlyDictionary<string, object?> State() => new Dictionary<string, object?>
+        {
+            ["scene"] = "Garage",
+            ["merchant"] = new Dictionary<string, object?> { ["open"] = MerchantOpen },
+        };
+
+        public IReadOnlyDictionary<string, object?> Ui(string objectName)
+        {
+            LastUiName = objectName;
+            return new Dictionary<string, object?> { ["exists"] = true, ["active"] = true, ["text"] = "512" };
+        }
+
+        public void StartScreenshot(string path) => ShotAsked = path;
+
+        public bool ScreenshotWritten(string path) => ShotWritten && path == ShotAsked;
+    }
+}

@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using FunCore.Managers;
+using OTH.CoDriver.Core;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace OTH.CoDriver.Game;
+
+/// <summary>The running game as the commands see it.</summary>
+internal sealed class GameProbe : IGameProbe
+{
+    private readonly FrameRate frameRate;
+    private readonly UpdateCost cost;
+
+    public GameProbe(FrameRate frameRate, UpdateCost cost)
+    {
+        this.frameRate = frameRate;
+        this.cost = cost;
+    }
+
+    public IReadOnlyDictionary<string, object?> State()
+    {
+        GameStateManager? manager = HybridSingleton<GameStateManager>.Instance;
+        var top = manager?.PeekState();
+        StateMerchantMenu? merchant = top?.TryCast<StateMerchantMenu>();
+        return new Dictionary<string, object?>
+        {
+            ["scene"] = SceneManager.GetActiveScene().name,
+            ["frame"] = Time.frameCount,
+            ["fps"] = Math.Round(frameRate.PerSecond, 1),
+            ["screen"] = new Dictionary<string, object?> { ["width"] = Screen.width, ["height"] = Screen.height },
+            ["topState"] = top?.GetIl2CppType().Name,
+            ["merchant"] = Merchant(merchant),
+            ["codriver"] = new Dictionary<string, object?>
+            {
+                ["updateFrames"] = cost.Frames,
+                ["updateMeanMs"] = Math.Round(cost.MeanMilliseconds, 3),
+                ["updateWorstMs"] = Math.Round(cost.WorstMilliseconds, 3),
+            },
+        };
+    }
+
+    // The mechanic menu while it is the top state; "open" is false under a popup or once it closed.
+    private static Dictionary<string, object?> Merchant(StateMerchantMenu? menu)
+    {
+        if (menu == null || menu.merchantMenuUIContext == null)
+        {
+            return new Dictionary<string, object?> { ["open"] = false };
+        }
+        return new Dictionary<string, object?>
+        {
+            ["open"] = true,
+            ["context"] = menu.merchantMenuUIContext.name,
+            ["subMenu"] = menu.currentSubMenu.ToString(),
+            ["garage"] = menu.isGarage,
+            ["focused"] = menu.IsInFocus,
+        };
+    }
+
+    public IReadOnlyDictionary<string, object?> Ui(string objectName) => UiDump.Of(objectName);
+
+    public void StartScreenshot(string path)
+    {
+        File.Delete(path);
+        ScreenCapture.CaptureScreenshot(path);
+    }
+
+    public bool ScreenshotWritten(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+        try
+        {
+            // Unity writes the file after the frame ends: until it closes it, it cannot be opened alone.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+            return stream.Length > 0;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
+}

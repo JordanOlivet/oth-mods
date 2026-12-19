@@ -1,3 +1,4 @@
+using System.IO;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using UnityEngine;
@@ -13,6 +14,8 @@ public sealed class Plugin : BasePlugin
 
     public override void Load()
     {
-        Log.LogInfo($"{Name} {Version} loaded in game {Application.version}");
+        var mailbox = new Mailbox(Path.Combine(Paths.BepInExRootPath, "codriver"), Log);
+        AddComponent<DriverComponent>().Driver = new Driver(mailbox, Log);
+        Log.LogInfo($"{Name} {Version} loaded in game {Application.version}: reading {mailbox.InboxFolder}");
     }
 }
