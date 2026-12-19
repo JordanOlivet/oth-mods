@@ -16,6 +16,8 @@ internal sealed class Runner
     public const double ScreenshotTimeoutSeconds = 10;
     // A wait reads the game at most this often: a UI lookup walks every object of the scene.
     public const double WaitPollSeconds = 0.1;
+    // A key stays down this long, and at least one frame: the game reads it in its next input update.
+    public const double KeyHoldSeconds = 0.1;
 
     private static readonly Regex ShotName = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant);
 
@@ -112,6 +114,8 @@ internal sealed class Runner
                 return Reply.Success(probe.Ui(UiPath.Parse(string.Join(' ', words))));
             case "click" when words.Count > 0:
                 return Reply.Success(probe.Click(UiPath.Parse(string.Join(' ', words))));
+            case "key" when words.Count == 1:
+                return StartKey(words[0], nowSeconds);
             case "quit" when words.Count == 0:
                 probe.Quit();
                 return Reply.Success();
@@ -145,6 +149,23 @@ internal sealed class Runner
             return now >= deadline
                 ? Reply.Failure($"the capture was not written after {ScreenshotTimeoutSeconds} s", fields)
                 : null;
+        };
+        return null;
+    }
+
+    // The release comes on a later frame than the press, so the game's input update reads the key down.
+    private Reply? StartKey(string keyName, double nowSeconds)
+    {
+        IReadOnlyDictionary<string, object?> fields = probe.PressKey(keyName);
+        double releaseAt = nowSeconds + KeyHoldSeconds;
+        poll = now =>
+        {
+            if (now < releaseAt)
+            {
+                return null;
+            }
+            probe.ReleaseKey(keyName);
+            return Reply.Success(fields);
         };
         return null;
     }

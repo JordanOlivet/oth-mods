@@ -34,4 +34,14 @@ internal interface IGameProbe
 
     /// <summary>Asks the game to quit once the replies of this frame are written.</summary>
     void Quit();
+
+    /// <summary>
+    /// Queues a press of the keyboard key of that name in the game's input, and gives the fields of the
+    /// <c>key</c> reply: the key's <c>control</c> path. Throws an <see cref="System.InvalidOperationException"/>
+    /// with the reason when the key cannot be pressed.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> PressKey(string keyName);
+
+    /// <summary>Queues the release of a key <see cref="PressKey"/> pressed.</summary>
+    void ReleaseKey(string keyName);
 }

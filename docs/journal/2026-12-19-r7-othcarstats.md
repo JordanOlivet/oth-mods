@@ -85,7 +85,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.3 OTH.CoDriver's base and `tools/codriver.py`. In the game: `state`, `ui` on a game object, a capture.
 - [x] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
 - [x] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
-- [~] E.5a The game driven without the user: launch, `click`, `quit`, the path to the garage, E.5's check run alone (plan change below, ADR amending ADR-011). Remains: the `key` command for the lobby's garage key (decision (a)), its ADR, `tests/e2e/e5a-scale-alone.cmd` and its run.
+- [x] E.5a The game driven without the user: launch, `click`, `quit`, `key` (ADR-013, ADR-014), the path to the garage, E.5's check run alone (`tests/e2e/e5a-scale-alone.cmd`, passed 2026-12-20).
 - [ ] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [ ] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
@@ -215,3 +215,23 @@ Plan validated by the user on 2026-12-19, in a session that never saw the origin
 - Not verified: `game.py run` and its `# expect-log:` check (no command file reaches the garage yet); the kill branch of `stop` (`quit` always ended the game).
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of `109a2a5` and the committed OTH.GarageStatistics of `88a932e` (the diagnostic build of E.5 is gone).
 - Next: the `key` command (a), its ADR, then E.5's check run alone; then E.6.
+
+### E.5a The garage key (2026-12-20)
+
+#### Done
+
+- ADR-014 amends ADR-013: `key <name>` presses a key of the Input System's `Key` enumeration in the game's input, holds it 0.1 s and at least one frame, releases it, then answers. `Game/KeyPress`: `StateEvent.From` copies the keyboard's state, `InputControlExtensions.WriteValueFromObjectIntoEvent` writes the key (a float boxed as the interop's `Il2CppSystem.Single`), `InputSystem.QueueEvent` queues it. No generic call over a struct and no unsafe code: the interop's `StateEvent*` is a managed type to C# (CS8500), so its pointer path was dropped. `Unity.InputSystem` joins the `GameInterop` items. The key fails on an unknown name, no keyboard, or a disabled keyboard.
+- First version enabled a disabled keyboard (the Input System's default background behavior disables it unfocused): the run with the game behind the user's window found it enabled, so that branch never ran and was replaced by a failure that names the cause.
+- `tests/e2e/e5a-scale-alone.cmd`: main menu → Singleplayer → the first region → the first area → the lobby → `key F` → the garage, with E.5's scale line as `# expect-log:`.
+- `tools/game.py`: the first run took the screen from the user (a full screen video): Windows refused both `SetForegroundWindow` calls, as a process not in the foreground may not change the focus. `give_focus` now attaches its thread to the input of the foreground window's thread for the call, then checks the foreground and says so; `run` reports, before `stop`, whether the game holds the focus.
+- Tests: 66 OTH.CoDriver tests (4 new). The two key facts were seen failing before the command existed (an unknown command); the two wrong argument cases (`key`, `key F G`) by planting `words.Count >= 0`, then restored.
+
+#### Verified in the game (2026-12-20, 00:00 to 00:04, without the user)
+
+- Three `game.py run tests/e2e/e5a-scale-alone.cmd`, each passed in about 35 s: 12 replies, none failed; `key F` answered `control: /Keyboard/f`; then `StateMerchantMenu`, `garage: true`, `subMenu: SelectVehicle`; the log line `Stats scale built from 21/21 car(s) in 790 to 850 ms` with E.5's five ranges.
+- The focus, not solved: first run, refused twice (the game took the screen). Second and third, with `give_focus`, the tool printed `focus given back to the previous window` twice and `the game runs behind the focused window` at the end of the file, yet the user saw the game come back to the front during the runs and could hardly reopen their browser: the game takes the focus again after the launch, between the tool's two looks. Open, with the user.
+
+#### Not verified
+
+- The keyboard disabled case (`key` failing): the game unfocused kept its keyboard enabled.
+- The kill branch of `stop`: `quit` ended the game each time.
