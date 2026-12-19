@@ -69,6 +69,10 @@ internal sealed class GameProbe : IGameProbe
 
     public void Quit() => QuitAsked = true;
 
+    public IReadOnlyDictionary<string, object?> PressKey(string keyName) => KeyPress.Press(keyName);
+
+    public void ReleaseKey(string keyName) => KeyPress.Release(keyName);
+
     public void StartScreenshot(string path)
     {
         File.Delete(path);

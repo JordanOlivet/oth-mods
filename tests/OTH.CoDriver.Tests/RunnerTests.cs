@@ -185,11 +185,43 @@ public class RunnerTests
         Assert.True(probe.QuitAsked);
     }
 
+    [Fact]
+    public void PressesAKeyAndAnswersOnceItIsReleasedAfterTheHold()
+    {
+        Enqueue("key F", "state");
+
+        Assert.Empty(runner.Tick(10));
+        Assert.Equal("F", probe.PressedKey);
+        Assert.Null(probe.ReleasedKey);
+        Assert.Empty(runner.Tick(10 + (Runner.KeyHoldSeconds / 2)));
+
+        var answers = runner.Tick(10 + Runner.KeyHoldSeconds);
+
+        Assert.Equal("key F|state", string.Join('|', answers.Select(answer => answer.Command.Text)));
+        Assert.Equal("F", probe.ReleasedKey);
+        Assert.Equal("<Keyboard>/f", answers[0].Reply.Fields["control"]);
+    }
+
+    [Fact]
+    public void FailsAKeyTheGameRefusesWithItsReasonAndReleasesNothing()
+    {
+        probe.KeyRefusal = "no key named Foo";
+        Enqueue("key Foo", "state");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal("no key named Foo", answers[0].Reply.Error);
+        Assert.True(answers[1].Reply.Ok);
+        Assert.Null(probe.ReleasedKey);
+    }
+
     [Theory]
     [InlineData("click")]
     [InlineData("click Menu//Play")]
     [InlineData("ui /Menu")]
     [InlineData("quit now")]
+    [InlineData("key")]
+    [InlineData("key F G")]
     [InlineData("screenshot ../escape")]
     [InlineData("screenshot .hidden")]
     [InlineData("wait seconds -1")]
@@ -205,6 +237,7 @@ public class RunnerTests
         Assert.Null(probe.LastClicked);
         Assert.Null(probe.LastUiName);
         Assert.False(probe.QuitAsked);
+        Assert.Null(probe.PressedKey);
     }
 
     private sealed class FakeProbe : IGameProbe
@@ -224,6 +257,12 @@ public class RunnerTests
         public Exception? StateFailure { get; set; }
 
         public bool QuitAsked { get; private set; }
+
+        public string? PressedKey { get; private set; }
+
+        public string? ReleasedKey { get; private set; }
+
+        public string? KeyRefusal { get; set; }
 
         public IReadOnlyDictionary<string, object?> State()
         {
@@ -260,5 +299,17 @@ public class RunnerTests
         }
 
         public void Quit() => QuitAsked = true;
+
+        public IReadOnlyDictionary<string, object?> PressKey(string keyName)
+        {
+            if (KeyRefusal != null)
+            {
+                throw new InvalidOperationException(KeyRefusal);
+            }
+            PressedKey = keyName;
+            return new Dictionary<string, object?> { ["control"] = "<Keyboard>/" + keyName.ToLowerInvariant() };
+        }
+
+        public void ReleaseKey(string keyName) => ReleasedKey = keyName;
     }
 }

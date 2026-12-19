@@ -18,6 +18,7 @@
     <GameInterop Include="Assembly-CSharp" />
     <GameInterop Include="Funselektor.FunCore.Runtime" />
     <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="Unity.InputSystem" />
     <GameInterop Include="Unity.TextMeshPro" />
     <GameInterop Include="UnityEngine.CoreModule" />
     <GameInterop Include="UnityEngine.ScreenCaptureModule" />
