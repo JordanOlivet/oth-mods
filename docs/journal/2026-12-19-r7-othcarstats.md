@@ -14,7 +14,95 @@ The first clean-room rework (ADR-010) and the test mod's base (ADR-011). OTHCarS
 - The unknowns (spec section 11) are settled by assumption: the rework chooses what makes it work as the players want, when it meets one, and the journal records each choice.
 - The first release holds every feature except F12 (state kept across visits: pinned marker, last compared car) and F13 (CSV export and diagnostic lines behind `EnableDataDump`). F13 only if the rework needs it to test or debug; otherwise the test mod reads what a test needs.
 
-## Next
+## Handover
 
-- The implementation is written by a session that never saw the original's code (ADR-010): this session read only the spec, but hands over to a new one, as `CLAUDE.md` asks.
-- Plan before code (it crosses modules and sets the test mod's file protocol): the rework's name, its project layout and pure core, the test mod's name, folder, base commands (`state`, a capture) and what it reads of the stats card, the test levels, the risks. The plan is this file's next section, validated by the user before any code.
+- The implementation is written by a session that never saw the original's code (ADR-010): the orchestrating session read only the spec, and still handed over to a new one, as `CLAUDE.md` asks.
+- The implementing session may open: the spec, the game's own types in `BepInEx/interop`, the game's `BepInEx/LogOutput.log`, the original's public README at the game root, the missing members tool's output. Never: `Mods/OTHCarStats.dll` decompiled by any tool, a decompiled copy, the earlier sessions' transcripts.
+- The game log is an allowed source, and its stack trace of the failure (2026-12-19, lines 203 to 207) names five classes and methods of the original. The implementing session saw those names while confirming the failure. The rework's structure comes from the spec and is named on its own.
+- The original `Mods/OTHCarStats.dll` still loads through MelonBridge: it is renamed `*_disabled` while the rework's card is tested, with the user's agreement (their game folder).
+- The user launches the game and plays the tests (`playtest-handoff`). One PR for R-7, reviewed before it; the user merges. R-9, the first release, comes after.
+
+## Plan
+
+Status: validated by the user on 2026-12-19. D.1, D.3 and D.4 as recommended; the user named the rework (D.2), has a gamepad (D.5), and put F12 back in the first release.
+
+### Goal
+
+A native BepInEx plugin that shows the performance card of the spec in the mechanic menu again, with every feature except F13 and F17, and the base of a test mod that lets a script read the game's state, read what a mod draws and take a capture.
+
+### Findings (read-only scouting, 2026-12-19)
+
+- The two replacements exist in the current interop: `InventoryUtility.GetMountedPlacements` and `VehicleCustomizationController.GetMountedPlacements`. The 14 hooked `StateMerchantMenu` methods are there by name.
+- Every game type of the spec, the `VehiclePhysics` namespace included (285 types), is in `BepInEx/interop/Assembly-CSharp.dll`. The Unity side needs about ten more interop assemblies: `UnityEngine.CoreModule`, `UnityEngine.UI`, `UnityEngine.UIModule`, `UnityEngine.PhysicsModule`, `UnityEngine.ScreenCaptureModule`, `Unity.TextMeshPro`, `Unity.InputSystem`, `Unity.Addressables`, `Unity.ResourceManager`, `Unity.Localization`, `Fusion.Runtime`, and `Il2Cppmscorlib` for the IL2CPP collections.
+- The rework touches about 45 game types and 170 of their members (spec section 7), and about 50 Unity types. ADR-002 finds game types by name at run time, which fits a mod with three members (OTH.PebbleMultiplier) and not this one; it says itself that "a mod that touches many game members may reopen this decision with a new ADR".
+- The game's log of 2026-12-19 holds the original's scale line: 21/21 cars, top speed 14.85..36 km/h, power/weight 13.36..27.43 kW/t, climb 32.65..55.59 deg, handling 0.15..0.71, offroad 0.15..1. It is an oracle for the rework's formulas and readers: the same game, the same numbers expected.
+- `System.Text.Json` ships in the game's `dotnet` folder, so the test mod writes its JSON lines with the runtime's own writer.
+- The check builds `oth-mods.slnx` and runs its tests; CI runs the same command on Ubuntu, without the game.
+
+### Decisions, settled with the user
+
+- D.1 How the rework compiles against the game's and Unity's types (a new ADR-012, amending ADR-002). Decided: reference the interop assemblies of the installed game at build time, from a game folder property (default: the Steam path, overridable by an environment variable). The project keeps one layout: `Core/` (pure, no game type) and `Game/` (everything that touches the game or Unity). Where the interop folder is absent, as in CI, `Game/` is left out of the build with a line that says so: CI still compiles `Core/` and runs its tests, and so proves `Core/` uses no game type. Nothing from the game enters the repository. Rejected: (b) hand-written stubs of each interop assembly (ADR-007's way, about a dozen stub projects and 1,500 to 2,000 lines mirroring the game's and Unity's declarations, growing with every rework; CI compiles everything, but against our own claims: a stale stub, or an enum value the game renumbered, compiles and fails only in the game); (c) reflection by name as ADR-002 (no compile check on about 400 members, and a UI built through reflection). With the way decided the compiler is the first missing members check after a game update, and the release DLL is built on the user's machine.
+- D.2 The rework's name: `OTH.GarageStatistics`, the user's choice (id `oth.garagestatistics`, configuration `BepInEx/config/oth.garagestatistics.cfg`). Proposed and not kept: `OTH.SpecSheet`, `OTH.GarageCard`, `OTH.CarSheet`.
+- D.3 The test mod's name: `OTH.CoDriver` (id `oth.codriver`): the co-driver reads the notes to the driver. Proposed and not kept: `OTH.Stagehand`, `OTH.TestDriver`.
+- D.4 F17 (migration of the original's old default keys) is dropped: the rework has a configuration file of its own, with no old value to migrate. The `KeysMigrationVersion` entry goes with it.
+- D.5 The user has a gamepad: the pad controls (F10) are tested in the game.
+- D.6 F12 is in the first release, on the user's word at the plan's validation: it reverses the earlier choice above ("Decided with the user"). F13 stays out.
+
+### Assumptions (spec unknowns and scope, settled as agreed)
+
+- A.1 F12 as the spec gives it: `CogMarkerPinned` and `LastCompareCarId` are entries the mod writes, read at each menu open and saved at menu close when they changed; the card tab and the comparison's on or off state stay in memory for the game session, and the comparison starts off at each game start.
+- A.2 Settings: the spec's keys and defaults as BepInEx entries, minus `EnableDataDump` (F13) and `KeysMigrationVersion` (D.4). Values are read from the entries at each use; a hand edit of the file is read at the next start, as the original's README says. No file watcher: nothing asks for one until R-6's configurator.
+- A.3 Mounted parts: the keys of `GetMountedPlacements` stand for the lists the gone members returned. The first card test logs them for one car, and the journal records what they hold (cosmetics, default parts).
+- A.4 `currentSubMenu` is tested by name: `SelectVehicle` is the car selection screen, every other value follows the live car.
+- A.5 No row on OTH Mod Manager's MODS page: the spec has none.
+- A.6 Log lines are worded here; the texts on the card are the spec's (section 4.9), which the players already know.
+
+### Layout
+
+- `src/OTH.GarageStatistics/Core/`, pure and unit-tested: the car spec as plain data; physical stats (6.9); the scale, bars, PI and class (6.10); display formats and units (6.11); part deltas and their merge (6.6); the choice of the shown car as a decision over plain inputs (4.3); the card model (rows, texts, tones); the layout as a display list (rectangles and texts with their place, from the style's sizes and a text width function); the schematic's geometry and the pixels of the three drawn sprites; the tap and hold logic, key and pad name parsing, the compare ring; the marker's tag placement.
+- `src/OTH.GarageStatistics/Game/`, thin: the Harmony postfixes on `StateMerchantMenu`; the readers (catalog, stock car from its prefab, live car, parts and effects, damage) that fill the plain car spec; the view that turns the display list into Unity objects under the menu; the marker's overlay; the keyboard and pad polling; the plugin and its per-frame component.
+- `tests/OTH.GarageStatistics.Tests/`: xUnit on `Core/`.
+- `src/OTH.CoDriver/` with the same split: `Core/` (command lines, the reply line, the dotted path lookup and its comparison rules, deadlines) and `Game/` (the inbox poll, the game state, the UI dump, the capture). `tests/OTH.CoDriver.Tests/`.
+- `tools/codriver.py`: drops a command file in the inbox (written under another name, then renamed), waits for one reply per command, prints them, exits 1 when one failed.
+- Every object the card creates has a stable name (`OTH.GarageStatistics.Card`, `Bar.TopSpeed.Value`): the test mod reads the card by those names, with no reference between the two mods.
+
+### The test mod's base (ADR-011)
+
+- Folder: `<game>/BepInEx/codriver/`, with `inbox/`, `outbox.jsonl` and `shots/`. Active whenever the plugin is installed; it is installed on the developer's machine only and no release ships it.
+- The inbox is read four times a second; one reply line per command: `file`, `line`, `cmd`, `ok`, then its fields; a failed command gives `ok: false` and `error`.
+- `state`: the scene, the top game state's type, the frame count and fps, and the mechanic menu (open, sub-menu, garage).
+- `ui <object name>`: whether that object exists and is active, its screen rectangle, and every active text under it: its path, its text.
+- `screenshot <name>`: the frame to `shots/<name>.png`; the reply comes once the file exists.
+- `wait seconds <s>`, and `wait until [timeout] <path> <value>` over `state` (`state.merchant.open true`) or a UI dump (`ui.OTH.GarageStatistics.Card.Header.PI 512`), with Rehearsal's comparison rules; it fails at the deadline with the value it had.
+- Not in the base: input injection (`key`, `click`) and `quit`. In v0.1.0 the user plays the navigation and the keys while the script waits on what the screen shows, then reads and captures. A later rework adds injection when it needs it.
+
+### Steps
+
+Each step is one commit, or a few, that build and pass the check. Steps with "in the game" end with a handover to the user (`playtest-handoff`).
+
+- [ ] E.1 Docs: ADR-012 (D.1) and its line in the index, where ADR-002 is marked amended.
+- [ ] E.2 Build: the game folder property, `Game/` left out without the interop, the check's line that says which case ran; `CLAUDE.md`.
+- [ ] E.3 OTH.CoDriver's base and `tools/codriver.py`. In the game: `state`, `ui` on a game object, a capture.
+- [ ] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
+- [ ] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
+- [ ] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
+- [ ] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
+- [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
+- [ ] E.9 The Driving tab and its schematic (F8). In the game.
+- [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
+- [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
+
+### Test levels
+
+- Unit: `Core/` of both mods, in the check and in CI. Every formula of section 6 has a test; the layout's display list is tested on positions the spec gives.
+- Integration: absent, as `CLAUDE.md` says.
+- End-to-end: a command file per step under `tests/e2e/`, run with `tools/codriver.py` while the user navigates; its replies and captures are the evidence. The look of the card (fonts, cloned backgrounds, the schematic, the marker) is judged on the captures by the user: no test reaches it.
+- Per-frame cost (a new hot path: both mods have an `Update`): each mod times its own `Update` and logs the mean and the worst, in and out of the menu for OTH.GarageStatistics. `CLAUDE.md` "Hot paths" gets the entry and that protocol.
+
+### Risks
+
+- An interop call that behaves unlike its signature: the synchronous Addressables load, the standalone `VehiclePhysics.Engine`, a generic instantiation missing from the game's binary. E.5 meets them early, and the original's scale line says whether the numbers are right.
+- What `GetMountedPlacements` holds (A.3): seen at E.7.
+- Size: about 5,000 lines under the 600-line threshold per file, over several sessions; each step ends committed, and the journal carries the state from one session to the next.
+- Multiplayer: the card reads the local player's car only. It is tested alone; a session with the friend is a control pass, "not verified" until played.
+- The first open of the menu stalls about 0.8 s (21 prefabs loaded at once), as the original did. Kept as is in v0.1.0.
