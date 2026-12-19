@@ -8,7 +8,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-2 Move OTH.PebbleMultiplier into this repository, with its history, and archive its old repository
 - [x] R-3 A tool that lists every game member a mod DLL references and is missing from the installed game
 - [x] R-15 Apply the direction of 2026-12-19 to the docs: ADR-001 amended, a clean-room ADR superseding ADR-004, the test mod's ADR, README, `CLAUDE.md`, the roadmap's sections per release (journal 2026-12-19-direction)
-- [~] R-4 Inventory of the installed mods: author, version, source, license, state, what is done about it; a lighter one, from branch `docs/r4-inventory` (pull request 3 closed, journal 2026-12-19-direction)
+- [x] R-4 Inventory of the installed mods: source, author, version, state, rework, license (`docs/inventory.md`)
 - [ ] R-7 Rework OTHCarStats from a clean-room spec, with the test mod's base (ADR-010, ADR-011)
 - [ ] R-9 The first release: the install note, the GitHub release, the repository made public (ADR-009)
 

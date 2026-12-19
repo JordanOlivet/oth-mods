@@ -6,7 +6,8 @@
 - Loaded without an error on 2026-12-19: Better Shadows, Dynamic Weather, Fast Travel, Elevation, Improved Engine Sounds, Upgrade Refund, OTH.PebbleMultiplier. Not tested in play since the update.
 - After a game update, `dotnet run --project tools/MissingMembers -c Release -- "<game folder>"` lists what each installed mod uses that the game no longer has (R-3, ADR-008); launch the game once first, so BepInEx regenerates its interop.
 - Direction settled with the user on 2026-12-19 (journal 2026-12-19-direction): a public workspace to rework unmaintained mods as native BepInEx plugins, from a clean-room spec, tested with a test mod of our own, released on GitHub one rework at a time; no pack. The docs say so since R-15: ADR-009 (a release per rework), ADR-010 (the clean room, superseding ADR-004), ADR-011 (the test mod), the roadmap's sections per release.
+- The installed mods, their source, author, license and state, and which are reworked: `docs/inventory.md` (R-4).
 
 ## Next
 
-- R-4's lighter inventory, then R-7: the OTHCarStats rework with the test mod's base, its spec written first by a reading agent (ADR-010).
+- R-7: the OTHCarStats rework with the test mod's base, its spec written first by a reading agent (ADR-010).
