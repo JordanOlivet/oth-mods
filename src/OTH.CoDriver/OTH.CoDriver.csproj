@@ -21,6 +21,7 @@
     <GameInterop Include="Unity.TextMeshPro" />
     <GameInterop Include="UnityEngine.CoreModule" />
     <GameInterop Include="UnityEngine.ScreenCaptureModule" />
+    <GameInterop Include="UnityEngine.UI" />
     <GameInterop Include="UnityEngine.UIModule" />
   </ItemGroup>
 
