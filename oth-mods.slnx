@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="src/OTH.CoDriver/OTH.CoDriver.csproj" />
   <Project Path="src/OTH.PebbleMultiplier/OTH.PebbleMultiplier.csproj" />
   <Project Path="stubs/OTH.Core/OTH.Core.csproj" />
   <Project Path="tests/MissingMembers.Tests/MissingMembers.Tests.csproj" />

@@ -11,4 +11,13 @@
     <!-- net6.0 is out of support, but it is the runtime BepInEx 6 IL2CPP hosts (ADR-002). -->
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
   </PropertyGroup>
+  <!-- The installed game, whose interop assemblies a mod's Game/ layer compiles against (ADR-012).
+       -p:OthGameFolder wins over the OTH_GAME_FOLDER environment variable, which wins over the Steam path. -->
+  <PropertyGroup>
+    <OthGameFolder Condition="'$(OthGameFolder)' == ''">$(OTH_GAME_FOLDER)</OthGameFolder>
+    <OthGameFolder Condition="'$(OthGameFolder)' == ''">C:\Program Files (x86)\Steam\steamapps\common\over the hill</OthGameFolder>
+    <OthInteropFolder>$([System.IO.Path]::Combine('$(OthGameFolder)', 'BepInEx', 'interop'))</OthInteropFolder>
+    <OthInteropAvailable>false</OthInteropAvailable>
+    <OthInteropAvailable Condition="Exists('$(OthInteropFolder)')">true</OthInteropAvailable>
+  </PropertyGroup>
 </Project>

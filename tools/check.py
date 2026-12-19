@@ -28,7 +28,7 @@ BASELINE = "ratchet-baseline.txt"
 # an update with a pathspec missing would drop the entries it no longer matches.
 SOURCE_PATHSPECS = ["*.cs", "*.py", "*.ps1"]
 # White space hygiene (no layout formatter) also covers the build and CI files.
-WHITESPACE_PATHSPECS = [*SOURCE_PATHSPECS, "*.csproj", "*.props", "*.slnx", "*.json", "*.config", "*.yml", "*.toml"]
+WHITESPACE_PATHSPECS = [*SOURCE_PATHSPECS, "*.csproj", "*.props", "*.targets", "*.slnx", "*.json", "*.config", "*.yml", "*.toml"]
 SOLUTION = "oth-mods.slnx"
 # Pinned: a newer ruff can add rules that fail the check.
 RUFF = ["uvx", "ruff@0.17.6"]
@@ -39,7 +39,8 @@ STEPS: list[tuple[str, list[str]]] = [
     ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS]),
     ("roadmap", [*RATCHET, "roadmap", "docs/ROADMAP.md"]),
     ("Python analysis", [*RUFF, "check", "."]),
-    # The .NET analyzers run in the compilation, their warnings as errors (Directory.Build.props).
+    # The .NET analyzers run in the compilation, their warnings as errors (Directory.Build.props). Each mod
+    # with a Game/ layer prints whether it was built against the game's interop or left out (ADR-012).
     ("C# build and analysis", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"]),
     ("unit tests", ["dotnet", "test", SOLUTION, "-c", "Release", "--no-build", "--nologo"]),
 ]

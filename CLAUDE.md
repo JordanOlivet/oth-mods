@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-oth-mods is a workspace to rework the Over the Hill mods nobody maintains, so the user and a friend can keep playing with them across game updates. It is not a modpack: it holds the mods written here, each a native BepInEx 6 IL2CPP plugin, the tools that find what a game update broke, a test mod that drives the game from command files (ADR-011), and the inventory of the installed mods (ADR-001). A third-party mod is reworked as soon as it bothers the two players, in a clean room: a reading agent writes `docs/specs/<mod>.md` from its code, the user reads it, and a session that never saw that code writes the rework from the spec alone (ADR-010). Each rework ends with a GitHub release: the DLLs built here, and an install note linking the third-party mods still used (ADR-009). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 11 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788, without any game assembly (ADR-002). License: MIT. The repository is private until the first release (R-9), then public: everything in it must be publishable as it stands.
+oth-mods is a workspace to rework the Over the Hill mods nobody maintains, so the user and a friend can keep playing with them across game updates. It is not a modpack: it holds the mods written here, each a native BepInEx 6 IL2CPP plugin, the tools that find what a game update broke, a test mod that drives the game from command files (ADR-011), and the inventory of the installed mods (ADR-001). A third-party mod is reworked as soon as it bothers the two players, in a clean room: a reading agent writes `docs/specs/<mod>.md` from its code, the user reads it, and a session that never saw that code writes the rework from the spec alone (ADR-010). Each rework ends with a GitHub release: the DLLs built here, and an install note linking the third-party mods still used (ADR-009). C# on `net6.0` (the runtime BepInEx hosts), built with the .NET 11 SDK, against `BepInEx.Unity.IL2CPP` 6.0.0-be.788 (ADR-002); a mod that touches many game members compiles its `Game/` layer against the installed game's interop assemblies, never committed (ADR-012). License: MIT. The repository is private until the first release (R-9), then public: everything in it must be publishable as it stands.
 
 Read first, in order: `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/adr/README.md`, the plan of the subject in progress (`docs/plans/`). Talk to the user in French; code, comments and docs in English.
 
@@ -15,6 +15,7 @@ uv run tools/check.py                         # check: file sizes, ADR numbers, 
 uv run tools/check.py --fix-whitespace        # repair what the white space step reports
 uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
 dotnet build oth-mods.slnx -c Release         # build every mod: src/<Mod>/bin/Release/net6.0/<Mod>.dll
+dotnet build oth-mods.slnx -c Release -p:OthGameFolder=<folder>   # build against another game folder (or set OTH_GAME_FOLDER); a missing folder leaves every Game/ out, as in CI
 dotnet run --project tools/MissingMembers -c Release -- "<game folder>"   # what each installed mod uses that the game no longer has (ADR-008)
 ```
 
@@ -35,6 +36,7 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 ## Architecture
 
 - `src/<Mod>/`: one BepInEx plugin per project, its framework-free core apart from its Harmony patches.
+- A mod built on the game's interop (ADR-012) splits its project in `Core/` (pure: no game, Unity or BepInEx type) and `Game/` (the rest, the plugin class included), and lists the interop assemblies it uses as `GameInterop` items. `Directory.Build.props` finds the game folder, `Directory.Build.targets` references those assemblies or leaves `Game/` out, and links `build/NullableAttribute.cs` into `Game/`.
 - `tests/<Mod>.Tests/`: xUnit, `net10.0` or later, touching only the core, so BepInEx is never loaded.
 - `tools/`: the check, and the tools run on the developer's machine (`net10.0`).
 - `stubs/`: compile-time stand-ins for third-party APIs a mod calls, never shipped.
@@ -52,6 +54,7 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 
 - Restoring `BepInEx.Unity.IL2CPP` needs the Samboy feed besides the BepInEx feed (a Cpp2IL development build); both are in `nuget.config`.
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
+- The game's `UnityEngine.CoreModule` interop declares a public `System.Runtime.CompilerServices.NullableAttribute` without the constructors the compiler needs: any nullable code fails with CS0656 once it is referenced. `build/NullableAttribute.cs`, declared in source, wins over it; `Directory.Build.targets` links it into every mod built on the interop. `UnityEngine.AnimationModule` declares `IsUnmanagedAttribute` the same way: expect the same fix if an `unmanaged` constraint meets it.
 - Never commit a game file, an interop assembly, a third-party mod or decompiled code: `.gitignore` refuses every `*.dll` (ADR-002, ADR-010).
 - A session that read a mod's decompiled code or source, or the reading agent's transcript, never writes that mod's rework: hand the spec to a new session (ADR-010).
 - The game folder is not a repository: mods are built here and copied there.

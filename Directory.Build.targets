@@ -1,0 +1,17 @@
+<Project>
+  <!-- A mod that lists GameInterop items compiles its Game/ folder against those interop assemblies of the
+       installed game, never shipped: the game loads its own. Without the interop folder, as in CI, Game/ is
+       left out and Core/ alone is built and tested (ADR-012). -->
+  <ItemGroup Condition="'@(GameInterop)' != '' and '$(OthInteropAvailable)' == 'true'">
+    <Reference Include="@(GameInterop)" HintPath="$(OthInteropFolder)\%(Identity).dll" Private="false" />
+    <Compile Include="$(MSBuildThisFileDirectory)build/NullableAttribute.cs" Link="Game/NullableAttribute.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(GameInterop)' != '' and '$(OthInteropAvailable)' != 'true'">
+    <Compile Remove="Game/**" />
+  </ItemGroup>
+
+  <Target Name="ReportGameInterop" BeforeTargets="CoreCompile" Condition="'@(GameInterop)' != ''">
+    <Message Importance="high" Condition="'$(OthInteropAvailable)' == 'true'" Text="$(MSBuildProjectName): Game/ built against $(OthInteropFolder)" />
+    <Message Importance="high" Condition="'$(OthInteropAvailable)' != 'true'" Text="$(MSBuildProjectName): Game/ left out, no game interop at $(OthInteropFolder)" />
+  </Target>
+</Project>
