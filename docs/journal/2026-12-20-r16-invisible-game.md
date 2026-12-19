@@ -102,7 +102,6 @@ Each point left open here is settled in "Verified in the game" below, except wha
 
 ## Not verified
 
-- What the user saw during the runs: their word is still to come.
 - The observer's "NOT CLEAN" exit with the repository's version: it needs a window of the game or of Steam in front of the user. Run A's scratch version, the same hook and the same count, recorded 3 such foreground changes and 4 windows.
 - `launch` when Steam is not running, a game Steam starts again in place of ours, a game that never answers and an interrupted `launch`: none happened, and causing the first two would put a window on the user's desktop.
 - Run F was ready after 15 s where runs C and D took 5 s: not explained, the run passed.
@@ -120,3 +119,9 @@ An agent without the session's context read the staged diff and the engineering 
 - Left as it is: the observer stamps a foreground change when it reads it, up to 50 ms after it happened.
 
 After the fixes (00:46 to 00:48): the check, 7 steps. Run F, the E.5a run under the observer (00:47:24 to 00:48:07): passed, 0 foreground change, 0 window of the game, clean. The fake game folder: without the test mod, `game: no test mod at ...`, exit 2, nothing started; with a game that exits at once, `codriver: the game's process ended, 0 of 1 replies`, `game: the process ended by itself, exit code 0x1`, exit 2 after the 15 s wait for a restart by Steam. The observer on a command that does not exist: `observer: cannot start ...`, exit 1.
+
+## The user's word (2026-12-20)
+
+- Run G, asked by the user with their video in full screen as in the runs that had bothered them (00:50:29 to 00:51:03, started 20 s after their message): passed, ready after 6 s, 12 replies, the scale line in the log; the observer: 0 foreground change, 0 window of the game, clean.
+- The user: they saw nothing, during run G and the runs before it, and validate R-16.
+- Not replayed: a run after more than 200 s without any input from the user, the state in which Windows lets any process take the foreground. The game has no window on the user's desktop in that state either; offered to the user, who validated without it.
