@@ -4,6 +4,9 @@
 # ///
 """Launch Over the Hill, stop it, or run a command file of OTH.CoDriver between the two, without the user (ADR-013).
 
+The game is started on a Win32 desktop of its own, so it shows nothing on the user's and never takes their
+focus (ADR-015). Steam must be running: the game still talks to it.
+
     uv run tools/game.py launch                       # back up the save, start the game, wait until OTH.CoDriver answers
     uv run tools/game.py stop                         # quit through OTH.CoDriver, kill the game if it does not end
     uv run tools/game.py run tests/e2e/<step>.cmd     # launch, send the file, stop, check its expected log lines
@@ -20,29 +23,36 @@ started, reached or was already running.
 from __future__ import annotations
 
 import argparse
-import ctypes
 import os
 import re
 import subprocess
 import sys
 import time
 import zipfile
-from ctypes import wintypes
 from pathlib import Path
 
 import codriver
+import game_desktop
 
 STEAM_APP_ID = 2929250
 PROCESS = "over the hill.exe"
+STEAM_PROCESS = "steam.exe"
+# The arguments of the game's launch configuration in Steam (read in its appcache/appinfo on 2026-12-20): Steam
+# passes them at every start, so the game launched here runs as the one the user plays.
+STEAM_ARGUMENTS = "-msTessOnce 1"
+# Steam sets them for a game it starts. With them the Steam API takes the game as started by Steam; without
+# them it asks Steam to start the game again, which would open it on the user's desktop.
+STEAM_ENVIRONMENT = {"SteamAppId": str(STEAM_APP_ID), "SteamGameId": str(STEAM_APP_ID)}
 SAVE_ROOT = Path(os.environ["USERPROFILE"]) / "AppData" / "LocalLow" / "Funselektor" / "over the hill" / "Steam"
 # Screenshots (hundreds of MB) is left out: a run cannot break it.
 SAVE_FOLDERS = ("Saves", "Settings")
 BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "save-backups"
 BACKUPS_KEPT = 10
-PROCESS_START_SECONDS = 60
 # BepInEx loads its plugins, then the game shows its menu: the mod reads its inbox from its load on.
 READY_SECONDS = 180
 QUIT_ANSWER_SECONDS = 15
+# Steam takes a few seconds to start the game again when the Steam API asked it to.
+RESTART_SECONDS = 15
 EXIT_SECONDS = 60
 EXPECT_LOG = re.compile(r"^#\s*expect-log:\s*(.+?)\s*$")
 
@@ -55,52 +65,27 @@ def mailbox() -> Path:
     return game_folder() / "BepInEx" / "codriver"
 
 
-def running() -> bool:
+def process_runs(image: str) -> bool:
     # tasklist writes in the console's code page, localized: "Information : aucune tâche..." when none runs.
     listing = subprocess.run(
-        ["tasklist", "/FI", f"IMAGENAME eq {PROCESS}", "/NH"],
+        ["tasklist", "/FI", f"IMAGENAME eq {image}", "/NH"],
         capture_output=True, encoding="oem", errors="replace", check=True,
     ).stdout
-    return PROCESS in listing.lower()
+    return image in listing.lower()
 
 
-def game_window() -> int | None:
-    """The game's visible top level window, or None before it has one."""
-    pids = set()
-    listing = subprocess.run(
-        ["tasklist", "/FI", f"IMAGENAME eq {PROCESS}", "/FO", "CSV", "/NH"],
-        capture_output=True, encoding="oem", errors="replace", check=True,
-    ).stdout
-    for line in listing.splitlines():
-        fields = line.strip('"').split('","')
-        if len(fields) > 1 and fields[0].lower() == PROCESS:
-            pids.add(int(fields[1]))
-    user32 = ctypes.windll.user32
-    found: list[int] = []
-
-    def visit(hwnd, _):
-        pid = wintypes.DWORD()
-        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-        if pid.value in pids and user32.IsWindowVisible(hwnd) and user32.GetWindowTextLengthW(hwnd) > 0:
-            found.append(hwnd)
-        return True
-
-    user32.EnumWindows(ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(visit), 0)
-    return found[0] if found else None
+def running() -> bool:
+    return process_runs(PROCESS)
 
 
-def send_to_back(previous: int) -> None:
-    """Puts the game's window behind the others and gives the focus back to the window the user had, so a run
-    does not take the screen (ADR-013); OTH.CoDriver keeps the game running unfocused."""
-    hwnd = game_window()
-    if hwnd is None:
-        print("game: WARNING: no game window found to send behind; it may hold the focus")
-        return
-    user32 = ctypes.windll.user32
-    hwnd_bottom, no_size, no_move, no_activate = 1, 0x1, 0x2, 0x10
-    user32.SetWindowPos(hwnd, hwnd_bottom, 0, 0, 0, 0, no_size | no_move | no_activate)
-    if previous and not user32.SetForegroundWindow(previous):
-        print("game: WARNING: Windows refused to give the focus back to the previous window")
+def report_windows() -> None:
+    """Says whether the game has a window on the user's desktop, so a run proves it stayed out of their sight.
+    One look is enough: the game's windows stay on the desktop its process was started on."""
+    count = len(game_desktop.windows_of(PROCESS))
+    if count:
+        print(f"game: WARNING: {count} window(s) of the game on the user's desktop: it does not run apart")
+    else:
+        print("game: no window of the game on the user's desktop")
 
 
 def wait_for(condition, seconds: float) -> bool:
@@ -139,24 +124,50 @@ def launch() -> int:
     if running():
         print("game: the game is already running: stop it first, or drive it with tools/codriver.py")
         return 2
+    if not process_runs(STEAM_PROCESS):
+        print("game: Steam is not running: start it and log in, the game needs it")
+        return 2
+    plugin = game_folder() / "BepInEx" / "plugins" / "OTH.CoDriver.dll"
+    if not plugin.is_file():
+        print(f"game: no test mod at {plugin}: nothing would answer, and nobody would see the game run")
+        return 2
+    # The mod creates its inbox at its first load; the first command file is written before that.
+    (mailbox() / "inbox").mkdir(parents=True, exist_ok=True)
     backup()
-    previous = ctypes.windll.user32.GetForegroundWindow()
     started = time.time()
-    os.startfile(f"steam://rungameid/{STEAM_APP_ID}")
-    print(f"game: launched through Steam at {time.strftime('%H:%M:%S')}, waiting for the process")
-    if not wait_for(running, PROCESS_START_SECONDS):
-        print(f"game: no {PROCESS} after {PROCESS_START_SECONDS} s: is Steam running and logged in?")
+    try:
+        game = game_desktop.start(game_folder() / PROCESS, STEAM_ARGUMENTS, STEAM_ENVIRONMENT)
+    except OSError as error:
+        print(f"game: could not start the game on its desktop: {error}")
         return 2
-    if wait_for(lambda: game_window() is not None, PROCESS_START_SECONDS):
-        send_to_back(previous)
-    code = codriver.run(mailbox(), ["state"], READY_SECONDS, take_deadline=READY_SECONDS)
+    print(f"game: started at {time.strftime('%H:%M:%S')} on the desktop {game_desktop.NAME}, apart from the"
+          f" user's (process {game.process_id})")
+    try:
+        code = codriver.run(mailbox(), ["state"], READY_SECONDS, take_deadline=READY_SECONDS, alive=game.alive)
+    except BaseException:
+        # Whatever ends the tool here (Ctrl+C, an error) must not leave a game nobody sees.
+        print("game: interrupted before the game answered: killing it")
+        kill()
+        raise
+    if not game.alive():
+        print(f"game: the process ended by itself, exit code {game.exit_code():#x}: read BepInEx/LogOutput.log")
+        if wait_for(running, RESTART_SECONDS):
+            print("game: another game process runs: Steam started it again, on the user's desktop: killing it")
+            kill()
+        return 2
     if code != 0:
-        print(f"game: OTH.CoDriver did not answer within {READY_SECONDS} s: read BepInEx/LogOutput.log")
+        print(f"game: OTH.CoDriver did not answer within {READY_SECONDS} s: killing the game, which nobody sees;"
+              " read BepInEx/LogOutput.log")
+        kill()
         return 2
-    # The game can take the focus again while it loads (its splash, its first menu).
-    send_to_back(previous)
     print(f"game: ready after {time.time() - started:.0f} s")
     return 0
+
+
+def kill() -> None:
+    subprocess.run(["taskkill", "/F", "/IM", PROCESS], check=False, capture_output=True)
+    if not wait_for(lambda: not running(), 10):
+        print(f"game: WARNING: {PROCESS} still runs after taskkill")
 
 
 def stop() -> int:
@@ -168,8 +179,7 @@ def stop() -> int:
         print("game: closed")
         return 0
     print(f"game: WARNING: still running {EXIT_SECONDS} s after quit, killed; the log may lack its last lines")
-    subprocess.run(["taskkill", "/F", "/IM", PROCESS], check=False)
-    wait_for(lambda: not running(), 10)
+    kill()
     return 1
 
 
@@ -197,6 +207,7 @@ def run(file: Path, timeout: float) -> int:
         stop()
         return code
     sent = codriver.run(mailbox(), lines, timeout)
+    report_windows()
     stopped = stop()
     logged = check_log(expected_log_lines(lines))
     result = 1 if sent or stopped or logged else 0
