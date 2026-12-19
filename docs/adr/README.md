@@ -20,5 +20,6 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [008](008-missing-members-tool.md) | Find what a game update broke with a C# tool reading the mods' metadata with Mono.Cecil | 2026-12-19 | active |
 | [009](009-one-release-per-rework.md) | No pack: one GitHub release per rework, with the DLLs built here and an install note linking the third-party mods still used | 2026-12-19 | active |
 | [010](010-clean-room-rework.md) | Rework a third-party mod in a clean room: a reading agent writes a spec from its code, a session that never saw the code implements it | 2026-12-19 | active |
-| [011](011-test-mod-file-channel.md) | A test mod of our own drives the game from command files, as Rehearsal does | 2026-12-19 | active |
+| [011](011-test-mod-file-channel.md) | A test mod of our own drives the game from command files, as Rehearsal does | 2026-12-19 | active, amended by 013 |
 | [012](012-compile-against-the-game-interop.md) | Compile a mod's game layer against the installed game's interop assemblies, and leave it out where they are absent | 2026-12-19 | active |
+| [013](013-test-mod-plays-the-ui-and-quits.md) | The test mod clicks the game's UI and quits the game, and a tool launches it, so a check runs without the user | 2026-12-19 | active |
