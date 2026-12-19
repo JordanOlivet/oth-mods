@@ -1,9 +1,11 @@
 <Solution>
   <Project Path="src/OTH.CoDriver/OTH.CoDriver.csproj" />
+  <Project Path="src/OTH.GarageStatistics/OTH.GarageStatistics.csproj" />
   <Project Path="src/OTH.PebbleMultiplier/OTH.PebbleMultiplier.csproj" />
   <Project Path="stubs/OTH.Core/OTH.Core.csproj" />
   <Project Path="tests/MissingMembers.Tests/MissingMembers.Tests.csproj" />
   <Project Path="tests/OTH.CoDriver.Tests/OTH.CoDriver.Tests.csproj" />
+  <Project Path="tests/OTH.GarageStatistics.Tests/OTH.GarageStatistics.Tests.csproj" />
   <Project Path="tests/OTH.PebbleMultiplier.Tests/OTH.PebbleMultiplier.Tests.csproj" />
   <Project Path="tools/MissingMembers/MissingMembers.csproj" />
 </Solution>

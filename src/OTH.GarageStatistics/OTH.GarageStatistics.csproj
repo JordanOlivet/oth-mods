@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The performance card of the mechanic menu, reworked clean-room from docs/specs/OTHCarStats.md (ADR-010). -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OTH.GarageStatistics</AssemblyName>
+    <RootNamespace>OTH.GarageStatistics</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OTH.GarageStatistics.Tests" />
+  </ItemGroup>
+
+</Project>
