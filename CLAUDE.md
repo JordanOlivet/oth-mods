@@ -15,6 +15,7 @@ uv run tools/check.py                         # check: file sizes, ADR numbers, 
 uv run tools/check.py --fix-whitespace        # repair what the white space step reports
 uv run tools/check.py --update-baseline       # after a file listed in ratchet-baseline.txt shrank
 dotnet build oth-mods.slnx -c Release         # build every mod: src/<Mod>/bin/Release/net6.0/<Mod>.dll
+dotnet run --project tools/MissingMembers -c Release -- "<game folder>"   # what each installed mod uses that the game no longer has (ADR-008)
 ```
 
 Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user launches it: they play the test); `<game>/BepInEx/LogOutput.log` shows each plugin's load line. Over the Hill is `C:\Program Files (x86)\Steam\steamapps\common\over the hill`, Steam app 2929250.
@@ -23,7 +24,7 @@ Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user
 
 | Level | Command | Runs in CI |
 |-------|---------|------------|
-| unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core | yes |
+| unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core, and the missing members tool on assemblies its tests compile | yes |
 | integration | absent: the only seam is the game's IL2CPP runtime, which cannot run outside the game. The end-to-end test stands in. | no |
 | end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. | no: needs the game, a window and a GPU |
 
@@ -35,9 +36,11 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 
 - `src/<Mod>/`: one BepInEx plugin per project, its framework-free core apart from its Harmony patches.
 - `tests/<Mod>.Tests/`: xUnit, `net10.0` or later, touching only the core, so BepInEx is never loaded.
+- `tools/`: the check, and the tools run on the developer's machine (`net10.0`).
 - `stubs/`: compile-time stand-ins for third-party APIs a mod calls, never shipped.
 - OTH.PebbleMultiplier: `PebbleMath` is its core (the count to add); `MoneyPatch` is the Harmony prefix on `PlayerInventory.AddItem(uint, int, bool, bool, ProfileSave)` (ADR-005); `ConfigWatcher` reloads the configuration file when it is saved (ADR-006); `OthCoreMenu` is its row on OTH Mod Manager's MODS page and the only code that references `stubs/OTH.Core` (ADR-007).
 - `tools/check.py`: the check (ADR-003).
+- `tools/MissingMembers/`: the missing members tool (ADR-008). Pure core: `NameMapper` (MelonLoader's `Il2Cpp` names onto BepInEx's), `GameIndex` and `Checker`; Cecil readers: `GameIndexReader` (the interop), `ModScanner`, `HarmonyPatches`, `ReflectionCallScanner` (follows the IL stack) and `ReflectionTargets` (what the constants passed to `AccessTools`, `Type.GetType` and `System.Type`'s lookups name). Tested in `tests/MissingMembers.Tests` on assemblies Roslyn compiles in a temporary game folder.
 - `docs/inventory.md`: the installed mods, their source, license, state after the last game update, and what is done about each (R-4).
 
 ## Departures from the global rules
@@ -50,6 +53,7 @@ None: OTH.PebbleMultiplier's patch runs once per item added to the inventory, a 
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
 - Never commit a game file, an interop assembly, a third-party mod or decompiled code: `.gitignore` refuses every `*.dll` (ADR-002, ADR-004).
 - The game folder is not a repository: mods are built here and copied there.
+- MelonLoader mods name game types with an `Il2Cpp` prefix (assembly `Il2CppFusion.Runtime`, namespace `Il2Cpp` for the global one), and `MelonLoader/Il2CppAssemblies` is stale: MelonBridge runs them on BepInEx's interop, so check them against `BepInEx/interop`.
 - Il2CppInterop's `XrefScanner.UsedBy` misses callers: it listed no reward among `AddItem`'s callers, yet meteorites and point of interest rewards call it. Trust a run in the game over a static scan.
 - `XrefScanner.XrefScan` (the callees of a method) crashed the game with an `AccessViolationException` on `PointOfInterestReward.UnlockReward`. Do not run it from a plugin.
 - To find which game method changes a value, hook the candidates with a generic Harmony prefix and postfix (`MethodBase __originalMethod`, `object[] __args`, `out int __state`) and log the value before and after: that is how the pebble gain path was found (journal 2026-12-04-pebble-multiplier-bootstrap).

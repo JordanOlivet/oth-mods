@@ -1,5 +1,7 @@
 <Solution>
   <Project Path="src/OTH.PebbleMultiplier/OTH.PebbleMultiplier.csproj" />
   <Project Path="stubs/OTH.Core/OTH.Core.csproj" />
+  <Project Path="tests/MissingMembers.Tests/MissingMembers.Tests.csproj" />
   <Project Path="tests/OTH.PebbleMultiplier.Tests/OTH.PebbleMultiplier.Tests.csproj" />
+  <Project Path="tools/MissingMembers/MissingMembers.csproj" />
 </Solution>
