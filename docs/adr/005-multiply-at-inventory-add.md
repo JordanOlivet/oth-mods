@@ -1,4 +1,4 @@
-# ADR-003 — Multiply pebbles where the game adds them to the inventory, during play only
+# ADR-005 — Multiply pebbles where the game adds them to the inventory, during play only
 
 **Date**: 2026-12-04 · **Status**: accepted
 
@@ -9,7 +9,7 @@ Pebbles are an inventory item whose id is `PlayerInventoryManager.MoneyItemId`. 
 ## Decision
 
 - One Harmony prefix on that `AddItem` overload multiplies `count` when the item is the money item, the count is positive, and `profile` is null. The product saturates at `int.MaxValue`.
-- A call with a `profile` is taken as writing into a save being built (new game, migration): its count is left as is, so a migration does not multiply a balance the player already has. The game methods that build saves take the `ProfileSave` as a parameter; that they pass it on to `AddItem` was not seen in a run (journal 2026-12-04-bootstrap).
+- A call with a `profile` is taken as writing into a save being built (new game, migration): its count is left as is, so a migration does not multiply a balance the player already has. The game methods that build saves take the `ProfileSave` as a parameter; that they pass it on to `AddItem` was not seen in a run (journal 2026-12-04-pebble-multiplier-bootstrap).
 - The rule lives in `PebbleMath`, free of BepInEx, and is unit-tested; the patch only reads the game's state and asks it.
 - The multiplier is a whole number in `BepInEx/config/oth.pebblemultiplier.cfg`, 2 by default, read at game start. Below 1, the plugin logs a warning and uses 1.
 

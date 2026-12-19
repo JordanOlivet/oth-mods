@@ -1,10 +1,10 @@
-# ADR-005 — Offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API
+# ADR-007 — Offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API
 
-**Date**: 2026-12-04 · **Status**: accepted · **Amends**: ADR-004 (its rejected in-game menu), ADR-001 (one more compile-time stand-in)
+**Date**: 2026-12-04 · **Status**: accepted · **Amends**: ADR-006 (its rejected in-game menu), ADR-002 (one more compile-time stand-in; written as an amendment of the old repository's ADR-001, which ADR-002 carries on)
 
 ## Decision
 
-- When OTH Mod Manager (`com.oth.core`, `OTH.Core.dll`) is loaded, the plugin registers with its public API from `Load` (`OverTheHillPlus.Api.Mods.Register`) as the mod `pebblemultiplier`, with one settings row: a `Page.Row.Choice` of x1 to x10 that writes the configuration entry. The entry's `SettingChanged` applies the value at once (ADR-004); a value outside the list, written in the file, shows "Custom".
+- When OTH Mod Manager (`com.oth.core`, `OTH.Core.dll`) is loaded, the plugin registers with its public API from `Load` (`OverTheHillPlus.Api.Mods.Register`) as the mod `pebblemultiplier`, with one settings row: a `Page.Row.Choice` of x1 to x10 that writes the configuration entry. The entry's `SettingChanged` applies the value at once (ADR-006); a value outside the list, written in the file, shows "Custom".
 - The dependency is optional: a soft `BepInDependency` on `com.oth.core` orders the loads, and the plugin calls the bridge only when the chainloader has it. Without OTH Mod Manager the plugin works from its file alone.
 - The plugin honors the menu's ON/OFF switch: when `Mods.IsEnabled` says off, it patches nothing; the switch applies at the next start.
 - The plugin compiles against `stubs/OTH.Core`, an assembly of our own named `OTH.Core` that declares only the members it calls, with their exact signatures and empty bodies. It is referenced with `Private=false`, so it is never shipped, and its version is 0.0.0.0, so the runtime binds to whichever OTH.Core is installed. CI builds without OTH Mod Manager.

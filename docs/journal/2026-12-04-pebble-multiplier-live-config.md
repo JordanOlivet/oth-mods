@@ -1,4 +1,4 @@
-# 2026-12-04 — Change the multiplier while the game runs (R-3)
+# 2026-12-04 — Change the multiplier while the game runs (R-3 of the old repository, see 2026-12-19-pebble-multiplier-move)
 
 ## Plan
 
@@ -18,7 +18,7 @@
 - `ConfigWatcher`: a `FileSystemWatcher` on the configuration file that calls `Reload()` on a write, a creation or a rename; an `IOException` (file still locked) logs a warning.
 - `Plugin` follows the entry's `SettingChanged` and logs `Multiplier changed: x2 -> x3`; `MoneyPatch.Multiplier` is a volatile field read at each gain.
 - `PebbleMath.EffectiveMultiplier`, the "below 1 means 1" rule, moved from `Plugin` into the core with its test.
-- ADR-004, README, `CLAUDE.md`, status.
+- ADR-006, README, `CLAUDE.md`, status.
 - After the review (an agent without this session's context): the reload catches every exception, not only `IOException` (an `UnauthorizedAccessException` while an editor replaces the file would have escaped the thread pool thread and ended the game); the watcher's `Error` event is logged; the plugin also follows `ConfigReloaded`, because in be.788 the file is saved before `SettingChanged` is raised, and a failed save loses the event while the entry already holds the new value.
 
 ## Verified

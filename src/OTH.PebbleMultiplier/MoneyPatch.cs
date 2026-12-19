@@ -7,8 +7,8 @@ using HarmonyLib;
 namespace OTH.PebbleMultiplier;
 
 /// <summary>
-/// Multiplies the pebbles the game adds to the player's inventory during play (ADR-003).
-/// The game's types are found by name at run time, so the build needs no game assembly (ADR-001).
+/// Multiplies the pebbles the game adds to the player's inventory during play (ADR-005).
+/// The game's types are found by name at run time, so the build needs no game assembly (ADR-002).
 /// </summary>
 internal static class MoneyPatch
 {
@@ -34,7 +34,7 @@ internal static class MoneyPatch
         moneyItemId = AccessTools.Property(manager, "MoneyItemId")
             ?? throw new MissingMemberException("PlayerInventoryManager", "MoneyItemId");
         // Pebble gains go through this overload: meteorites and point of interest rewards were seen
-        // in the game, and UpgradeRefund calls it (journal 2026-12-04-bootstrap).
+        // in the game, and UpgradeRefund calls it (journal 2026-12-04-pebble-multiplier-bootstrap).
         Type[] parameters = { typeof(uint), typeof(int), typeof(bool), typeof(bool), GameType("ProfileSave") };
         MethodInfo addItem = AccessTools.Method(GameType("PlayerInventory"), "AddItem", parameters)
             ?? throw new MissingMethodException("PlayerInventory", "AddItem(uint, int, bool, bool, ProfileSave)");

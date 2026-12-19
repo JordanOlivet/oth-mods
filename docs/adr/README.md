@@ -11,6 +11,9 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | ADR | Decision | Date | Status |
 |-----|----------|------|--------|
 | [001](001-one-repository-for-every-mod.md) | One repository for every maintained mod, each a native BepInEx plugin, shipped as one pack | 2026-12-19 | active |
-| [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, game types found by name, no game file in the repository | 2026-12-19 | active |
+| [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, game types found by name, no game file in the repository | 2026-12-19 | active, amended by 007 |
 | [003](003-check-and-static-analysis.md) | The check: one Python script, .NET analyzers as errors, ruff, unit tests | 2026-12-19 | active |
 | [004](004-rewrite-from-behavior.md) | Rewrite a third-party mod from its behavior, never from its code | 2026-12-19 | active |
+| [005](005-multiply-at-inventory-add.md) | OTH.PebbleMultiplier: multiply pebbles where the game adds them to the inventory, during play only | 2026-12-04 | active, amended by 006 |
+| [006](006-live-configuration.md) | OTH.PebbleMultiplier: apply a change of the multiplier while the game runs, by watching the configuration file | 2026-12-04 | active, amended by 007 |
+| [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | active |

@@ -1,4 +1,4 @@
-# 2026-12-04 — Set the multiplier from the OTH Mod Manager menu (R-7)
+# 2026-12-04 — Set the multiplier from the OTH Mod Manager menu (R-7 of the old repository, see 2026-12-19-pebble-multiplier-move)
 
 ## Plan
 
@@ -23,7 +23,7 @@
 - `PebbleMath`: the x1 to x10 labels, a multiplier's menu position (-1 outside), the multiplier at a position.
 - `stubs/OTH.Core`: `ModInfo` (the fields the plugin sets), `Mods.Register`, `Mods.IsEnabled`, `Page.Row.Choice`, with OTH.Core 1.5.3's signatures; referenced with `Private=false`, version 0.0.0.0. The built plugin references `OTH.Core, Version=0.0.0.0` and the output holds no `OTH.Core.dll`.
 - `OthCoreMenu` and `Plugin`: a soft dependency on `com.oth.core`; registration from `Load` when the chainloader has it; the ON/OFF switch honored at start; a refused registration or an exception logs a warning naming the configuration file.
-- ADR-005; README, `CLAUDE.md`, status.
+- ADR-007; README, `CLAUDE.md`, status.
 - After the review (an agent without this session's context; no blocking bug): a failure while drawing the row is logged once, then rethrown for OTH Mod Manager to show (it wraps a mod's draw in its own catch, `ModPageView.Safe`); a position outside the list is ignored with a warning (`PebbleMath.IsMenuPosition`); the row is greyed with a hint when the mod is switched off; a failure reading the switch gets its own warning; a round-trip test ties `MenuPosition` and `MultiplierAt`; README and `CLAUDE.md` name the menu's log lines and test.
 - Left as it is: fast clicks on the row could be undone by a reload. Each change saves the file, and the watcher's reload runs on a thread pool thread; a reload that reads the file holding x4 after the next click set x5, but before x5 was saved, puts x4 back. The row shows the real value, so the user sees it and clicks again.
 

@@ -23,7 +23,7 @@
 ## Done
 
 - Repository: `.gitattributes`, `.gitignore`, MIT license, README, `CLAUDE.md`, three ADRs, roadmap, status, this journal; check `tools/check.py` with a unit test step; CI workflow.
-- `PebbleMath` (the rule, ADR-003), `MoneyPatch` (the Harmony prefix, game types by name, ADR-001), `Plugin` (configuration `Multiplier`, 2 by default).
+- `PebbleMath` (the rule, ADR-005), `MoneyPatch` (the Harmony prefix, game types by name, ADR-002), `Plugin` (configuration `Multiplier`, 2 by default).
 - Unit tests `PebbleMathTests`, 9 cases.
 
 ## Verified

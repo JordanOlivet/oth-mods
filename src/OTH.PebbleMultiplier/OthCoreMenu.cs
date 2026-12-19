@@ -8,7 +8,7 @@ using OverTheHillPlus.Core.Manager;
 namespace OTH.PebbleMultiplier;
 
 /// <summary>
-/// The multiplier's row in OTH Mod Manager's MODS menu (ADR-005). Every reference to OTH.Core lives here,
+/// The multiplier's row in OTH Mod Manager's MODS menu (ADR-007). Every reference to OTH.Core lives here,
 /// in methods never inlined into a caller, so the plugin runs when OTH Mod Manager is not installed.
 /// </summary>
 internal static class OthCoreMenu

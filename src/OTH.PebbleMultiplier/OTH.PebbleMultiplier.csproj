@@ -8,12 +8,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-001). -->
+    <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
     <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Compile-time only: OTH Mod Manager provides the real OTH.Core.dll at run time, when installed (ADR-005). -->
+    <!-- Compile-time only: OTH Mod Manager provides the real OTH.Core.dll at run time, when installed (ADR-007). -->
     <ProjectReference Include="../../stubs/OTH.Core/OTH.Core.csproj" Private="false" />
   </ItemGroup>
 

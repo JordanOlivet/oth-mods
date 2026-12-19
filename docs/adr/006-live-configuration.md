@@ -1,6 +1,6 @@
-# ADR-004 — Apply a change of the multiplier while the game runs, by watching the configuration file
+# ADR-006 — Apply a change of the multiplier while the game runs, by watching the configuration file
 
-**Date**: 2026-12-04 · **Status**: accepted · **Amends**: ADR-003 (the multiplier was read at game start)
+**Date**: 2026-12-04 · **Status**: accepted · **Amends**: ADR-005 (the multiplier was read at game start)
 
 ## Decision
 

@@ -32,7 +32,7 @@ public sealed class Plugin : BasePlugin
         MoneyPatch.Apply(new Harmony(Id), Log);
         // An in-game configuration menu raises SettingChanged. A reload raises it too, but only after
         // BepInEx saved the file: a failed save swallows the event while the entry holds the new
-        // value, so every reload is followed as well (ADR-004).
+        // value, so every reload is followed as well (ADR-006).
         multiplierEntry.SettingChanged += (_, _) => OnMultiplierChanged();
         Config.ConfigReloaded += (_, _) => OnMultiplierChanged();
         ConfigWatcher.Start(Config, Log);
@@ -40,7 +40,7 @@ public sealed class Plugin : BasePlugin
     }
 
     /// <summary>
-    /// Offers the multiplier in OTH Mod Manager's menu when it is installed (ADR-005), and says whether the
+    /// Offers the multiplier in OTH Mod Manager's menu when it is installed (ADR-007), and says whether the
     /// user switched the mod off there. Without the menu the configuration file still sets the multiplier.
     /// </summary>
     private bool SwitchedOffInMenu(ConfigEntry<int> multiplier)
