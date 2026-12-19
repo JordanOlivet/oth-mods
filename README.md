@@ -1,8 +1,8 @@
 # oth-mods
 
-BepInEx 6 (IL2CPP) mods for Over the Hill, kept working across game updates. They ship together as one pack, so every player in a session runs the same set.
+BepInEx 6 (IL2CPP) mods for Over the Hill, kept working across game updates. Mods whose authors no longer update them are reworked here under a name of their own, from a spec of what they do; each rework's section credits the original mod it comes from.
 
-The mods to come are in `docs/ROADMAP.md`.
+This is not a modpack: a release holds the mods built here and an install note that links the other mods we play with, on their authors' pages. The reworks to come are in `docs/ROADMAP.md`.
 
 Every mod needs BepInEx 6 IL2CPP (be.788) in the game folder. Install one by copying its DLL to `BepInEx/plugins/`; `BepInEx/LogOutput.log` shows its load line.
 
