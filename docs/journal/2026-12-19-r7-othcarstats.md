@@ -81,7 +81,7 @@ A native BepInEx plugin that shows the performance card of the spec in the mecha
 Each step is one commit, or a few, that build and pass the check. Steps with "in the game" end with a handover to the user (`playtest-handoff`).
 
 - [x] E.1 Docs: ADR-012 (D.1) and its line in the index, where ADR-002 is marked amended.
-- [ ] E.2 Build: the game folder property, `Game/` left out without the interop, the check's line that says which case ran; `CLAUDE.md`.
+- [x] E.2 Build: the game folder property, `Game/` left out without the interop, the check's line that says which case ran; `CLAUDE.md`.
 - [ ] E.3 OTH.CoDriver's base and `tools/codriver.py`. In the game: `state`, `ui` on a game object, a capture.
 - [ ] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
 - [ ] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
@@ -117,3 +117,10 @@ The implementing session never saw the original's code; it started at E.1 from t
 ### E.1 ADR-012
 
 - ADR-012 records D.1 and amends ADR-002. The environment variable is `OTH_GAME_FOLDER`, the MSBuild property `OthGameFolder`, and a mod lists the interop assemblies it uses as `GameInterop` items, so it references only those.
+
+### E.2 Build on the game's interop
+
+- `Directory.Build.props` sets `OthGameFolder` (`-p:`, then `OTH_GAME_FOLDER`, then the Steam path), `OthInteropFolder` and `OthInteropAvailable`. `Directory.Build.targets` turns a project's `GameInterop` items into references with `Private=false`, or removes `Game/**` from the compilation, and prints one line per project before compiling: `<Mod>: Game/ built against <folder>` or `<Mod>: Game/ left out, no game interop at <folder>`. The check shows that line in its build step; `*.targets` joined the white space pathspecs.
+- `OTH.CoDriver` starts here as the first consumer: its project, and a `Game/Plugin.cs` that logs its load line with `Application.version`. Its core and its commands come at E.3.
+- Found: the game's `UnityEngine.CoreModule` interop declares a public `System.Runtime.CompilerServices.NullableAttribute` with no constructor the compiler can use, so the first build failed with CS0656 on every nullable-annotated member. A scan of the 207 interop assemblies for public types of that namespace found it and `UnityEngine.AnimationModule`'s `IsUnmanagedAttribute`, nothing else. `build/NullableAttribute.cs` declares the attribute in source, which the compiler prefers over an imported type; `Directory.Build.targets` links it into every mod built on the interop. Recorded in `CLAUDE.md`'s gotchas.
+- Verified: `uv run tools/check.py` passes with the interop (`OTH.CoDriver: Game/ built against C:\Program Files (x86)\...\BepInEx\interop`) and with `OTH_GAME_FOLDER=C:/no/such/game` (`Game/ left out`), 7 steps each; `-p:OthGameFolder=C:/no/such/game` gives the same as the variable. The DLL's output folder holds no interop assembly. A file planted in `Core/` that names `UnityEngine.Application` fails the build without the game (CS0103), so CI catches a game type in `Core/`; the file was removed.
