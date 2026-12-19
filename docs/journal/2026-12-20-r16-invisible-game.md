@@ -125,3 +125,12 @@ After the fixes (00:46 to 00:48): the check, 7 steps. Run F, the E.5a run under 
 - Run G, asked by the user with their video in full screen as in the runs that had bothered them (00:50:29 to 00:51:03, started 20 s after their message): passed, ready after 6 s, 12 replies, the scale line in the log; the observer: 0 foreground change, 0 window of the game, clean.
 - The user: they saw nothing, during run G and the runs before it, and validate R-16.
 - Not replayed: a run after more than 200 s without any input from the user, the state in which Windows lets any process take the foreground. The game has no window on the user's desktop in that state either; offered to the user, who validated without it.
+
+## Session close (2026-12-20)
+
+- Commits on `feat/r7-othcarstats`: `b0c1c6b` (the revert of `c77e68e`), `de49627` (the launch on a desktop of its own, the observer, ADR-015), `9002ee2` (the user's word). On `main`: `d424484` and `0adb571`, R-16's line in the roadmap, `[~]` until R-7's PR ticks it.
+- The two last commits of the branch were rewritten once before their first push, to take the number of the user's Steam account out of this journal: the repository becomes public.
+- Verified: the check, 7 steps; runs C, D, F and G in the game, each clean under the observer; the user saw nothing.
+- Not verified: the points listed above; the fixes that answered the review were not read again by a reviewer, E.11's review of the branch covers them.
+- The `codriver-game-command-files` skill in the main checkout says the new launch (items 1, 4 and 11); it is not committed, with the other skill files the user has still to decide on.
+- Next: R-7's E.6. Its runs in the game go through `uv run tools/game.py run <file>`, with no go word from the user.
