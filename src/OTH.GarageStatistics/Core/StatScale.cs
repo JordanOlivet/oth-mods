@@ -43,7 +43,16 @@ internal readonly record struct StatRange(double Min, double Max)
 }
 
 /// <summary>A car's stats with its catalog stock form and its maxed form, the scale's two inputs.</summary>
-internal readonly record struct ScaleSample(PhysicalStats Stock, PhysicalStats Maxed);
+internal readonly record struct ScaleSample(PhysicalStats Stock, PhysicalStats Maxed)
+{
+    /// <summary>The sample of a stock car and the delta of its best parts, each sanitized before its stats.</summary>
+    public static ScaleSample Of(CarSpec stock, SpecDelta maxed, ICollection<string> fixes)
+    {
+        CarSpec sanitizedStock = SpecSanitizer.Sanitize(stock, fixes);
+        CarSpec sanitizedMaxed = SpecSanitizer.Sanitize(maxed.ApplyTo(stock), fixes);
+        return new ScaleSample(PhysicalStatsCalculator.Compute(sanitizedStock), PhysicalStatsCalculator.Compute(sanitizedMaxed));
+    }
+}
 
 /// <summary>
 /// The scale every car's bars share (spec 6.10), built once per session from the stock and maxed form of every

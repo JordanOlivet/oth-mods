@@ -9,6 +9,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The installed game's interop assemblies Game/ uses (ADR-012). -->
+    <GameInterop Include="Assembly-CSharp" />
+    <GameInterop Include="Funselektor.FunCore.Runtime" />
+    <GameInterop Include="Fusion.Runtime" />
+    <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="Unity.Addressables" />
+    <GameInterop Include="Unity.Localization" />
+    <GameInterop Include="Unity.ResourceManager" />
+    <GameInterop Include="UnityEngine.CoreModule" />
+    <GameInterop Include="UnityEngine.PhysicsModule" />
+    <GameInterop Include="UnityEngine.UIElementsModule" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="OTH.GarageStatistics.Tests" />
   </ItemGroup>
 
