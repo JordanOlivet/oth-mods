@@ -1,7 +1,7 @@
 using System;
 
 // The members of OTH Mod Manager 1.5.3's public API that the plugin calls, with their exact names and
-// signatures; the bodies are empty because this assembly is never loaded (ADR-005).
+// signatures; the bodies are empty because this assembly is never loaded (ADR-007).
 
 namespace OverTheHillPlus.Core.Manager
 {
