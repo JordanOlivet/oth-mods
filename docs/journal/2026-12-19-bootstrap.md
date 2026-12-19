@@ -21,6 +21,16 @@ The installed game's log, 2026-12-19, before any change:
 
 ## Done
 
+- The repository `JordanOlivet/oth-mods`, private, MIT, merging by rebase only (squash and merge commits off, branches deleted on merge).
+- The docs: `CLAUDE.md`, ADR-001 to 004, `STATUS.md`, the roadmap with the work planned for the first pack (R-2 to R-9) and the disabled mods (R-10).
+- The check and CI, taken from OTH.PebbleMultiplier: the solution is `oth-mods.slnx`, the SDK band 11.0 (`global.json`, `AnalysisLevel` `11.0-recommended`, CI `11.0.x`).
+
 ## Verified
 
+- `uv run tools/check.py`: 7 steps passed on the first commit.
+- Seen failing once: a Python file of 601 lines failed the file sizes step, and a second `004-*.md` failed the ADR numbers step (`number 4 is used by 004-duplicate.md, 004-rewrite-from-behavior.md`); both removed, the check passed again.
+- CI on the first push to `main`: success, https://github.com/JordanOlivet/oth-mods/actions/runs/50522069187
+
 ## Not verified
+
+- No agent review: the first commit went straight to `main` with the user's agreement, and its files are those of OTH.PebbleMultiplier, already reviewed there, with names and versions changed.
