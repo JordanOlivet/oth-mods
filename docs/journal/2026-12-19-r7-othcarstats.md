@@ -174,3 +174,14 @@ The implementing session never saw the original's code; it started at E.1 from t
 - Verified: the check, 7 steps (146 OTH.GarageStatistics tests); the scale line in the game equal to the original's; OTH.CoDriver's load warnings gone.
 - Not done yet: the review of the branch's diff (planned at E.11, before the PR); the `CLAUDE.md` entries of OTH.GarageStatistics (architecture, hot path), planned at E.6 and E.11.
 - Next: E.5a, the game driven without the user, in a new session; then E.6.
+
+### E.5a The game driven without the user
+
+Plan validated by the user on 2026-12-19, in a session that never saw the original's code, with one addition: back up the user's save before each launch, so a run that breaks it can be rolled back.
+
+- ADR-013 amends ADR-011: `click <object name>` through Unity's `EventSystem` (pointer click, else submit), `quit` (answer, then `Application.Quit` at the next frame), and `tools/game.py`. Rejected: input from the operating system, calling the game's methods to reach a screen, waiting on the load line of a log BepInEx writes in batches (`InstantFlushing = false`).
+- `tools/game.py`: `launch` backs up the save, starts the game through `steam://rungameid/2929250` (the game folder has no `steam_appid.txt`, so the executable alone would go back through Steam), waits for the process (30 s), then for a `state` reply (120 s). `stop` sends `quit`, waits for the process to end (60 s), and kills it with a warning otherwise. `run <file.cmd>` launches, sends the file, stops, then checks the file's `# expect-log: <regex>` lines against the log, read after the game closed so it is flushed.
+- The save: `%USERPROFILE%\AppData\LocalLow\Funselektor\over the hill\Steam\<id>\`, whose `Saves` (95 MB: `Player1.json`, fog of war, animals, thumbnails) and `Settings` are backed up; `Screenshots` (658 MB) is not.
+- The path from the main menu to the garage is found with `ui` dumps on a game the tool launched, and written into `tests/e2e/e5a-scale-alone.cmd`.
+- Test levels: unit for `click` and `quit` in `Runner` (on the fake probe); end-to-end: the run of E.5's check alone is the evidence.
+- Risks: the game's buttons may not be Unity `Button`s; intro screens or a profile choice lengthen the path; `Application.Quit` may hang in Fusion (then `stop` kills); the game takes the screen and the sound during a run.
