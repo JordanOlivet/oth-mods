@@ -80,7 +80,7 @@ A native BepInEx plugin that shows the performance card of the spec in the mecha
 
 Each step is one commit, or a few, that build and pass the check. Steps with "in the game" end with a handover to the user (`playtest-handoff`).
 
-- [ ] E.1 Docs: ADR-012 (D.1) and its line in the index, where ADR-002 is marked amended.
+- [x] E.1 Docs: ADR-012 (D.1) and its line in the index, where ADR-002 is marked amended.
 - [ ] E.2 Build: the game folder property, `Game/` left out without the interop, the check's line that says which case ran; `CLAUDE.md`.
 - [ ] E.3 OTH.CoDriver's base and `tools/codriver.py`. In the game: `state`, `ui` on a game object, a capture.
 - [ ] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
@@ -106,3 +106,14 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - Size: about 5,000 lines under the 600-line threshold per file, over several sessions; each step ends committed, and the journal carries the state from one session to the next.
 - Multiplayer: the card reads the local player's car only. It is tested alone; a session with the friend is a control pass, "not verified" until played.
 - The first open of the menu stalls about 0.8 s (21 prefabs loaded at once), as the original did. Kept as is in v0.1.0.
+
+## Implementation
+
+The implementing session never saw the original's code; it started at E.1 from the handoff of 2026-12-19, whose lasting points follow.
+
+- Facts for the implementation: `System.Text.Json.dll` is in the game's `dotnet` folder. The game's `BepInEx/plugins` holds `MelonBridge`, `OTH.PebbleMultiplier.dll` and `Salochi`; OTH Mod Manager (`OTH.Core.dll`) is not installed. An interop type's member names: `uv run --with dnfile==0.15.1 python -I ~/.claude/skills/bepinex-il2cpp-patch/scripts/list-interop-types.py <assembly.dll> <TypeName>...` (names only, no signatures).
+- Traps carried: a component Unity calls each frame needs the `(IntPtr handle) : base(handle)` constructor and `AddComponent` from the plugin; HarmonyX cannot be constructed on the tests' runtime (.NET 10), so it stays out of `Core/`; close the game before copying a plugin DLL; `CLAUDE.md` "Hot paths" gets its entry at the first step that adds an `Update`.
+
+### E.1 ADR-012
+
+- ADR-012 records D.1 and amends ADR-002. The environment variable is `OTH_GAME_FOLDER`, the MSBuild property `OthGameFolder`, and a mod lists the interop assemblies it uses as `GameInterop` items, so it references only those.
