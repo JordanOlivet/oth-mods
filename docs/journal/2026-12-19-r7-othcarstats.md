@@ -90,7 +90,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [x] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
 - [x] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. The pad pass played by the user (D.5), 2026-12-20.
-- [ ] E.9 The Driving tab and its schematic (F8). In the game.
+- [x] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
 
@@ -428,3 +428,35 @@ The session that did E.7a went on with E.8, never having seen the original's cod
 
 - First pass, 14:58: nothing happened at the pad, though the log read "Card hints now for the pad (Xbox set)". Cause: the buttons were looked up with `TryGetChildControl` by the setting's name, and `selectButton` and `rightStickButton` are the `Gamepad`'s property names, not its layout's control names (`select`, `rightStickPress`): the lookup found nothing, so no button ever read pressed. Fixed: each setting name goes through its `Gamepad` property. No test level reaches it (a real pad in the game); the user's second pass is the verification.
 - Second pass, 15:02, on the build of the fix (`5d821f9`): "tout est ok" (the user's word). The log shows the hints for the pad (Xbox set, the game's icons found), the View tap going through the 21 cars by id then off, the R3 tap switching to the Driving tab and back, the View hold turning the comparison off.
+
+### E.9 The Driving tab and its schematic (2026-12-20)
+
+A session that never saw the original's code, from the spec and the handoff of E.8.
+
+#### Done
+
+- Core: `DrivingModels` (spec 4.8, 6.9, 6.11): the tip-over rows, the gear chips (low range first, the preview's number and the compared car's for the same label), the heading's unit, the seven driving rows, the schematic's geometry, CoG height texts and weight split; `CardModels.Of` carries it in `CardModel.Driving`. `DrivingLayout`: the notice, the schematic, the headings, rows and chips wrapping across the inner width, the narrowed columns while comparing; the schematic's height comes off the room before the fitting scale (4.7's rule). `SchematicLayout`: the clamped geometry, body, cab, wheels, the CoG symbol and its preview at half opacity, the dashed drop, the height label kept above the ground, "F a% / R b%" and "FRONT →". `DrawnSprites`: the pixels of the four sprites (the body and the cab as signed-distance rounded rectangles, the cab open at the bottom; the wheel; the CoG symbol), anti-aliased by coverage.
+- Game: `DrawnSpriteTextures` makes the sprites once per session (mipmapped textures, nine-sliced borders for the body and the cab, kept across scenes) and logs "Drawn sprites made"; `CardView` draws the shapes, and on a failure drops the schematic for the menu visit with the spec's warning.
+- `tests/e2e/e9-driving.cmd`: the Driving tab on the car list, the comparison on and off, the engine preview on the live car with the tab kept.
+- The footer tests of E.8 laid the footer under an empty Driving body; they now use an empty Performance body, and the test of the Driving tab checks the footer follows its last row.
+
+#### Choices made here
+
+- The dividers of the Driving body take 0.7 × gap above and below, as the Performance tab's (4.8 gives none).
+- The schematic's top labels are round(1.2 fs) high; the spec gives their width only.
+- A gear chip shows the compared speed whenever the compared car has that gear, even when it reads the same: 4.8 says "if it has one", and 6.11's "only when it differs" names data rows and bars.
+- The drivetrain row takes its short form while comparing, as on the Performance tab.
+- A preview moves the CoG symbol when the height differs by more than 1 µm; its label then reads "current → preview".
+
+#### Verified (2026-12-20, 15:14 to 15:17, without the user)
+
+- An exploration run (scratchpad) and `uv run tools/game.py run tests/e2e/e9-driving.cmd` (15:16, on the build of `692d5e4`'s source): 42 replies, none failed; its four log lines, among them "Drawn sprites made: Body 26 px, Cab 16 px, Wheel 64 px, Cog 64 px" and "Card shows Le Blast Wagon (BlastWagon live via local player, preview of Engine_stage_2): PI 842 S, …, Driving tab". Update cost in the menu 1130 frames, mean 0.095 ms, worst 40.742 ms. No window of the game on the user's desktop.
+- Le Brick: CoG 46 cm, F 51% / R 49%, tip-over 56°/69°/68°, chips 1L 9, 2L 15, 1H 22, 2H 27, clearance 58 cm, 4x4 part-time + low range, both differentials locked, turning radius 3.7 m, winch 2.5 t · 10 m. Compared with Le Blast Wagon: "2H 27 · 22", "4x4 PT + low", the compared column. Le Blast Wagon live with the engine stage 2 highlighted: "2H 29 → 25".
+- Captures `e9-driving.png`, `e9-compare.png`, `e9-preview.png`: the side view (rounded body, cab open at the bottom on the body, wheels, the CoG symbol with its dashed drop and height), the rows and chips inside the card's frame, the footer under them.
+- Tests: 316 OTH.GarageStatistics tests (29 new methods). Each new method, and the reworked Driving test of E.8, was seen failing: four batches of planted bugs (model, schematic, layout, sprites), every method failing in at least one.
+
+#### Not verified
+
+- A preview that moves the CoG (a lift part): the exploration found the engine stages on the first row of the performance upgrades and a tool slot one row down; the other rows were not searched. Covered by the unit tests only.
+- The warning when a sprite cannot be made: no game run makes Unity refuse a texture.
+- The look of the schematic is the user's to judge on the captures.
