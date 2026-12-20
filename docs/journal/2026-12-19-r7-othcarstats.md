@@ -92,6 +92,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. The pad pass played by the user (D.5), 2026-12-20.
 - [x] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
+- [ ] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
 
 ### Test levels
@@ -460,3 +461,11 @@ A session that never saw the original's code, from the spec and the handoff of E
 - A preview that moves the CoG (a lift part): the exploration found the engine stages on the first row of the performance upgrades and a tool slot one row down; the other rows were not searched. Covered by the unit tests only.
 - The warning when a sprite cannot be made: no game run makes Unity refuse a texture.
 - The look of the schematic: accepted by the user as a first draft on the captures (2026-12-20), to revisit later if needed (R-17).
+
+### Session close (2026-12-20, E.9)
+
+- Commits: `7467479` (the Driving tab's core), `692d5e4` (its game layer and `tests/e2e/e9-driving.cmd`), `88c29e0` and `199a2b0` (this journal).
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `046ac7b` and the OTH.GarageStatistics of `692d5e4`; its `oth.garagestatistics.cfg` has `Units = Metric`, `LastCompareCarId = BlastWagon`. The game is closed.
+- Added to the roadmap on the user's word, on `main`, in v0.1.0: R-18, an OTH.CoDriver `pad` command, so the pad checks run without the user; done on this branch as E.10a, right after E.10.
+- Two points stay open from E.9: a lift part's preview moving the CoG (E.10 needs one too, for the marker, spec 4.12) and the review of the diff (E.11, the whole branch).
+- Next: E.10, the CoG marker (F9) and its pin remembered (F12), then E.10a.
