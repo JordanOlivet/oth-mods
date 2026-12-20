@@ -34,6 +34,13 @@ internal static class MerchantHooks
         (nameof(StateMerchantMenu.OnMerchantButtonDeselected), ButtonParameter, nameof(DeselectedPostfix)),
     ];
 
+    // Missing ones only warn: the card then refreshes at the next highlight instead of right after a purchase (F14).
+    private static readonly (string Method, Type[] Parameters)[] PartChange =
+    [
+        (nameof(StateMerchantMenu.OnUpgradeButtonClickOrSubmit), ButtonParameter),
+        (nameof(StateMerchantMenu.PlayMountingResultSound), [typeof(InventoryItemScriptableObject), typeof(MountingResult)]),
+    ];
+
     private static CardController? controller;
     private static ScaleBuilder? scale;
     private static ModGuard? guard;
@@ -67,7 +74,42 @@ internal static class MerchantHooks
         }
 
         log.LogInfo($"Merchant menu hooks installed: {targets.Count}");
+        InstallPartChange(harmony, log);
         return true;
+    }
+
+    private static void InstallPartChange(Harmony harmony, ManualLogSource log)
+    {
+        var failed = new List<string>();
+        foreach ((string method, Type[] parameters) in PartChange)
+        {
+            try
+            {
+                MethodInfo? target = AccessTools.Method(typeof(StateMerchantMenu), method, parameters);
+                if (target is null)
+                {
+                    failed.Add(method);
+                    continue;
+                }
+
+                harmony.Patch(target, postfix: new HarmonyMethod(typeof(MerchantHooks), nameof(PartChangedPostfix)));
+            }
+            catch (Exception exception)
+            {
+                log.LogWarning($"Part-change hook {method}: {exception.GetType().Name}: {exception.Message}");
+                failed.Add(method);
+            }
+        }
+
+        int installed = PartChange.Length - failed.Count;
+        if (failed.Count > 0)
+        {
+            log.LogWarning($"Part-change hooks: {string.Join(", ", failed)} could not be patched; the card may not refresh right after a purchase ({installed}/{PartChange.Length} installed).");
+        }
+        else
+        {
+            log.LogInfo($"Part-change hooks installed: {installed}/{PartChange.Length}");
+        }
     }
 
     private static void OpenPostfix(StateMerchantMenu __instance) => Guarded("StateMerchantMenu.Open", () =>
@@ -93,6 +135,9 @@ internal static class MerchantHooks
 
     private static void DeselectedPostfix(StateMerchantMenu __instance, UIMerchantButtonSelector button) =>
         Guarded("StateMerchantMenu.OnMerchantButtonDeselected", () => controller!.Unhighlighted(__instance, button));
+
+    private static void PartChangedPostfix(StateMerchantMenu __instance) =>
+        Guarded("a part purchase or mounting", () => controller!.PartChanged(__instance));
 
     private static void Guarded(string where, Action action) => guard?.Run(where, action);
 }

@@ -13,6 +13,8 @@ namespace OTH.GarageStatistics.Game;
 internal sealed class CardController(CardSource source, ConfigEntry<bool> enabled, ManualLogSource log, WarnOnce warnings)
 {
     private const double TopStateRetrySeconds = 1;
+    private const double PartChangeRefreshSeconds = 1.5;
+    private const double PartChangeRefreshEverySeconds = 0.25;
 
     private StateMerchantMenu? menu;
     private bool contextSeen;
@@ -20,6 +22,11 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
     private bool wasTop;
     private double topCheckBlockedUntil;
     private UIMerchantButtonSelector? highlighted;
+    private IntPtr pendingMenu;
+    private UIMerchantButtonSelector? pendingHighlight;
+    private bool partChanged;
+    private double partRefreshUntil;
+    private double nextPartRefresh;
     private CardView? view;
     private CardModel? model;
     private bool dirty;
@@ -39,6 +46,13 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         menu = opened;
         focused = true;
         dirty = true;
+        if (pendingMenu == opened.Pointer)
+        {
+            highlighted = pendingHighlight;
+        }
+
+        pendingMenu = IntPtr.Zero;
+        pendingHighlight = null;
     }
 
     public void Closed(StateMerchantMenu closed)
@@ -73,6 +87,12 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
             highlighted = button;
             dirty = true;
         }
+        else if (menu is null)
+        {
+            // The menu highlights its first button inside Open(), before the Open postfix tracks it.
+            pendingMenu = changed.Pointer;
+            pendingHighlight = button;
+        }
     }
 
     public void Unhighlighted(StateMerchantMenu changed, UIMerchantButtonSelector button)
@@ -80,6 +100,21 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         if (IsTracked(changed) && highlighted is not null && highlighted.Pointer == button.Pointer)
         {
             highlighted = null;
+            dirty = true;
+        }
+        else if (pendingMenu == changed.Pointer && pendingHighlight?.Pointer == button.Pointer)
+        {
+            pendingMenu = IntPtr.Zero;
+            pendingHighlight = null;
+        }
+    }
+
+    /// <summary>A part was bought or mounted: the card rebuilds now, then every 0.25 s for 1.5 s (F14).</summary>
+    public void PartChanged(StateMerchantMenu changed)
+    {
+        if (IsTracked(changed))
+        {
+            partChanged = true;
             dirty = true;
         }
     }
@@ -112,6 +147,18 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         }
 
         wasTop = top;
+        if (partChanged)
+        {
+            partChanged = false;
+            partRefreshUntil = nowSeconds + PartChangeRefreshSeconds;
+            nextPartRefresh = nowSeconds + PartChangeRefreshEverySeconds;
+        }
+        else if (nowSeconds < partRefreshUntil && nowSeconds >= nextPartRefresh)
+        {
+            nextPartRefresh = nowSeconds + PartChangeRefreshEverySeconds;
+            dirty = true;
+        }
+
         bool wanted = enabled.Value && top && focused && !failedThisVisit;
         if (wanted && (dirty || retryAt <= nowSeconds))
         {
@@ -129,7 +176,8 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         model = null;
         menu = null;
         highlighted = null;
-        contextSeen = wasTop = dirty = failedThisVisit = false;
+        contextSeen = wasTop = dirty = failedThisVisit = partChanged = false;
+        partRefreshUntil = 0;
         retryAt = null;
         lastShown = "";
     }
@@ -173,7 +221,10 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
 
         Report($"Card shows {model.CarName} ({build.Description}): PI {model.PerformanceIndex} {model.ClassLetter}, bars "
             + $"{string.Join("/", Array.ConvertAll([.. model.Bars], bar => bar.Value))}"
-            + (model.DamagePercent is { } damage ? $", damage {damage}%" : ""));
+            + (model.DamagePercent is { } damage ? $", damage {damage}%" : "")
+            + (model.PreviewPerformanceIndex is { } preview ? $", preview PI {preview} {model.PreviewClassLetter}, bars "
+                + string.Join("/", Array.ConvertAll([.. model.Bars], bar => bar.Preview ?? bar.Value)) : "")
+            + (model.EffectUnknown ? ", effect unknown" : ""));
     }
 
     private void Fail(string warning)

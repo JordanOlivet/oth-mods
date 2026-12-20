@@ -8,7 +8,11 @@ using VehiclePhysics;
 namespace OTH.GarageStatistics.Game;
 
 /// <summary>A catalog car in stock form, with what its parts need to build on it.</summary>
-internal sealed record StockCar(CarSpec Spec, IReadOnlyList<EngineData?> EngineTiers, TireGrip Tires, double? PrefabWinchRangeM, IReadOnlyList<PartEffect> PartEffects);
+internal sealed record StockCar(CarSpec Spec, IReadOnlyList<EngineData?> EngineTiers, TireGrip Tires, double? PrefabWinchRangeM, IReadOnlyList<PartEffect> PartEffects)
+{
+    /// <summary>What a part's effect is computed from on this car.</summary>
+    public PartContext Parts => new(EngineTiers, Tires, PrefabWinchRangeM);
+}
 
 /// <summary>Reads a catalog car's stock tier 0 spec from its <c>CarInfo</c> and its prefab (spec 6.2 to 6.5).</summary>
 internal sealed class StockCarReader(EngineModel engines, WarnOnce warnings)

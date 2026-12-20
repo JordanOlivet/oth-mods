@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace OTH.GarageStatistics.Core;
 
@@ -10,11 +11,17 @@ internal enum CardTab
     Driving,
 }
 
-/// <summary>One of the five bars: its key names its objects ("Bar.TopSpeed.Value"), its label is shown.</summary>
-internal sealed record BarRow(string Key, string Label, int Value);
+/// <summary>
+/// One of the five bars: its key names its objects ("Bar.TopSpeed.Value"), its label is shown. <paramref name="Preview"/>
+/// is the value after the previewed part, null when there is no preview or it is the same.
+/// </summary>
+internal sealed record BarRow(string Key, string Label, int Value, int? Preview = null);
 
-/// <summary>One technical data row of the Performance tab.</summary>
-internal sealed record DataRow(string Key, string Label, string Value);
+/// <summary>
+/// One technical data row of the Performance tab. <paramref name="Preview"/> is the text after the previewed part, null
+/// when there is no preview or it reads the same; <paramref name="Tone"/> says whether it is better or worse.
+/// </summary>
+internal sealed record DataRow(string Key, string Label, string Value, string? Preview = null, RowTone Tone = RowTone.Neutral);
 
 /// <summary>What the card shows for one car, before any layout (spec 4.5, 4.7).</summary>
 internal sealed record CardModel
@@ -39,6 +46,15 @@ internal sealed record CardModel
     /// <summary>A part preview can show for this car: the bars keep a column for the change.</summary>
     public bool PreviewPossible { get; init; }
 
+    /// <summary>The performance index after the previewed part, null when there is no preview or it is the same.</summary>
+    public int? PreviewPerformanceIndex { get; init; }
+
+    /// <summary>The class after the previewed part; with <see cref="PreviewPerformanceIndex"/> only.</summary>
+    public char? PreviewClassLetter { get; init; }
+
+    /// <summary>The highlighted part's effect cannot be computed: the card says "effect unknown".</summary>
+    public bool EffectUnknown { get; init; }
+
     public CardTab Tab { get; init; }
 }
 
@@ -46,38 +62,84 @@ internal static class CardModels
 {
     public const string StockSuffix = " (stock)";
 
-    /// <summary>The model of a sanitized spec on the scale; the name already carries " (stock)" when it should.</summary>
-    public static CardModel Of(CarSpec spec, StatScale scale, DisplayFormat format, string name, int? damagePercent, bool previewPossible)
+    /// <summary>
+    /// The model of a sanitized spec on the scale; the name already carries " (stock)" when it should.
+    /// <paramref name="preview"/> is the sanitized car after a highlighted part, null without one; the badges are its own.
+    /// </summary>
+    public static CardModel Of(
+        CarSpec spec, StatScale scale, DisplayFormat format, string name, int? damagePercent, bool previewPossible,
+        CarSpec? preview, bool effectUnknown)
     {
         PhysicalStats stats = PhysicalStatsCalculator.Compute(spec);
         PerformanceBars bars = scale.Bars(stats);
-        return new CardModel
+        BarRow[] barRows = Bars(bars);
+        DataRow[] rows = Rows(spec, stats, format);
+        CarSpec badges = preview ?? spec;
+        var model = new CardModel
         {
             CarName = name,
             PerformanceIndex = bars.PerformanceIndex,
             ClassLetter = bars.ClassLetter,
-            Bars =
-            [
-                new("TopSpeed", "Top Speed", bars.TopSpeed),
-                new("Acceleration", "Acceleration", bars.Acceleration),
-                new("Climbing", "Climbing", bars.Climbing),
-                new("Handling", "Handling", bars.Handling),
-                new("Offroad", "Off-road", bars.Offroad),
-            ],
-            Rows =
-            [
-                new("Power", "Power", format.Power(stats.PeakPowerKw)),
-                new("Torque", "Torque", format.Torque(stats.PeakTorqueNm)),
-                new("Weight", "Weight", format.Weight(spec.MassKg)),
-                new("Drivetrain", "Drivetrain", DisplayFormat.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm: false)),
-                new("Gears", "Gears", spec.ForwardGearRatios.Count.ToString(CultureInfo.InvariantCulture)),
-                new("Tires", "Tires", DisplayFormat.Tires(stats.WheelDiameterM)),
-            ],
-            SkidPlates = spec.HasUnderbodyProtection,
-            WaterResistant = spec.HasWaterResistance,
+            Bars = barRows,
+            Rows = rows,
+            SkidPlates = badges.HasUnderbodyProtection,
+            WaterResistant = badges.HasWaterResistance,
             DamagePercent = damagePercent,
             PreviewPossible = previewPossible,
+            EffectUnknown = effectUnknown,
         };
+        if (preview is null)
+        {
+            return model;
+        }
+
+        PhysicalStats previewStats = PhysicalStatsCalculator.Compute(preview);
+        PerformanceBars previewBars = scale.Bars(previewStats);
+        BarRow[] previewBarRows = Bars(previewBars);
+        DataRow[] previewRows = Rows(preview, previewStats, format);
+        bool indexChanged = previewBars.PerformanceIndex != bars.PerformanceIndex;
+        return model with
+        {
+            Bars = [.. barRows.Select((bar, index) => previewBarRows[index].Value == bar.Value ? bar : bar with { Preview = previewBarRows[index].Value })],
+            Rows = [.. rows.Select((row, index) => WithPreview(row, previewRows[index].Value))],
+            PreviewPerformanceIndex = indexChanged ? previewBars.PerformanceIndex : null,
+            PreviewClassLetter = indexChanged ? previewBars.ClassLetter : null,
+        };
+    }
+
+    private static BarRow[] Bars(PerformanceBars bars) =>
+    [
+        new("TopSpeed", "Top Speed", bars.TopSpeed),
+        new("Acceleration", "Acceleration", bars.Acceleration),
+        new("Climbing", "Climbing", bars.Climbing),
+        new("Handling", "Handling", bars.Handling),
+        new("Offroad", "Off-road", bars.Offroad),
+    ];
+
+    private static DataRow[] Rows(CarSpec spec, PhysicalStats stats, DisplayFormat format) =>
+    [
+        new("Power", "Power", format.Power(stats.PeakPowerKw)),
+        new("Torque", "Torque", format.Torque(stats.PeakTorqueNm)),
+        new("Weight", "Weight", format.Weight(spec.MassKg)),
+        new("Drivetrain", "Drivetrain", DisplayFormat.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm: false)),
+        new("Gears", "Gears", spec.ForwardGearRatios.Count.ToString(CultureInfo.InvariantCulture)),
+        new("Tires", "Tires", DisplayFormat.Tires(stats.WheelDiameterM)),
+    ];
+
+    private static DataRow WithPreview(DataRow row, string preview)
+    {
+        if (preview == row.Value)
+        {
+            return row;
+        }
+
+        RowDirection direction = row.Key switch
+        {
+            "Power" or "Torque" => RowDirection.Higher,
+            "Weight" => RowDirection.Lower,
+            _ => RowDirection.None,
+        };
+        return row with { Preview = preview, Tone = RowTones.Of(direction, row.Value, preview) };
     }
 }
 

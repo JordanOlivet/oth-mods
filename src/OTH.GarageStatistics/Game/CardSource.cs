@@ -8,10 +8,11 @@ namespace OTH.GarageStatistics.Game;
 internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds, string Description);
 
 /// <summary>
-/// Decides which car the card shows (spec 4.3) from the menu's state, and builds its model. A car off the live car
-/// shows in stock form here: its owned configuration needs the inventory's mounted parts (E.7).
+/// Decides which car the card shows (spec 4.3) from the menu's state, and builds its model: the live car following
+/// the parts the inventory mounted (6.7), a car off the live car in its owned configuration (6.6), and the preview of
+/// a highlighted part (F5).
 /// </summary>
-internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, WarnOnce warnings)
+internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, PartsReader parts, WarnOnce warnings)
 {
     private const string SelectVehicleSubMenu = "SelectVehicle";
 
@@ -26,6 +27,7 @@ internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarRea
 
         bool onCarSelection = menu.currentSubMenu.ToString() == SelectVehicleSubMenu;
         Highlight highlight = onCarSelection ? HighlightOf(menu, highlighted) : new Highlight.None();
+        VehiclePartSO? part = onCarSelection ? null : ItemOf(menu, highlighted)?.TryCast<VehiclePartSO>();
         LiveCar? live;
         try
         {
@@ -42,8 +44,8 @@ internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarRea
         CardSubject subject = CardSubject.Choose(highlight, liveId, live is not null, menu.isGarage, menuCarId, stockVsStock: false);
         return subject switch
         {
-            CardSubject.Live shown => LiveModel(shown.Id, live!, statScale, previewPossible: !onCarSelection),
-            CardSubject.OffTheCar shown => StockModel(shown.Id, statScale),
+            CardSubject.Live shown => LiveModel(shown.Id, live!, statScale, previewPossible: !onCarSelection, part),
+            CardSubject.OffTheCar shown => OffTheCarModel(shown.Id, shown.ForcedStock, statScale),
             CardSubject.Hidden hidden => new CardBuild(null, hidden.RetrySeconds, $"hidden ({highlight.GetType().Name} highlighted, live car {liveId ?? "none"})"),
             _ => throw new InvalidOperationException($"unknown card subject {subject}"),
         };
@@ -56,17 +58,22 @@ internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarRea
             return new Highlight.None();
         }
 
-        var items = menu.buttonByInventoryItemSO;
-        if (items is null || !items.ContainsKey(button))
+        if (ItemOf(menu, button) is not { } item)
         {
             return new Highlight.Unreadable();
         }
 
-        CarInfo? car = items[button]?.TryCast<CarInfo>();
+        CarInfo? car = item.TryCast<CarInfo>();
         return car is null ? new Highlight.NotInCatalog() : new Highlight.Car(car.name);
     }
 
-    private CardBuild LiveModel(string id, LiveCar live, StatScale statScale, bool previewPossible)
+    private static InventoryItemScriptableObject? ItemOf(StateMerchantMenu menu, UIMerchantButtonSelector? button)
+    {
+        var items = menu.buttonByInventoryItemSO;
+        return button is null || items is null || !items.ContainsKey(button) ? null : items[button];
+    }
+
+    private CardBuild LiveModel(string id, LiveCar live, StatScale statScale, bool previewPossible, VehiclePartSO? highlightedPart)
     {
         if (catalog.Find(id) is not { } car || scale.Stock(id) is not { } stock)
         {
@@ -85,12 +92,62 @@ internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarRea
             return new CardBuild(null, CardSubject.UnresolvedRetrySeconds, "live car unreadable");
         }
 
-        CarSpec spec = Sanitized(read.Spec);
+        PartContext context = stock.Parts;
+        List<CarPart>? inventory = parts.Inventory(car.Info);
+        (CarSpec followed, string source) = Followed(id, read.Spec, live, inventory, stock, context);
+        CarSpec spec = Sanitized(followed);
+        CarSpec? preview = null;
+        bool effectUnknown = false;
+        string previewText = "";
+        if (previewPossible && highlightedPart is not null)
+        {
+            CarPart part = PartsReader.Of(highlightedPart);
+            switch (PartDeltas.Preview(part, inventory ?? parts.Carried(live), spec, context))
+            {
+                case PartPreview.Change change:
+                    preview = Sanitized(change.Delta.ApplyTo(spec));
+                    previewText = $", preview of {highlightedPart.name}";
+                    break;
+                case PartPreview.Unknown:
+                    effectUnknown = true;
+                    previewText = $", effect of {highlightedPart.name} unknown";
+                    break;
+            }
+        }
+
         return new CardBuild(
-            CardModels.Of(spec, statScale, format, car.Name, read.DamagePercent, previewPossible), null, $"{id} live via {live.Route}");
+            CardModels.Of(spec, statScale, format, car.Name, read.DamagePercent, previewPossible, preview, effectUnknown), null,
+            $"{id} {source} via {live.Route}{previewText}");
     }
 
-    private CardBuild StockModel(string id, StatScale statScale)
+    /// <summary>
+    /// The live spec following the parts the inventory mounted (spec 6.7 steps 2 to 4): the car as read plus what
+    /// differs from what it carries; else its owned configuration; else the car as read.
+    /// </summary>
+    private (CarSpec Spec, string Source) Followed(
+        string id, CarSpec read, LiveCar live, List<CarPart>? inventory, StockCar stock, PartContext context)
+    {
+        if (inventory is null || parts.Carried(live) is not { } carried)
+        {
+            return (read, "live");
+        }
+
+        if (MountedGroups.CarriedToInventory(MountedGroups.Of(carried), MountedGroups.Of(inventory), context, read) is { } delta)
+        {
+            return delta.IsEmpty ? (read, "live") : (delta.ApplyTo(read), "live+delta");
+        }
+
+        if (PartDeltas.Owned(stock.Spec, inventory, context) is { } owned)
+        {
+            return (owned.ApplyTo(stock.Spec), "configured");
+        }
+
+        warnings.Warn($"{id}: neither the parts the car carries nor the inventory's give a known configuration; the card shows the car as read");
+        return (read, "live as read");
+    }
+
+    /// <summary>A car off the live car (spec 4.3 step 5): its owned configuration, else stock with " (stock)".</summary>
+    private CardBuild OffTheCarModel(string id, bool forcedStock, StatScale statScale)
     {
         if (catalog.Find(id) is not { } car || scale.Stock(id) is not { } stock)
         {
@@ -98,8 +155,26 @@ internal sealed class CardSource(Catalog catalog, ScaleBuilder scale, LiveCarRea
             return new CardBuild(null, null, $"{id} without stock spec");
         }
 
-        CarSpec spec = Sanitized(stock.Spec);
-        return new CardBuild(CardModels.Of(spec, statScale, format, car.Name + CardModels.StockSuffix, null, false), null, $"{id} stock");
+        SpecDelta? owned = null;
+        string source = "stock vs stock";
+        if (!forcedStock)
+        {
+            bool? isOwned = parts.Owned(car.Info);
+            List<CarPart>? mounted = isOwned == true ? parts.Inventory(car.Info) : null;
+            owned = mounted is null ? null : PartDeltas.Owned(stock.Spec, mounted, stock.Parts);
+            source = isOwned switch
+            {
+                null => "ownership unknown",
+                false => "not owned",
+                true when mounted is null => "owned, mounted parts unreadable",
+                true when owned is null => "owned, a part's effect unknown",
+                _ => owned!.IsEmpty ? $"owned, {mounted!.Count} part(s) mounted, none changing it" : $"owned, configured from {mounted!.Count} mounted part(s)",
+            };
+        }
+
+        CarSpec spec = Sanitized(owned is null ? stock.Spec : owned.ApplyTo(stock.Spec));
+        string name = owned is null ? car.Name + CardModels.StockSuffix : car.Name;
+        return new CardBuild(CardModels.Of(spec, statScale, format, name, null, false, null, false), null, $"{id} {source}");
     }
 
     private CarSpec Sanitized(CarSpec spec)
