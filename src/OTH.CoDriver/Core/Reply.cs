@@ -34,6 +34,9 @@ internal sealed class Reply
 
     public static Reply Failure(string error, IReadOnlyDictionary<string, object?> fields) => new(false, fields, error);
 
+    /// <summary>The reply of a command not run because an earlier one of its file failed (ADR-016).</summary>
+    public static Reply Skipped(string error) => new(false, new Dictionary<string, object?> { ["skipped"] = true }, error);
+
     /// <summary>The outbox line for this reply to <paramref name="command"/>, without its line break.</summary>
     public string ToJsonLine(Command command)
     {

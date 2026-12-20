@@ -8,9 +8,9 @@
     uv run tools/codriver.py -c state -c "ui Canvas"          # commands given here
     uv run tools/codriver.py --timeout 300 <file>             # a longer run (120 s by default)
 
-The game folder is OTH_GAME_FOLDER, or the Steam path. Each reply is printed as its JSON line. Exit code 0
-when every command answered ok, 1 when one failed or the run timed out, 2 when the game never took the file
-or its process ended.
+The game folder is OTH_GAME_FOLDER, or the Steam path. Each reply is printed as its JSON line. A failed command
+ends its file: the commands after it answer `skipped` (ADR-016). Exit code 0 when every command answered ok,
+1 when one failed or the run timed out, 2 when the game never took the file or its process ended.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = T
     name = time.strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}"
     sent = send(folder, name, lines)
     began = time.monotonic()
-    answered = failed = 0
+    answered = failed = skipped = 0
     for reply in replies(outbox, start, sent.name):
         if reply is None:
             elapsed = time.monotonic() - began
@@ -95,11 +95,14 @@ def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = T
             continue
         print(json.dumps(reply, ensure_ascii=False))
         answered += 1
-        failed += 0 if reply.get("ok") else 1
+        if reply.get("skipped"):
+            skipped += 1
+        elif not reply.get("ok"):
+            failed += 1
         if answered == expected:
             break
-    print(f"codriver: {answered} replies, {failed} failed")
-    return 1 if failed else 0
+    print(f"codriver: {answered} replies, {failed} failed, {skipped} not run")
+    return 1 if failed or skipped else 0
 
 
 def main() -> int:

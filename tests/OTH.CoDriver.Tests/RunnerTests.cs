@@ -35,19 +35,64 @@ public class RunnerTests
     }
 
     [Fact]
-    public void FailsAnUnknownCommandAndGoesOn()
+    public void FailsAnUnknownCommand()
     {
-        Enqueue("jump", "state");
+        Enqueue("jump");
 
-        var answers = runner.Tick(0);
+        Reply reply = runner.Tick(0).Single().Reply;
 
-        Assert.False(answers[0].Reply.Ok);
-        Assert.Equal("unknown command or wrong use: jump", answers[0].Reply.Error);
-        Assert.True(answers[1].Reply.Ok);
+        Assert.False(reply.Ok);
+        Assert.Equal("unknown command or wrong use: jump", reply.Error);
     }
 
     [Fact]
-    public void AnswersACommandTheGameFailsUnexpectedlyAndGoesOn()
+    public void AnswersTheRestOfAFileAsNotRunOnceACommandFailed()
+    {
+        Enqueue("state", "jump", "# then", "state", "quit");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal(4, answers.Count);
+        Assert.True(answers[0].Reply.Ok);
+        Assert.False(answers[1].Reply.Ok);
+        Assert.Equal(
+            "{\"file\":\"a.cmd\",\"line\":4,\"cmd\":\"state\",\"ok\":false,\"skipped\":true,\"error\":\"not run: line 2 failed\"}",
+            answers[2].Reply.ToJsonLine(answers[2].Command));
+        Assert.Equal("not run: line 2 failed", answers[3].Reply.Error);
+        Assert.False(probe.QuitAsked);
+        Assert.Equal(0, runner.Pending);
+    }
+
+    [Fact]
+    public void AFailedGuardKeepsTheKeyAfterItFromBeingPressed()
+    {
+        Enqueue("wait until 3 merchant.open true", "key Enter", "state");
+        runner.Tick(0);
+
+        var answers = runner.Tick(3);
+
+        Assert.Equal(3, answers.Count);
+        Assert.Equal("merchant.open is false, not true, after 3 s", answers[0].Reply.Error);
+        Assert.Equal(true, answers[1].Reply.Fields["skipped"]);
+        Assert.Null(probe.PressedKey);
+        Assert.Equal(0, runner.Pending);
+    }
+
+    [Fact]
+    public void RunsTheNextFilesAfterAFailedOneTheSameNameIncluded()
+    {
+        runner.Enqueue("a.cmd", ["jump", "state"]);
+        runner.Enqueue("b.cmd", ["state"]);
+        runner.Enqueue("a.cmd", ["state"]);
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal("a.cmd:1:False|a.cmd:2:False|b.cmd:1:True|a.cmd:1:True",
+            string.Join('|', answers.Select(answer => $"{answer.Command.File}:{answer.Command.Line}:{answer.Reply.Ok}")));
+    }
+
+    [Fact]
+    public void AnswersACommandTheGameFailsUnexpectedly()
     {
         probe.StateFailure = new NotSupportedException("Stack empty.");
         Enqueue("state", "ui Card");
@@ -56,7 +101,7 @@ public class RunnerTests
 
         Assert.Equal(2, answers.Count);
         Assert.Equal("NotSupportedException: Stack empty.", answers[0].Reply.Error);
-        Assert.True(answers[1].Reply.Ok);
+        Assert.Equal("not run: line 1 failed", answers[1].Reply.Error);
         Assert.Equal(0, runner.Pending);
     }
 
@@ -120,7 +165,7 @@ public class RunnerTests
         var answers = runner.Tick(0);
 
         Assert.Equal("merchant is a map or a list: wait for one of its keys", answers[0].Reply.Error);
-        Assert.True(answers[1].Reply.Ok);
+        Assert.Equal(2, answers.Count);
     }
 
     [Fact]
@@ -171,7 +216,7 @@ public class RunnerTests
         var answers = runner.Tick(0);
 
         Assert.Equal("Play is not interactable", answers[0].Reply.Error);
-        Assert.True(answers[1].Reply.Ok);
+        Assert.Equal(2, answers.Count);
     }
 
     [Fact]
@@ -211,7 +256,7 @@ public class RunnerTests
         var answers = runner.Tick(0);
 
         Assert.Equal("no key named Foo", answers[0].Reply.Error);
-        Assert.True(answers[1].Reply.Ok);
+        Assert.Equal(2, answers.Count);
         Assert.Null(probe.ReleasedKey);
     }
 
