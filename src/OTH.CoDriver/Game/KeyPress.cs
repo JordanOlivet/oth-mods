@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using Unity.Collections;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
-using UnityEngine.InputSystem.LowLevel;
 
 namespace OTH.CoDriver.Game;
 
@@ -24,14 +21,14 @@ internal static class KeyPress
             // The Input System drops a disabled device's events: the key would do nothing, silently.
             throw new InvalidOperationException("the keyboard is disabled in the game's input");
         }
-        Queue(keyboard, control, 1f);
+        InputStateWriter.Queue(keyboard, control, 1f);
         return new Dictionary<string, object?> { ["control"] = control.path };
     }
 
     public static void Release(string keyName)
     {
         Keyboard keyboard = Keyboard.current ?? throw new InvalidOperationException("the game has no keyboard device");
-        Queue(keyboard, Find(keyboard, keyName), 0f);
+        InputStateWriter.Queue(keyboard, Find(keyboard, keyName), 0f);
     }
 
     private static KeyControl Find(Keyboard keyboard, string keyName)
@@ -41,23 +38,5 @@ internal static class KeyPress
             throw new InvalidOperationException($"no key named {keyName}");
         }
         return keyboard[key];
-    }
-
-    // A state event holding the keyboard's current state with that one key changed: the other keys keep
-    // their state, and the Input System's own code finds and writes the key's bit.
-    private static void Queue(Keyboard keyboard, KeyControl control, float value)
-    {
-        NativeArray<byte> buffer = StateEvent.From(keyboard, out InputEventPtr eventPtr, Allocator.Temp);
-        try
-        {
-            // The interop's Single wraps one float in a read-only field: the same bits, read as that struct.
-            Il2CppSystem.Object boxed = Unsafe.As<float, Il2CppSystem.Single>(ref value).BoxIl2CppObject();
-            InputControlExtensions.WriteValueFromObjectIntoEvent(control, eventPtr, boxed);
-            InputSystem.QueueEvent(eventPtr);
-        }
-        finally
-        {
-            buffer.Dispose();
-        }
     }
 }
