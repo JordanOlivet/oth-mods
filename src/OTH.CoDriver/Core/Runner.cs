@@ -180,19 +180,27 @@ internal sealed class Runner
         return null;
     }
 
-    // The release comes on a later frame than the press, so the game's input update reads the key down.
+    // The release comes on a later frame than the press, so the game's input update reads the key down. The key
+    // answers one tick after its release: the game applies the queued release at its next input update, and a key
+    // pressed before that would copy the keyboard's state with this key still down, and press it again.
     private Reply? StartKey(string keyName, double nowSeconds)
     {
         IReadOnlyDictionary<string, object?> fields = probe.PressKey(keyName);
         double releaseAt = nowSeconds + KeyHoldSeconds;
+        bool released = false;
         poll = now =>
         {
+            if (released)
+            {
+                return Reply.Success(fields);
+            }
             if (now < releaseAt)
             {
                 return null;
             }
             probe.ReleaseKey(keyName);
-            return Reply.Success(fields);
+            released = true;
+            return null;
         };
         return null;
     }
