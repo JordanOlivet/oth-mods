@@ -1,0 +1,36 @@
+# Install
+
+How to install the mods of a release on Over the Hill (Steam, Windows), and the other mods we play with. Each release links this note at its tag, so it describes the set that was tested together.
+
+## 1. BepInEx
+
+Every mod here is a BepInEx 6 plugin for the game's IL2CPP build.
+
+1. Download BepInEx 6.0.0-be.788, Unity IL2CPP, Windows x64 (`BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip`) from the [bleeding edge builds](https://builds.bepinex.dev/projects/bepinex_be). Another build may work; this one is the one tested.
+2. Extract it into the game folder, next to `over the hill.exe` (Steam: right click the game, Manage, Browse local files).
+3. Launch the game once and wait for the main menu: the first launch takes a few minutes while BepInEx generates `BepInEx/interop`. Then quit.
+
+## 2. The mods of this release
+
+1. Remove OTHCarStats if you have it, `Mods/OTHCarStats.dll`, or rename it `OTHCarStats.dll_disabled`: OTH.GarageStatistics reworks it, and both draw a card in the same place.
+2. Copy `OTH.GarageStatistics.dll` and `OTH.PebbleMultiplier.dll` from the release to `BepInEx/plugins/`.
+3. Launch the game. `BepInEx/LogOutput.log` shows `OTH.GarageStatistics 0.1.0 loaded in game ...` and `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2`.
+
+Each mod's settings, controls and log lines are in the [README](../README.md). Optional: with [OTH Mod Manager](https://www.nexusmods.com/overthehill/mods/140) 1.5.3 installed, the pebble multiplier is also on its MODS page (F7). We run OTH Mod Manager with a local fix for its cars ([issue #1](https://github.com/Salochi/oth-cars/issues/1)); the version on its page is not tested on the game of 2026-12-17.
+
+## 3. The other mods we play with
+
+These are other authors' mods, on their pages; we only say which version runs with this release. They are MelonLoader mods: we run them on BepInEx with [MelonBridge](https://github.com/JordanOlivet/MelonBridge) 0.1.0, which loads the MelonLoader mods of the game's `Mods/` folder, without MelonLoader. The mods' pages ask for MelonLoader: do not install it, or turn it off (`disable = true` in `UserData/Loader.cfg`), since MelonBridge takes its place. Install MelonBridge as its page says, then put each mod's DLL in `Mods/`.
+
+| Mod | Version | Author | Page |
+|-----|---------|--------|------|
+| Better Shadows | 0.10.2 | Winters | [Nexus 84](https://www.nexusmods.com/overthehill/mods/84) |
+| Dynamic Weather | 0.15.1 | Winters | [Nexus 96](https://www.nexusmods.com/overthehill/mods/96) |
+| Fast Travel | 0.10.0 | Winters | [Nexus 89](https://www.nexusmods.com/overthehill/mods/89) |
+| Elevation | 0.1.0 | letulip | [Nexus 127](https://www.nexusmods.com/overthehill/mods/127) |
+| Improved Engine Sounds | 0.1.0 | Hansenbansen | [Nexus 131](https://www.nexusmods.com/overthehill/mods/131) |
+| Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([Nexus 123](https://www.nexusmods.com/overthehill/mods/123)) | [Nexus 168](https://www.nexusmods.com/overthehill/mods/168) |
+
+Each one loads without an error on the game of 2026-12-17; none was played since that update.
+
+Broken by that update, and to be reworked here: ModConfigurator (its Settings tab fails), Wet World (two game members it uses are gone) and Performance Fixes (its remote headlight shadows patch does not install). We still run them, as they load, but leave them out if you want only what works; the order of their reworks is in [the roadmap](ROADMAP.md).
