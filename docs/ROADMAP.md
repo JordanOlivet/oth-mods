@@ -12,7 +12,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-16 The game launched by `tools/game.py` stays invisible to the user: it runs on a Win32 desktop of its own, with no window, no focus change and nothing in front on the user's (ADR-015 amends ADR-013; journal 2026-12-20-r16-invisible-game). Validated by the user, who saw nothing of the runs (2026-12-20); shipped with R-7's PR
 - [x] R-18 OTH.CoDriver: a `pad` command, a virtual gamepad the game's Input System reads, so the pad checks (OTH.GarageStatistics's buttons, tap and hold, hints) run without the user (the user's word, 2026-12-20). Done as R-7's E.10a, Xbox and PlayStation pads (ADR-017, `tests/e2e/e10a-pad.cmd`, 2026-12-20); shipped with R-7's PR
 - [x] R-7 Rework OTHCarStats from a clean-room spec, with the test mod's base (ADR-010, ADR-011): OTH.GarageStatistics and OTH.CoDriver (journal 2026-12-19-r7-othcarstats; its "not verified" points are settled at R-9)
-- [ ] R-9 The first release: the install note, the GitHub release, the repository made public (ADR-009)
+- [~] R-9 The first release: the install note, the GitHub release, the repository made public (ADR-009)
 
 ## v0.2.0
 
