@@ -219,9 +219,13 @@ def run(file: Path, timeout: float) -> int:
     try:
         sent = codriver.run(mailbox(), lines, timeout, alive=game.alive)
         report_windows()
-    finally:
-        # Whatever ends the run (Ctrl+C, an error), the game nobody sees does not stay running.
-        stopped = stop()
+    except BaseException:
+        # Whatever ends the run (Ctrl+C, an error), the game nobody sees does not stay running. A quit would wait
+        # behind the file's last commands, and a second Ctrl+C would leave the game up: it is killed at once.
+        print("game: run interrupted: killing the game, which nobody sees")
+        kill()
+        raise
+    stopped = stop()
     logged = check_log(expected_log_lines(lines))
     result = 1 if sent or stopped or logged else 0
     print(f"game: run of {file.name} {'passed' if result == 0 else 'FAILED'}")
