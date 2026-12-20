@@ -459,4 +459,4 @@ A session that never saw the original's code, from the spec and the handoff of E
 
 - A preview that moves the CoG (a lift part): the exploration found the engine stages on the first row of the performance upgrades and a tool slot one row down; the other rows were not searched. Covered by the unit tests only.
 - The warning when a sprite cannot be made: no game run makes Unity refuse a texture.
-- The look of the schematic is the user's to judge on the captures.
+- The look of the schematic: accepted by the user as a first draft on the captures (2026-12-20), to revisit later if needed (R-17).
