@@ -1,1 +1,0 @@
-uv run tools/codriver.py -c "wait until 120 topState StateMainMenu" -c "wait seconds 2" -c "ui MainMenu(Clone)" ... and uv run tools/codriver.py --timeout 200 -c "ui Button - Singleplayer" -c "click Button - Singleplayer" -c "wait seconds 5" -c "state"

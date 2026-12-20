@@ -27,3 +27,4 @@ Thumbs.db
 .claude/skills/**/.ledger.jsonl
 .claude/skills/**/.ledger.jsonl.lock
 .claude/skills/**/.sidecar.json
+.claude/skills/**/references/evidence-*
