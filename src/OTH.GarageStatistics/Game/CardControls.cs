@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using BepInEx.Logging;
 using OTH.GarageStatistics.Core;
@@ -20,6 +22,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
 
     private readonly CardControlState state = new();
     private HintDevice loggedDevice = HintDevice.Keyboard;
+    private bool saveFailureLogged;
 
     public CardTab Tab => state.Tab;
 
@@ -72,14 +75,28 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     public void Close()
     {
         bool changed = state.CompareId != settings.LastCompareCarId.Value || state.Pinned != settings.CogMarkerPinned.Value;
+        string written = changed ? "written to the settings" : "already in the settings";
         if (changed)
         {
-            settings.LastCompareCarId.Value = state.CompareId;
-            settings.CogMarkerPinned.Value = state.Pinned;
+            // BepInEx saves the file at each value set: a file another program holds fails here (spec 5).
+            try
+            {
+                settings.LastCompareCarId.Value = state.CompareId;
+                settings.CogMarkerPinned.Value = state.Pinned;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                written = "not written";
+                if (!saveFailureLogged)
+                {
+                    saveFailureLogged = true;
+                    log.LogWarning($"The settings could not be saved ({exception.Message}); the pinned marker and the compare car will not be remembered");
+                }
+            }
         }
 
         log.LogInfo($"Compare car at the menu's close: '{state.CompareId}', comparison {(state.Comparing ? "on" : "off")}, "
-            + $"CoG marker {(state.Pinned ? "pinned" : "not pinned")}, " + (changed ? "written to the settings" : "already in the settings"));
+            + $"CoG marker {(state.Pinned ? "pinned" : "not pinned")}, " + written);
     }
 
     /// <summary>The footer's hints for the device used last (spec 4.10).</summary>

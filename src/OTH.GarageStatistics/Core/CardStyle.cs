@@ -87,8 +87,9 @@ internal sealed record CardMetrics
         Fs = bodySize;
     }
 
-    /// <summary>The metrics for the game's body font size, clamped to 18..22.</summary>
-    public static CardMetrics For(double bodyFontSize) => new(Math.Clamp(bodyFontSize, MinBodySize, MaxBodySize));
+    /// <summary>The metrics for the game's body font size, clamped to 18..22; 18 for a size that is not a number.</summary>
+    public static CardMetrics For(double bodyFontSize) =>
+        new(double.IsFinite(bodyFontSize) ? Math.Clamp(bodyFontSize, MinBodySize, MaxBodySize) : MinBodySize);
 
     /// <summary>The body font size every other size derives from.</summary>
     public double Fs { get; }
