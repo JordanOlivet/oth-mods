@@ -12,3 +12,4 @@ Copy into `<game>/BepInEx/plugins/` only a DLL built against the installed game'
 2. Any later check run with a missing game folder (the CI path) overwrites `src/<Mod>/bin/Release/net6.0/<Mod>.dll` with a build where `Game/` is left out. Rebuild with the game folder before copying, whatever ran last.
 3. A `Game/` file that uses a game type from an assembly not yet listed needs a `<GameInterop Include="...">` item in the mod's csproj, next to the existing ones (ADR-012). A missing one shows as a compile error on that type.
 4. After copying, list the plugins folder with `ls -l` and check the DLL's timestamp is the time of this build.
+5. A build with a planted bug (a wrong hook name, to prove a warning) leaves that DLL in `bin/` and, if copied, in `plugins/`. After restoring the source, rebuild or run `tools/check.py` (which rebuilds `bin/`), then copy again. A `grep` of the restored source proves nothing about the DLL.

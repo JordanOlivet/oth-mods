@@ -1,0 +1,3 @@
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-19T23:03:47.703Z","content":"non ça va pas, le jeu reviens en premier plan là"}
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-19T23:04:05.935Z","content":"j'ai eu de mal a réouvrir le navigateur, ça revenait sur le jeu"}
+{"type":"queue-operation","operation":"enqueue","timestamp":"2026-12-19T23:04:54.816Z","content":"Non mais attends, ça va pas ça. On s'arrête et on discurte"}
