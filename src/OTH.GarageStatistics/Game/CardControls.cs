@@ -64,11 +64,14 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     /// <summary>The menu closed: the car compared with is written to the settings when it changed.</summary>
     public void Close()
     {
-        if (state.CompareId != settings.LastCompareCarId.Value)
+        bool changed = state.CompareId != settings.LastCompareCarId.Value;
+        if (changed)
         {
             settings.LastCompareCarId.Value = state.CompareId;
-            log.LogInfo($"Compare car remembered: {state.CompareId}");
         }
+
+        log.LogInfo($"Compare car at the menu's close: '{state.CompareId}', comparison {(state.Comparing ? "on" : "off")}, "
+            + (changed ? "written to the settings" : "already in the settings"));
     }
 
     /// <summary>The footer's hints for the device used last (spec 4.10); the marker's pin joins them with E.10.</summary>
