@@ -66,6 +66,9 @@ internal sealed record CardModel
     /// <summary>The car compared with, null when not comparing.</summary>
     public CompareCar? Compare { get; init; }
 
+    /// <summary>The Driving tab's body (spec 4.8).</summary>
+    public DrivingModel Driving { get; init; } = new();
+
     /// <summary>The control hints of the footer, left to right; none hides the footer (spec 4.10).</summary>
     public IReadOnlyList<FooterHint> Hints { get; init; } = [];
 }
@@ -89,10 +92,13 @@ internal static class CardModels
         PerformanceBars bars = scale.Bars(stats);
         BarRow[] barRows = Bars(bars);
         DataRow[] rows = Rows(spec, stats, format, shortForm);
+        PhysicalStats? previewStats = preview is null ? null : PhysicalStatsCalculator.Compute(preview);
+        PhysicalStats? compareStats = compare is null ? null : PhysicalStatsCalculator.Compute(compare.Value.Spec);
+        DrivingModel driving = DrivingModels.Of(
+            spec, stats, format, preview is null ? null : (preview, previewStats!), compare is null ? null : (compare.Value.Spec, compareStats!));
         CompareCar? compareCar = null;
-        if (compare is { } compared)
+        if (compare is { } compared && compareStats is not null)
         {
-            PhysicalStats compareStats = PhysicalStatsCalculator.Compute(compared.Spec);
             PerformanceBars compareBars = scale.Bars(compareStats);
             BarRow[] compareBarRows = Bars(compareBars);
             DataRow[] compareRows = Rows(compared.Spec, compareStats, format, shortForm);
@@ -115,13 +121,13 @@ internal static class CardModels
             PreviewPossible = previewPossible,
             EffectUnknown = effectUnknown,
             Compare = compareCar,
+            Driving = driving,
         };
-        if (preview is null)
+        if (preview is null || previewStats is null)
         {
             return model;
         }
 
-        PhysicalStats previewStats = PhysicalStatsCalculator.Compute(preview);
         PerformanceBars previewBars = scale.Bars(previewStats);
         BarRow[] previewBarRows = Bars(previewBars);
         DataRow[] previewRows = Rows(preview, previewStats, format, shortForm);

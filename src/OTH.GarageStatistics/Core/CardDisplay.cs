@@ -42,5 +42,23 @@ internal sealed record CardText(
 /// <summary>One of the game's sprites, named as in its <c>InputIcons</c>, stretched to the rectangle.</summary>
 internal sealed record CardIcon(string Name, CardRect Rect, string Icon) : CardElement(Name, Rect);
 
+/// <summary>An image the mod draws itself (spec 4.8); <see cref="DrawnSprites"/> gives its pixels.</summary>
+internal enum DrawnSprite
+{
+    /// <summary>The car's body: a rounded rectangle, nine-sliced.</summary>
+    Body,
+
+    /// <summary>The cab: a rounded rectangle open at the bottom, nine-sliced.</summary>
+    Cab,
+
+    Wheel,
+
+    /// <summary>The center of gravity symbol.</summary>
+    Cog,
+}
+
+/// <summary>A sprite the mod draws, stretched to the rectangle (nine-sliced when it has a border) and tinted.</summary>
+internal sealed record CardShape(string Name, CardRect Rect, DrawnSprite Sprite, Rgba Tint) : CardElement(Name, Rect);
+
 /// <summary>The card as a list of objects to draw, in drawing order, and the card's height.</summary>
 internal sealed record CardDisplay(IReadOnlyList<CardElement> Elements, double Height);
