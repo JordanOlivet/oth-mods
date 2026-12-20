@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Linq;
+using BepInEx.Logging;
+using OTH.GarageStatistics.Core;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace OTH.GarageStatistics.Game;
+
+/// <summary>
+/// The card's controls through the game session (spec 4.10, 4.11, F12): the tab and the comparison kept between menu
+/// visits, the car compared with remembered in the settings, the keys and pad buttons read while the card shows, and
+/// the footer's hints for the device used last.
+/// </summary>
+internal sealed class CardControls(GarageSettings settings, Catalog catalog, CardInput input, PadIcons icons, ManualLogSource log)
+{
+    private const string IconSeparator = ".";
+    private const string PlayStationSet = "PS";
+    private const string XboxSet = "XBOX";
+
+    private readonly CardControlState state = new();
+    private HintDevice loggedDevice = HintDevice.Keyboard;
+
+    public CardTab Tab => state.Tab;
+
+    /// <summary>The catalog id of the car compared with, null when not comparing.</summary>
+    public string? CompareId => state.ActiveCompareId(CarIds);
+
+    private List<string> CarIds => [.. catalog.Cars.Select(car => car.Id)];
+
+    /// <summary>A menu visit starts: the remembered compare car is read again, and the icons looked for again.</summary>
+    public void Open()
+    {
+        state.Remember(settings.LastCompareCarId.Value);
+        icons.Reset();
+    }
+
+    /// <summary>The card appeared.</summary>
+    public void Appeared() => input.Begin();
+
+    /// <summary>The frame's input while the card shows; true when the card must be built again.</summary>
+    public bool Tick(ContextUIMerchantMenu context, double nowSeconds)
+    {
+        bool changed = icons.Search(context, nowSeconds);
+        List<CardAction> actions = input.Poll(nowSeconds, out bool deviceChanged);
+        if (actions.Count > 0)
+        {
+            List<string> carIds = CarIds;
+            foreach (CardAction action in actions)
+            {
+                changed |= state.Apply(action, carIds);
+            }
+        }
+
+        if (deviceChanged && input.Device != loggedDevice)
+        {
+            loggedDevice = input.Device;
+            log.LogInfo(input.Device == HintDevice.Keyboard ? "Card hints now for the keyboard" : $"Card hints now for the pad ({input.Device} set)");
+        }
+
+        return changed || deviceChanged;
+    }
+
+    /// <summary>The menu closed: the car compared with is written to the settings when it changed.</summary>
+    public void Close()
+    {
+        if (state.CompareId != settings.LastCompareCarId.Value)
+        {
+            settings.LastCompareCarId.Value = state.CompareId;
+            log.LogInfo($"Compare car remembered: {state.CompareId}");
+        }
+    }
+
+    /// <summary>The footer's hints for the device used last (spec 4.10); the marker's pin joins them with E.10.</summary>
+    public IReadOnlyList<FooterHint> Hints()
+    {
+        if (input.Device == HintDevice.Keyboard)
+        {
+            return
+            [
+                new("Tabs", [KeyCap(input.TabPerformanceKey), KeyCap(input.TabDrivingKey)], "Tabs"),
+                new("Compare", [KeyCap(input.CompareKey)], "Compare"),
+                new("Car", [KeyCap(input.ComparePreviousKey), KeyCap(input.CompareNextKey)], "Car"),
+            ];
+        }
+
+        bool playStation = input.Device == HintDevice.PlayStation;
+        KeyCap tab = PadCap(input.PadTabControl, playStation);
+        KeyCap compare = PadCap(input.PadCompareControl, playStation);
+        return
+        [
+            new("SwitchTab", [tab], "Switch tab"),
+            new("Compare", [compare], "Compare"),
+            new("CompareOff", [compare], "Off", Held: true),
+        ];
+    }
+
+    /// <summary>The sprite a footer icon names, null when the game's icons are not found.</summary>
+    public Sprite? Sprite(string icon)
+    {
+        int split = icon.IndexOf(IconSeparator, System.StringComparison.Ordinal);
+        return split < 0 ? null : icons.Sprite(icon[(split + 1)..], icon[..split] == PlayStationSet);
+    }
+
+    /// <summary>The controls line of the load (spec 8.1).</summary>
+    public string Describe() =>
+        $"Card controls - keyboard: tabs {input.TabPerformanceKey}/{input.TabDrivingKey}, compare {input.CompareKey}, car "
+        + $"{input.ComparePreviousKey}/{input.CompareNextKey}; pad: {input.PadTabControl} tap = switch tab; {input.PadCompareControl} tap = "
+        + $"next compare car, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
+
+    private static KeyCap KeyCap(Key key) =>
+        new(ControlNames.KeyCap(key.ToString(), Keyboard.current?[key].displayName));
+
+    private KeyCap PadCap(string control, bool playStation)
+    {
+        string text = ControlNames.PadButton(control, playStation);
+        string iconName = ControlNames.PadIcon(control);
+        Sprite? sprite = icons.Sprite(iconName, playStation);
+        if (sprite is null)
+        {
+            return new KeyCap(text);
+        }
+
+        Rect rect = sprite.rect;
+        return new KeyCap(text, (playStation ? PlayStationSet : XboxSet) + IconSeparator + iconName, rect.height > 0 ? rect.width / rect.height : 1);
+    }
+}

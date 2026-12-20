@@ -20,6 +20,7 @@
     <GameInterop Include="Fusion.Runtime" />
     <GameInterop Include="Il2Cppmscorlib" />
     <GameInterop Include="Unity.Addressables" />
+    <GameInterop Include="Unity.InputSystem" />
     <GameInterop Include="Unity.Localization" />
     <GameInterop Include="Unity.ResourceManager" />
     <GameInterop Include="Unity.TextMeshPro" />

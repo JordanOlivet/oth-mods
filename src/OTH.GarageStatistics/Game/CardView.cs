@@ -26,9 +26,11 @@ internal sealed class CardView
     private readonly CardLook look;
     private readonly CardMetrics metrics;
     private readonly GlyphFallback glyphs;
+    private readonly System.Func<string, Sprite?> sprites;
 
-    private CardView(GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look)
+    private CardView(GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look, System.Func<string, Sprite?> sprites)
     {
+        this.sprites = sprites;
         this.root = root;
         rootRect = root.GetComponent<RectTransform>();
         this.content = content;
@@ -38,8 +40,11 @@ internal sealed class CardView
         glyphs = GlyphFallback.For(character => look.Body.Font.HasCharacter(character, true, true));
     }
 
-    /// <summary>Builds the card under the menu; throws when the description panel gives no style.</summary>
-    public static CardView Create(ContextUIMerchantMenu context, ManualLogSource log, WarnOnce warnings)
+    /// <summary>
+    /// Builds the card under the menu; throws when the description panel gives no style. <paramref name="sprites"/>
+    /// gives the sprite a footer icon names.
+    /// </summary>
+    public static CardView Create(ContextUIMerchantMenu context, System.Func<string, Sprite?> sprites, ManualLogSource log, WarnOnce warnings)
     {
         RectTransform panel = context.DescriptionPanel;
         CardLook look = CardStyleReader.Read(panel);
@@ -65,7 +70,7 @@ internal sealed class CardView
         TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
         measurer.raycastTarget = false;
         measurer.color = new Color(0, 0, 0, 0);
-        var view = new CardView(root, content, measurer, look);
+        var view = new CardView(root, content, measurer, look, sprites);
         log.LogInfo(
             $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
             + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
@@ -127,6 +132,12 @@ internal sealed class CardView
                 Image image = target.AddComponent<Image>();
                 image.color = ToColor(box.Color);
                 image.raycastTarget = false;
+                break;
+            case CardIcon icon:
+                Image picture = target.AddComponent<Image>();
+                picture.sprite = sprites(icon.Icon);
+                picture.preserveAspect = true;
+                picture.raycastTarget = false;
                 break;
             case CardText text:
                 TextMeshProUGUI label = target.AddComponent<TextMeshProUGUI>();
