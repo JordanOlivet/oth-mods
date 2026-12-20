@@ -5,7 +5,8 @@ using System.Globalization;
 namespace OTH.GarageStatistics.Core;
 
 /// <summary>
-/// Places the card's header, comparison row, Performance tab and footer (spec 4.4 to 4.7, 4.10) as a display list. Text widths come from the
+/// Places the card's header, comparison row, Performance tab and footer (spec 4.4 to 4.7, 4.10) as a display list; the
+/// Driving tab's body is <see cref="DrivingLayout"/>'s. Text widths come from the
 /// game's fonts through <c>measure</c>, so the layout itself needs no game object.
 /// </summary>
 internal sealed class CardLayout
@@ -58,20 +59,20 @@ internal sealed class CardLayout
 
     private double Fs => metrics.Fs;
 
-    /// <summary>The display list of a model; <paramref name="primary"/> is the game's body text color.</summary>
-    public static CardDisplay Build(CardModel model, CardMetrics metrics, Rgba primary, Func<string, TextStyle, double> measure)
+    /// <summary>
+    /// The display list of a model; <paramref name="primary"/> is the game's body text color. <paramref name="schematic"/>
+    /// false leaves the Driving tab's side view out, once it could not be drawn.
+    /// </summary>
+    public static CardDisplay Build(CardModel model, CardMetrics metrics, Rgba primary, Func<string, TextStyle, double> measure, bool schematic = true)
     {
         var layout = new CardLayout(metrics, primary, measure);
         layout.Header(model);
         double footerRoom = model.Hints.Count > 0 ? CardFooter.Room(metrics) : 0;
         double room = CardMetrics.MaxHeight - (2 * CardMetrics.Padding + metrics.Header + metrics.Gap) - footerRoom;
-        // The Driving tab's body comes with its schematic (E.9): until then it shows the header and the footer only.
-        double scale = model.Tab == CardTab.Performance ? FitScale(layout.PerformanceNeed(model), room) : 1;
+        DrivingLayout? driving = model.Tab == CardTab.Driving ? new DrivingLayout(model, schematic, metrics, primary, measure, layout.elements) : null;
+        double scale = driving is null ? FitScale(layout.PerformanceNeed(model), room) : FitScale(driving.Need(), room - driving.SchematicRoom);
         double bottom = layout.CompareRow(model, CardMetrics.Padding + metrics.Header + metrics.Gap, metrics.SpecRow * scale);
-        if (model.Tab == CardTab.Performance)
-        {
-            bottom = layout.PerformanceBody(model, bottom, scale);
-        }
+        bottom = driving is null ? layout.PerformanceBody(model, bottom, scale) : driving.Place(bottom, scale);
 
         if (model.Hints.Count > 0)
         {
@@ -297,7 +298,7 @@ internal sealed class CardLayout
     }
 
     /// <summary>A data row's value, then " → " and its preview in the preview's tone when one differs (spec 4.7, 6.10).</summary>
-    private static string RowText(DataRow row) => row.Preview is null
+    public static string RowText(DataRow row) => row.Preview is null
         ? row.Value
         : $"{row.Value} {Arrow} <{ToneColor(row.Tone).Hex}>{row.Preview}</color>";
 
