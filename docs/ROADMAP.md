@@ -32,6 +32,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
 - [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
+- [ ] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
 
 ## Dropped
 
