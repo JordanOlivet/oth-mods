@@ -89,7 +89,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [x] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
-- [~] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. Remains: the pad pass, played by the user (D.5).
+- [x] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. The pad pass played by the user (D.5), 2026-12-20.
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
@@ -414,7 +414,7 @@ The session that did E.7a went on with E.8, never having seen the original's cod
 
 #### Not verified
 
-- The pad: the hints for a pad (Xbox or PlayStation set, the game's icons drawn), the tab button's tap, the compare button's tap and hold, a button held while the card appears. OTH.CoDriver presses keyboard keys only (ADR-014); the user has a pad (D.5).
+- The PlayStation set of the pad's hints (the user's pad is read as an Xbox one), and a button held while the card appears.
 - A key or pad setting that names no control (the warning and the default): not run in the game.
 
 ### Session close (2026-12-20, E.8)
@@ -423,3 +423,8 @@ The session that did E.7a went on with E.8, never having seen the original's cod
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of `046ac7b` and the OTH.GarageStatistics of `1b0a9f7`; its `oth.garagestatistics.cfg` has `LastCompareCarId = Boar`. The game is closed.
 - Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
 - Next: the pad pass by the user, then E.9, the Driving tab and its schematic (F8).
+
+### E.8 The pad pass (2026-12-20, the user)
+
+- First pass, 14:58: nothing happened at the pad, though the log read "Card hints now for the pad (Xbox set)". Cause: the buttons were looked up with `TryGetChildControl` by the setting's name, and `selectButton` and `rightStickButton` are the `Gamepad`'s property names, not its layout's control names (`select`, `rightStickPress`): the lookup found nothing, so no button ever read pressed. Fixed: each setting name goes through its `Gamepad` property. No test level reaches it (a real pad in the game); the user's second pass is the verification.
+- Second pass, 15:02, on the build of the fix (`5d821f9`): "tout est ok" (the user's word). The log shows the hints for the pad (Xbox set, the game's icons found), the View tap going through the 21 cars by id then off, the R3 tap switching to the Driving tab and back, the View hold turning the comparison off.
