@@ -211,17 +211,23 @@ internal sealed class CardController(
         model = null;
         markerTarget = null;
         marker.Close();
-        if (menu is not null)
+        try
         {
-            controls.Close();
+            if (menu is not null)
+            {
+                controls.Close();
+            }
         }
-
-        menu = null;
-        highlighted = null;
-        contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
-        partRefreshUntil = 0;
-        retryAt = null;
-        lastShown = "";
+        finally
+        {
+            // The visit is forgotten even when writing the settings throws: the guard then turns the mod off.
+            menu = null;
+            highlighted = null;
+            contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
+            partRefreshUntil = 0;
+            retryAt = null;
+            lastShown = "";
+        }
     }
 
     private void Rebuild(ContextUIMerchantMenu context, double nowSeconds)
