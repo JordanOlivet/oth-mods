@@ -8,7 +8,7 @@
 # expect-log: Card controls - keyboard: tabs Digit1/Digit2, compare C, car Comma/Period
 # expect-log: Card shows .+ \(stock\) .+ compared with .+ PI \d+ [DCBAS]
 # expect-log: Card shows .+ compared with .+, Driving tab
-# expect-log: Compare car remembered: \w+
+# expect-log: Compare car at the menu's close: '\w+', comparison on
 # expect-log: Update cost in the mechanic menu: \d+ frames
 wait until 120 topState StateMainMenu
 click Button - Singleplayer
