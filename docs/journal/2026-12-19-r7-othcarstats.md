@@ -89,7 +89,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [x] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
-- [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
+- [~] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. Remains: the pad pass, played by the user (D.5).
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
@@ -378,3 +378,48 @@ A new session took E.7 from the handoff of 2026-12-20, never having seen the ori
 - The skill `codriver-game-command-files` still says a failed reply does not stop a file (items 3 and 13): its text lives on `main`, where autoharness has uncommitted changes to it; to update once this branch is merged.
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of E.7a and the OTH.GarageStatistics of `c52c551`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
 - Next: E.8, comparison (F7), controls and hints (F10), units (F11).
+
+### E.8 Comparison, controls, hints and units (2026-12-20)
+
+The session that did E.7a went on with E.8, never having seen the original's code.
+
+#### Done
+
+- Core: `ControlNames` (the key and pad settings, the key caps' text, the pad buttons' names and sprites, the hold time, spec 4.10 and 5); `TapHold` (4.11); `CardControlState` (the tab and the comparison for the session, the compare ring sorted by id with "off", the remembered car, F12). `CardModels.Of` takes the compared stock car: its value on each bar, its text on each data row that differs, its class and PI, the drivetrain's short form. `CardLayout` draws the comparison row (4.6), the compared column and the marker of the bars, the narrowed data rows (4.7); `CardFooter` lays the hints out and shrinks a row wider than the card (4.10); the footer's room comes off the rows'. The Driving tab shows its header, the comparison and the footer until E.9.
+- Game: `GarageSettings` (the spec's entries but the dump's, the key migration's and the marker's pin, E.10); `CardInput` (keys by `wasPressedThisFrame`, the pad by control name, the device used last from `GameInput.LastInputSource` and `ControlScheme`); `PadIcons` (`InputIcons` from the menu's `UIInputActionIcon`, else the loaded ones, five attempts 2 s apart); `CardControls` (ties them, writes `LastCompareCarId` at the menu's close and logs it each time, builds the hints); `CardSource` (the compared stock car, stock-vs-stock, the units). The load logs the controls line of 8.1.
+- `tests/e2e/e8-compare.cmd`: the path of E.7 to the garage, the keyboard's hints, the comparison through the ring, the Driving tab, the comparison off and on, the close.
+- `fix(codriver)`: a key answers one frame after its release (below, "Found").
+
+#### Choices made here
+
+- The marker's pin (`KeyCogMarker`, `CogMarkerPinned`, the pad's hold on the tab button) waits for E.10, with its hint: until then the tab button's hold does nothing.
+- A compared bar shows its number only when it differs from the car's (6.11: "shown only when it differs"); its marker always shows.
+- While comparing, the data value column is round(0.43 × 541) = 233 wide and the compared column starts round(fs) after it (4.7 reads either way).
+- `CompareStockVsStock` got a description in the configuration file; the spec gives it none.
+
+#### Found
+
+- The key caps follow the keyboard's layout, as the spec says: on the developer's AZERTY keyboard the hints read "& / É Tabs · C Compare · ; / : Car" (Digit1 is "&", Comma ";", Period ":"). The e2e file checks the hints' labels, not the caps' characters. Whether this suits the players is R-17's to judge.
+- OTH.CoDriver pressed a key twice: a `key` builds its state event from the keyboard's current state, and a `key` started on the frame the previous one's release was queued copied that key still down. In the game, comparison on, `key C` then `key Digit2` at once turned it off then on again (log: two "Card shows" lines, the second with the comparison and the Driving tab). The first run of `e8-compare.cmd` showed it as a rebuild without the comparison between the last `key C` and `key Escape`. Fixed test first (`AnswersAKeyOnTheTickAfterItsReleaseSoTheNextKeyWaitsAFrame` failed, then passed); after the fix the same two keys turned it off and switched the tab.
+- The ring by id starts at BlastWagon, then Boar: on the car list, the first `Period` compares with Le Blast Wagon (632 B), the next with Le Boar (598 B), `Comma` back.
+
+#### Verified (2026-12-20, 14:36 to 14:46, without the user)
+
+- `uv run tools/game.py run tests/e2e/e8-compare.cmd` on the committed build (14:44): 42 replies, none failed; its five log lines, among them "Card shows Le Brick (stock) (Brick stock vs stock): PI 618 B, bars 57/58/66/68/39, compared with Le Blast Wagon PI 632 B, Driving tab" and "Compare car at the menu's close: 'BlastWagon', comparison on, already in the settings". Update cost in the menu 1068 frames, mean 0.069 ms, worst 38.768 ms. No window of the game on the user's desktop. Captures `e8-hints.png`, `e8-compare.png`, `e8-driving.png`: the blue comparison row, the markers and the compared column, the footer's hints; on the Driving tab the header, the comparison and the footer only.
+- `e7-parts.cmd` passed again after the OTH.CoDriver fix (46 replies, none failed); the save after it differs from its zip by the time stamp, the area's time and weather only.
+- F11: with `Units = Imperial` (a scratch run, the file set back to `Metric` after): Power "46 hp" / "80 hp", Torque "80 lb-ft", Weight "3527 lb", the tires in inches and cm in both systems (capture `e8-imperial.png`).
+- F12 across a game start: `LastCompareCarId = Boar` set before a launch, the first `key C` compared with Le Boar; the close line read "'Boar', comparison on".
+- The game's button icons were found at the first attempt (`InputIcons`).
+- Tests: 287 OTH.GarageStatistics tests (33 new methods), 70 OTH.CoDriver tests. Each new method was seen failing: three batches of planted bugs for the controls (all 20 methods), three for the comparison and the footer (all 13); the CoDriver test before its fix.
+
+#### Not verified
+
+- The pad: the hints for a pad (Xbox or PlayStation set, the game's icons drawn), the tab button's tap, the compare button's tap and hold, a button held while the card appears. OTH.CoDriver presses keyboard keys only (ADR-014); the user has a pad (D.5).
+- A key or pad setting that names no control (the warning and the default): not run in the game.
+
+### Session close (2026-12-20, E.8)
+
+- Commits: `4f52d95` (controls core), `fcc086a` (comparison and footer core), `046ac7b` (OTH.CoDriver: a key answers a frame after its release), `987b09f` (E.8's game layer), `1b0a9f7` (the close line).
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `046ac7b` and the OTH.GarageStatistics of `1b0a9f7`; its `oth.garagestatistics.cfg` has `LastCompareCarId = Boar`. The game is closed.
+- Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
+- Next: the pad pass by the user, then E.9, the Driving tab and its schematic (F8).
