@@ -107,8 +107,30 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
         }
     }
 
-    private static bool IsPressed(Gamepad? pad, string control) =>
-        pad?.TryGetChildControl(control)?.TryCast<ButtonControl>()?.isPressed == true;
+    private static bool IsPressed(Gamepad? pad, string control) => pad is not null && Button(pad, control).isPressed;
+
+    // The settings name the Gamepad's properties (selectButton, rightStickButton), not the layout's control names
+    // (select, rightStickPress): a lookup by name finds nothing for those, so each one goes through its property.
+    private static ButtonControl Button(Gamepad pad, string control) => control switch
+    {
+        "buttonSouth" => pad.buttonSouth,
+        "buttonEast" => pad.buttonEast,
+        "buttonWest" => pad.buttonWest,
+        "buttonNorth" => pad.buttonNorth,
+        "leftShoulder" => pad.leftShoulder,
+        "rightShoulder" => pad.rightShoulder,
+        "leftTrigger" => pad.leftTrigger,
+        "rightTrigger" => pad.rightTrigger,
+        "leftStickButton" => pad.leftStickButton,
+        "rightStickButton" => pad.rightStickButton,
+        "startButton" => pad.startButton,
+        "selectButton" => pad.selectButton,
+        "dpadUp" => pad.dpad.up,
+        "dpadDown" => pad.dpad.down,
+        "dpadLeft" => pad.dpad.left,
+        "dpadRight" => pad.dpad.right,
+        _ => throw new System.ArgumentException($"no pad button named {control}", nameof(control)),
+    };
 
     // The pad's hints when a pad exists and the game says the player used it last (spec 4.10).
     private HintDevice DeviceOf(Gamepad? pad)
