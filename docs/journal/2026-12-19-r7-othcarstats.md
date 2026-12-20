@@ -88,6 +88,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.5a The game driven without the user: launch, `click`, `quit`, `key` (ADR-013, ADR-014), the path to the garage, E.5's check run alone (`tests/e2e/e5a-scale-alone.cmd`, passed 2026-12-20).
 - [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
+- [ ] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
@@ -331,3 +332,14 @@ A new session took E.7 from the handoff of 2026-12-20, never having seen the ori
 - The refresh right after a purchase (only an equip of an owned part was played), and which of the two optional hooks fired.
 - The "configured" and "live as read" fallbacks of the live view, an owned car configured from performance parts off the live car, and the "effect unknown" notice: no such part or car on the developer's save.
 - The equip steps in a command file (above). Proposed: a failed command ends its file in OTH.CoDriver, so a guard can stand before a key that writes to the save.
+
+### Session close (2026-12-20, E.7)
+
+- Commits: `c52c551` (E.7, parts, owned configuration and upgrade preview).
+- Verified: the check, 7 steps (215 OTH.GarageStatistics tests); in the game, `tests/e2e/e7-parts.cmd` passed on the committed build, and F14 on an equip played by a scratch file.
+- Not verified: the points of E.7's "Not verified" above.
+- The user's save: rolled back after the run that equipped the tool slots (E.7, "Found"); the diff against `20261220-013834.zip` shows only time stamps and the area's time of day.
+- Decided with the user: E.7a, a failed command ends its file in OTH.CoDriver, before E.8.
+- Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
+- The game's `BepInEx/plugins` holds the OTH.GarageStatistics of `c52c551` and the OTH.CoDriver of `5c2bde3`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
+- Next: E.7a, then E.8.
