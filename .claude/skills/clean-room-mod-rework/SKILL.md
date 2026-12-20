@@ -17,5 +17,6 @@ Rework an abandoned mod from its observed behavior: a reading session writes a s
 6. Each rework has its own name. Its README credits the original as its inspiration, with a link.
 7. The spec covers the whole mod. The first release ships the features the players use, tested in the game; the rest follows in later releases, each tested.
 8. Each rework is a native BepInEx plugin, released on its own GitHub release.
+9. Where the spec leaves a point open or contradicts itself, the implementing session makes one choice, writes it under "Choices made here" in the journal, and lists it in the final report under "Écarts à la spec (à valider)". The user validates those before the release; the spec is not edited to fit the code.
 
 ADR-010 holds this rule; it superseded ADR-004's "its code is never read". Source: journal 2026-12-19-direction.
