@@ -181,6 +181,16 @@ internal sealed class CardController(
 
         shown = wanted && model is not null;
         view?.SetVisible(shown);
+    }
+
+    /// <summary>Draws or hides the CoG marker, after the game's cameras moved this frame.</summary>
+    public void LateTick(double nowSeconds)
+    {
+        if (menu is null)
+        {
+            return;
+        }
+
         if (view is not null && markerTarget is not null && CogMarkerLayout.Wanted(shown, true, controls.Tab, controls.Pinned))
         {
             marker.Tick(nowSeconds, markerTarget, menu!.dummyChosenCarGameObject, model!.Driving.Schematic, view);
@@ -194,16 +204,18 @@ internal sealed class CardController(
     /// <summary>Destroys the card and forgets the visit: the menu closed, or the mod turned itself off.</summary>
     public void Close()
     {
-        if (menu is not null)
-        {
-            controls.Close();
-        }
-
+        // The card and the marker go first: the marker's overlay sits at the scene's root, not under the menu, and
+        // would stay on screen if writing the settings failed.
         view?.Destroy();
         view = null;
         model = null;
         markerTarget = null;
         marker.Close();
+        if (menu is not null)
+        {
+            controls.Close();
+        }
+
         menu = null;
         highlighted = null;
         contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;

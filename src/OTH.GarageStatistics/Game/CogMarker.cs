@@ -33,6 +33,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
     private RectTransform? tag;
     private TextMeshProUGUI? tagText;
     private Camera? camera;
+    private int cameraLayer;
     private double nextCameraSearch;
     private double? groundY;
     private double nextGroundMeasure;
@@ -265,7 +266,8 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
 
     private Camera? CameraFor(int layer, double nowSeconds)
     {
-        if (camera != null && Usable(camera))
+        // The marker moves between the garage's copy and the live car, on two layers no one camera may see.
+        if (camera != null && Usable(camera) && layer == cameraLayer)
         {
             return camera;
         }
@@ -297,6 +299,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
         if (CameraChoice.Pick(candidates) is { } picked)
         {
             camera = cameras[picked];
+            cameraLayer = layer;
             log.LogInfo($"CoG marker camera: '{camera.name}' for the car's layer {layer}, among "
                 + string.Join(", ", cameras.ConvertAll(candidate => Describe(candidate, layer))));
             return camera;

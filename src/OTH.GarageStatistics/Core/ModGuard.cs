@@ -26,7 +26,20 @@ internal sealed class ModGuard(string modName, Action<string> warn, Action onDis
         {
             Disabled = true;
             warn($"{modName} disabled after error in {where}: {exception}");
+            TakeDown();
+        }
+    }
+
+    // Taking the card down runs inside the catch: an exception from it would reach the game's call the guard protects.
+    private void TakeDown()
+    {
+        try
+        {
             onDisabled();
+        }
+        catch (Exception exception)
+        {
+            warn($"{modName} could not take the card down after that error: {exception}");
         }
     }
 }

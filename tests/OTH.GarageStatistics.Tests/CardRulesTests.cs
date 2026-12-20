@@ -147,6 +147,17 @@ public class CardRulesTests
     }
 
     [Fact]
+    public void KeepsTheGamesCallSafeWhenTakingTheCardDownFailsToo()
+    {
+        var warnings = new List<string>();
+        var guard = new ModGuard("OTH.Test", warnings.Add, () => throw new System.IO.IOException("settings locked"));
+        guard.Run("the hook", () => throw new InvalidOperationException("boom"));
+        Assert.True(guard.Disabled);
+        Assert.Equal(2, warnings.Count);
+        Assert.StartsWith("OTH.Test could not take the card down after that error: System.IO.IOException: settings locked", warnings[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void MeasuresTheGroundFromTheGroundedWheels()
     {
         Assert.Equal(0.15, CarLayout.ContactGroundY([(true, new(1, 0.1, 1)), (true, new(-1, 0.2, -1)), (false, new(0, 3, 0))])!.Value, 1e-9);

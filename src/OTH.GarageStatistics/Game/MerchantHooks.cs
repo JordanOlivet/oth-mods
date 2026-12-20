@@ -23,7 +23,7 @@ internal static class MerchantHooks
         (nameof(StateMerchantMenu.Open), NoParameters, nameof(OpenPostfix)),
         (nameof(StateMerchantMenu.Close), NoParameters, nameof(ClosePostfix)),
         (nameof(StateMerchantMenu.OnFocus), NoParameters, nameof(FocusPostfix)),
-        (nameof(StateUIPoppableState.OnDefocus), NoParameters, nameof(DefocusPostfix)),
+        (nameof(StateMerchantMenu.OnDefocus), NoParameters, nameof(DefocusPostfix)),
         (nameof(StateMerchantMenu.SelectContent), [typeof(int)], nameof(ChangedPostfix)),
         (nameof(StateMerchantMenu.OnSelectVehicleButtonSelected), ButtonParameter, nameof(SelectedPostfix)),
         (nameof(StateMerchantMenu.OnUpgradeButtonSelected), ButtonParameter, nameof(SelectedPostfix)),
@@ -124,7 +124,7 @@ internal static class MerchantHooks
     private static void FocusPostfix(StateMerchantMenu __instance) =>
         Guarded("StateMerchantMenu.OnFocus", () => controller!.FocusChanged(__instance, true));
 
-    // OnDefocus is declared on the base state, so it runs for every poppable state: the controller keeps its menu's.
+    // StateMerchantMenu overrides OnDefocus, so the patch runs for the menu only; the controller still keeps its own menu's.
     private static void DefocusPostfix(StateUIPoppableState __instance) =>
         Guarded("StateMerchantMenu.OnDefocus", () => controller!.FocusChanged(__instance, false));
 

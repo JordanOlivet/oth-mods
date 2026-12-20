@@ -8,21 +8,39 @@ using UnityEngine;
 namespace OTH.GarageStatistics.Game;
 
 /// <summary>
-/// The mod's per-frame work: the card controller's tick, under the guard, timed in and out of the menu (the hot
-/// path of <c>CLAUDE.md</c>).
+/// The mod's per-frame work: the card controller's tick in <c>Update</c> and the CoG marker in <c>LateUpdate</c>, once
+/// the game's cameras have moved (spec 8.2), under the guard, timed together in and out of the menu (the hot path of
+/// <c>CLAUDE.md</c>).
 /// </summary>
-internal sealed class GarageFrame(CardController controller, ModGuard guard, ManualLogSource log)
+internal sealed class GarageFrame
 {
     private const double OutsideReportSeconds = 300;
 
+    private readonly CardController controller;
+    private readonly ModGuard guard;
+    private readonly ManualLogSource log;
     private readonly UpdateCost inMenu = new();
     private readonly UpdateCost outsideMenu = new();
+    // Made once: a lambda capturing the frame's time would allocate on every frame of the hot path.
+    private readonly Action tick;
+    private readonly Action lateTick;
+    private double now;
+    private double updateMs;
     private double nextOutsideReport = OutsideReportSeconds;
     private bool wasOpen;
 
+    public GarageFrame(CardController controller, ModGuard guard, ManualLogSource log)
+    {
+        this.controller = controller;
+        this.guard = guard;
+        this.log = log;
+        tick = () => controller.Tick(now);
+        lateTick = () => controller.LateTick(now);
+    }
+
     public void Update()
     {
-        double now = Time.realtimeSinceStartupAsDouble;
+        now = Time.realtimeSinceStartupAsDouble;
         // The menu closes in a hook, between two frames: the first frame after it reports the visit.
         bool open = controller.MenuOpen;
         if (wasOpen && !open)
@@ -31,11 +49,13 @@ internal sealed class GarageFrame(CardController controller, ModGuard guard, Man
         }
 
         wasOpen = open;
-        long start = Stopwatch.GetTimestamp();
-        guard.Run("the card's frame", () => controller.Tick(now));
-        double elapsedMs = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
+        updateMs = Measure(tick);
+    }
 
-        if (open)
+    public void LateUpdate()
+    {
+        double elapsedMs = updateMs + Measure(lateTick);
+        if (wasOpen)
         {
             inMenu.Add(elapsedMs);
         }
@@ -48,6 +68,13 @@ internal sealed class GarageFrame(CardController controller, ModGuard guard, Man
                 log.LogInfo($"Update cost outside the mechanic menu over the last {OutsideReportSeconds:0} s: {outsideMenu.Summarize()}");
             }
         }
+    }
+
+    private double Measure(Action work)
+    {
+        long start = Stopwatch.GetTimestamp();
+        guard.Run("the card's frame", work);
+        return (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
     }
 }
 
@@ -67,5 +94,10 @@ internal sealed class GarageComponent : MonoBehaviour
     private void Update()
     {
         Frame?.Update();
+    }
+
+    private void LateUpdate()
+    {
+        Frame?.LateUpdate();
     }
 }

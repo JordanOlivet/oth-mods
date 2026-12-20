@@ -44,6 +44,8 @@ public class CardLayoutTests
     [InlineData(14, 18)]
     [InlineData(20, 20)]
     [InlineData(30, 22)]
+    [InlineData(double.NaN, 18)]
+    [InlineData(double.PositiveInfinity, 18)]
     public void ClampsTheBodySize(double gameSize, double fs)
     {
         Assert.Equal(fs, CardMetrics.For(gameSize).Fs);

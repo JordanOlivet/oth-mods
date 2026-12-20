@@ -44,6 +44,11 @@ internal sealed class CardView
         this.content = content;
         this.measurer = measurer;
         this.look = look;
+        if (!double.IsFinite(look.Body.Size))
+        {
+            warnings.Warn($"The description panel's body text has no usable size ({look.Body.Size}); the card is laid out at size 18");
+        }
+
         metrics = CardMetrics.For(look.Body.Size);
         glyphs = GlyphFallback.For(character => look.Body.Font.HasCharacter(character, true, true));
     }
@@ -63,33 +68,42 @@ internal sealed class CardView
         RectTransform panel = context.DescriptionPanel;
         CardLook look = CardStyleReader.Read(panel);
         var root = new GameObject(RootName);
-        root.transform.SetParent(context.transform, false);
-        RectTransform rect = root.AddComponent<RectTransform>();
-        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 1);
-        rect.anchoredPosition = new Vector2((float)-CardMetrics.OffsetLeft, (float)-CardMetrics.OffsetDown);
-        CanvasGroup group = root.AddComponent<CanvasGroup>();
-        group.interactable = false;
-        group.blocksRaycasts = false;
-
-        List<string> backgrounds = CloneBackgrounds(panel, root.transform);
-        if (backgrounds.Count == 0)
+        try
         {
-            warnings.Warn("The description panel has no background to clone; the card uses a plain dark panel instead");
-            Image plain = Stretched(new GameObject("Background.Plain"), root.transform).gameObject.AddComponent<Image>();
-            plain.color = ToColor(CardColors.PlainPanel);
-            plain.raycastTarget = false;
-        }
+            root.transform.SetParent(context.transform, false);
+            RectTransform rect = root.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 1);
+            rect.anchoredPosition = new Vector2((float)-CardMetrics.OffsetLeft, (float)-CardMetrics.OffsetDown);
+            CanvasGroup group = root.AddComponent<CanvasGroup>();
+            group.interactable = false;
+            group.blocksRaycasts = false;
 
-        Transform content = Stretched(new GameObject("Content"), root.transform);
-        TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
-        measurer.raycastTarget = false;
-        measurer.color = new Color(0, 0, 0, 0);
-        var view = new CardView(root, content, measurer, look, sprites, log, warnings);
-        log.LogInfo(
-            $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
-            + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
-            + $"glyphs drawn in ASCII [{string.Join(" ", view.glyphs.Missing)}]");
-        return view;
+            List<string> backgrounds = CloneBackgrounds(panel, root.transform);
+            if (backgrounds.Count == 0)
+            {
+                warnings.Warn("The description panel has no background to clone; the card uses a plain dark panel instead");
+                Image plain = Stretched(new GameObject("Background.Plain"), root.transform).gameObject.AddComponent<Image>();
+                plain.color = ToColor(CardColors.PlainPanel);
+                plain.raycastTarget = false;
+            }
+
+            Transform content = Stretched(new GameObject("Content"), root.transform);
+            TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
+            measurer.raycastTarget = false;
+            measurer.color = new Color(0, 0, 0, 0);
+            var view = new CardView(root, content, measurer, look, sprites, log, warnings);
+            log.LogInfo(
+                $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
+                + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
+                + $"glyphs drawn in ASCII [{string.Join(" ", view.glyphs.Missing)}]");
+            return view;
+        }
+        catch
+        {
+            // A card half built under the menu would stay on screen: the caller gets no view to destroy.
+            Object.Destroy(root);
+            throw;
+        }
     }
 
     /// <summary>Draws a model, in place of the one shown before.</summary>
