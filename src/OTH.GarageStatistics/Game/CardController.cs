@@ -1,5 +1,4 @@
 using System;
-using BepInEx.Configuration;
 using BepInEx.Logging;
 using FunCore.Managers;
 using OTH.GarageStatistics.Core;
@@ -8,9 +7,10 @@ namespace OTH.GarageStatistics.Game;
 
 /// <summary>
 /// The card through one visit of the mechanic menu (spec 4.1): built when the menu opens, shown while the menu is
-/// the top state with focus, rebuilt when something marks it out of date, destroyed when the menu closes.
+/// the top state with focus, rebuilt when something marks it out of date, destroyed when the menu closes. While it
+/// shows, its keys and pad buttons are read (4.11).
 /// </summary>
-internal sealed class CardController(CardSource source, ConfigEntry<bool> enabled, ManualLogSource log, WarnOnce warnings)
+internal sealed class CardController(CardSource source, GarageSettings settings, CardControls controls, ManualLogSource log, WarnOnce warnings)
 {
     private const double TopStateRetrySeconds = 1;
     private const double PartChangeRefreshSeconds = 1.5;
@@ -32,6 +32,7 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
     private bool dirty;
     private double? retryAt;
     private bool failedThisVisit;
+    private bool shown;
     private string lastShown = "";
 
     public bool MenuOpen => menu is not null;
@@ -46,6 +47,7 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         menu = opened;
         focused = true;
         dirty = true;
+        controls.Open();
         if (pendingMenu == opened.Pointer)
         {
             highlighted = pendingHighlight;
@@ -159,24 +161,40 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
             dirty = true;
         }
 
-        bool wanted = enabled.Value && top && focused && !failedThisVisit;
+        bool wanted = settings.Enabled.Value && top && focused && !failedThisVisit;
+        if (wanted && model is not null)
+        {
+            if (!shown)
+            {
+                controls.Appeared();
+            }
+
+            dirty |= controls.Tick(context, nowSeconds);
+        }
+
         if (wanted && (dirty || retryAt <= nowSeconds))
         {
             Rebuild(context, nowSeconds);
         }
 
-        view?.SetVisible(wanted && model is not null);
+        shown = wanted && model is not null;
+        view?.SetVisible(shown);
     }
 
     /// <summary>Destroys the card and forgets the visit: the menu closed, or the mod turned itself off.</summary>
     public void Close()
     {
+        if (menu is not null)
+        {
+            controls.Close();
+        }
+
         view?.Destroy();
         view = null;
         model = null;
         menu = null;
         highlighted = null;
-        contextSeen = wasTop = dirty = failedThisVisit = partChanged = false;
+        contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
         partRefreshUntil = 0;
         retryAt = null;
         lastShown = "";
@@ -189,8 +207,8 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
         CardBuild build;
         try
         {
-            build = source.Build(menu!, highlighted);
-            model = build.Model;
+            build = source.Build(menu!, highlighted, controls.CompareId);
+            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints() };
             if (build.RetrySeconds is { } retry)
             {
                 retryAt = nowSeconds + retry;
@@ -210,7 +228,7 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
 
         try
         {
-            view ??= CardView.Create(context, log, warnings);
+            view ??= CardView.Create(context, controls.Sprite, log, warnings);
             view.Show(model);
         }
         catch (Exception exception)
@@ -224,7 +242,9 @@ internal sealed class CardController(CardSource source, ConfigEntry<bool> enable
             + (model.DamagePercent is { } damage ? $", damage {damage}%" : "")
             + (model.PreviewPerformanceIndex is { } preview ? $", preview PI {preview} {model.PreviewClassLetter}, bars "
                 + string.Join("/", Array.ConvertAll([.. model.Bars], bar => bar.Preview ?? bar.Value)) : "")
-            + (model.EffectUnknown ? ", effect unknown" : ""));
+            + (model.EffectUnknown ? ", effect unknown" : "")
+            + (model.Compare is { } compared ? $", compared with {compared.Name} PI {compared.PerformanceIndex} {compared.ClassLetter}" : "")
+            + (model.Tab == CardTab.Performance ? "" : $", {model.Tab} tab"));
     }
 
     private void Fail(string warning)
