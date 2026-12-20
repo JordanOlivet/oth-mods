@@ -44,4 +44,20 @@ internal interface IGameProbe
 
     /// <summary>Queues the release of a key <see cref="PressKey"/> pressed.</summary>
     void ReleaseKey(string keyName);
+
+    /// <summary>
+    /// Adds a virtual pad of that Input System layout to the game's input, in place of the one added before, and
+    /// gives the fields of the <c>pad device</c> reply: its <c>device</c> path, <c>layout</c> and <c>type</c>.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> AddPad(string layout);
+
+    /// <summary>
+    /// Makes the virtual pad the current one and queues a press of its button of that name (a property of
+    /// <c>Gamepad</c>), and gives the fields of the <c>pad</c> reply: the button's <c>control</c> path. Throws an
+    /// <see cref="System.InvalidOperationException"/> with the reason when the button cannot be pressed.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> PressPadButton(string button);
+
+    /// <summary>Queues the release of a button <see cref="PressPadButton"/> pressed.</summary>
+    void ReleasePadButton(string button);
 }

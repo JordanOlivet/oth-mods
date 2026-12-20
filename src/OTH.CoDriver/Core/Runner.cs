@@ -18,7 +18,7 @@ internal sealed class Runner
     public const double ScreenshotTimeoutSeconds = 10;
     // A wait reads the game at most this often: a UI lookup walks every object of the scene.
     public const double WaitPollSeconds = 0.1;
-    // A key stays down this long, and at least one frame: the game reads it in its next input update.
+    // A key or a pad button stays down this long, and at least one frame: the game reads it in its next input update.
     public const double KeyHoldSeconds = 0.1;
 
     private static readonly Regex ShotName = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant);
@@ -29,6 +29,7 @@ internal sealed class Runner
     private readonly Queue<Queue<Command>> files = new();
     private Command? waiting;
     private Func<double, Reply?>? poll;
+    private bool padAdded;
 
     public Runner(IGameProbe probe, string shotsFolder)
     {
@@ -142,7 +143,11 @@ internal sealed class Runner
             case "click" when words.Count > 0:
                 return Reply.Success(probe.Click(UiPath.Parse(string.Join(' ', words))));
             case "key" when words.Count == 1:
-                return StartKey(words[0], nowSeconds);
+                return StartPress(probe.PressKey(words[0]), () => probe.ReleaseKey(words[0]), nowSeconds + KeyHoldSeconds);
+            case "pad" when words.Count == 2 && words[0] == "device":
+                return AddPad(PadFamily.LayoutOf(words[1]));
+            case "pad" when words.Count is 1 or 2 && words[0] != "device":
+                return StartPad(words, nowSeconds);
             case "quit" when words.Count == 0:
                 probe.Quit();
                 return Reply.Success();
@@ -180,13 +185,33 @@ internal sealed class Runner
         return null;
     }
 
-    // The release comes on a later frame than the press, so the game's input update reads the key down. The key
-    // answers one tick after its release: the game applies the queued release at its next input update, and a key
-    // pressed before that would copy the keyboard's state with this key still down, and press it again.
-    private Reply? StartKey(string keyName, double nowSeconds)
+    private Reply AddPad(string layout)
     {
-        IReadOnlyDictionary<string, object?> fields = probe.PressKey(keyName);
-        double releaseAt = nowSeconds + KeyHoldSeconds;
+        IReadOnlyDictionary<string, object?> fields = probe.AddPad(layout);
+        padAdded = true;
+        return Reply.Success(fields);
+    }
+
+    private Reply? StartPad(IReadOnlyList<string> words, double nowSeconds)
+    {
+        double hold = KeyHoldSeconds;
+        if (words.Count == 2 && (!StatePath.TryParseNumber(words[1], out hold) || hold <= 0))
+        {
+            return Reply.Failure($"a pad button is held a number of seconds above 0: {words[1]}");
+        }
+        if (!padAdded)
+        {
+            AddPad(PadFamily.DefaultLayout);
+        }
+        string button = words[0];
+        return StartPress(probe.PressPadButton(button), () => probe.ReleasePadButton(button), nowSeconds + hold);
+    }
+
+    // The release comes on a later frame than the press, so the game's input update reads the key or button down.
+    // It answers one tick after its release: the game applies the queued release at its next input update, and a
+    // press before that would copy the device's state with this control still down, and press it again.
+    private Reply? StartPress(IReadOnlyDictionary<string, object?> fields, Action release, double releaseAt)
+    {
         bool released = false;
         poll = now =>
         {
@@ -198,7 +223,7 @@ internal sealed class Runner
             {
                 return null;
             }
-            probe.ReleaseKey(keyName);
+            release();
             released = true;
             return null;
         };
