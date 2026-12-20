@@ -604,3 +604,9 @@ Each needs the user's verdict before the release (the process rule), closed by a
 - OTH.GarageStatistics, not reached by any save or run of this machine: a purchase's refresh and which optional hook fired (E.7); the "configured" and "live as read" fallbacks, an owned car configured from performance parts off the live car, the "effect unknown" notice (E.7); the damage line (E.6); a popup over the menu, the `PeekState()` back-off, the guard switching the mod off in the game, the plain panel fallback, the cost line outside the menu (E.6); a key or pad setting naming no control (E.8); a button held while the card appears (E.8, E.10a); the sprite and marker warnings, the marker over a live car with no garage copy (E.9, E.10).
 - The schematic is accepted as a first draft (R-17).
 - OTH.CoDriver and `tools/game.py` (development only): `key` on a disabled keyboard, the kill branch of `stop` (E.5a); R-16's open points (its journal).
+
+### Session close (2026-12-20, E.11)
+
+- Merged into `main` by rebase as PR #6, CI green: `814e0f4` (the docs), `25aa464`, `eb542fc`, `dc627d2` (the review's fixes), `e06ffd4` (the review in this journal), `2dafd92`, `d20b63c` (the fixes of the light review), `d6b6867`. On `main` after it: `5ce317e`, R-19 and R-20.
+- The game's `BepInEx/plugins` holds both mods built from `2dafd92`'s source; `oth.garagestatistics.cfg` has `LastCompareCarId = BlastWagon`, `CogMarkerPinned = false`. The game is closed. The worktree and its branch are removed.
+- Next: R-9, the first release; before it, the user's verdict on each "Not verified, carried to R-9" point above, multiplayer first.
