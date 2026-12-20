@@ -5,7 +5,7 @@ using System.Globalization;
 namespace OTH.GarageStatistics.Core;
 
 /// <summary>
-/// Places the card's header and Performance tab (spec 4.4, 4.5, 4.7) as a display list. Text widths come from the
+/// Places the card's header, comparison row, Performance tab and footer (spec 4.4 to 4.7, 4.10) as a display list. Text widths come from the
 /// game's fonts through <c>measure</c>, so the layout itself needs no game object.
 /// </summary>
 internal sealed class CardLayout
@@ -16,6 +16,7 @@ internal sealed class CardLayout
     public const string WaterResistant = "Water resistant";
     public const string EffectUnknown = "effect unknown";
     public const string Arrow = "→";
+    public const string ComparePrefix = "vs ";
 
     private const double Left = CardMetrics.Padding;
     private const double Right = CardMetrics.Padding + CardMetrics.InnerWidth;
@@ -30,6 +31,10 @@ internal sealed class CardLayout
     private const double MinTrackWidth = 60;
     private const double MinTrackHeight = 8;
     private const double DataNameShare = 0.38;
+    private const double CompareDataNameShare = 0.25;
+    private const double CompareDataValueShare = 0.43;
+    private const double MinMarkerWidth = 3;
+    private const double MarkerOverhang = 8;
     private const double MinFitScale = 0.78;
     private const double MinPreviewSegment = 2;
 
@@ -38,6 +43,10 @@ internal sealed class CardLayout
     private readonly Rgba dim;
     private readonly Func<string, TextStyle, double> measure;
     private readonly List<CardElement> elements = [];
+    private double piX;
+    private double piWidth;
+    private double badgeX;
+    private double badgeSize;
 
     private CardLayout(CardMetrics metrics, Rgba primary, Func<string, TextStyle, double> measure)
     {
@@ -54,7 +63,21 @@ internal sealed class CardLayout
     {
         var layout = new CardLayout(metrics, primary, measure);
         layout.Header(model);
-        double bottom = layout.PerformanceBody(model, CardMetrics.Padding + metrics.Header + metrics.Gap);
+        double footerRoom = model.Hints.Count > 0 ? CardFooter.Room(metrics) : 0;
+        double room = CardMetrics.MaxHeight - (2 * CardMetrics.Padding + metrics.Header + metrics.Gap) - footerRoom;
+        // The Driving tab's body comes with its schematic (E.9): until then it shows the header and the footer only.
+        double scale = model.Tab == CardTab.Performance ? FitScale(layout.PerformanceNeed(model), room) : 1;
+        double bottom = layout.CompareRow(model, CardMetrics.Padding + metrics.Header + metrics.Gap, metrics.SpecRow * scale);
+        if (model.Tab == CardTab.Performance)
+        {
+            bottom = layout.PerformanceBody(model, bottom, scale);
+        }
+
+        if (model.Hints.Count > 0)
+        {
+            bottom = CardFooter.Place(model.Hints, bottom, metrics, primary, measure, layout.elements);
+        }
+
         return new CardDisplay(layout.elements, Math.Min(CardMetrics.MaxHeight, bottom + CardMetrics.Padding));
     }
 
@@ -77,10 +100,10 @@ internal sealed class CardLayout
             x += width + TabGap;
         }
 
-        double piWidth = metrics.Units(3.4);
-        double badgeSize = metrics.Units(1.9);
-        double piX = Right - piWidth;
-        double badgeX = piX - BadgeGap - badgeSize;
+        piWidth = metrics.Units(3.4);
+        badgeSize = metrics.Units(1.9);
+        piX = Right - piWidth;
+        badgeX = piX - BadgeGap - badgeSize;
         double badgeY = CardMetrics.Padding + (metrics.Header - badgeSize) / 2;
         double nameWidth = badgeX - NameRightMargin;
         if (model.PreviewPerformanceIndex is { } previewIndex)
@@ -108,15 +131,40 @@ internal sealed class CardLayout
             new TextStyle(CardFont.Title, 1.55 * Fs), primary, TextAlign.Right));
     }
 
-    private double PerformanceBody(CardModel model, double top)
+    // The height the comparison row and the Performance tab's rows and gaps take unscaled.
+    private double PerformanceNeed(CardModel model) =>
+        (model.Compare is null ? 0 : metrics.SpecRow)
+        + model.Bars.Count * metrics.BarRow + 1.4 * metrics.Gap + CardMetrics.DividerHeight
+        + model.Rows.Count * metrics.SpecRow
+        + (model.EffectUnknown ? 0.6 * metrics.Gap + metrics.SpecRow : 0)
+        + (model.SkidPlates || model.WaterResistant ? 0.6 * metrics.Gap + metrics.PillHeight : 0)
+        + (model.DamagePercent is null ? 0 : 0.6 * metrics.Gap + metrics.SpecRow);
+
+    /// <summary>"vs NAME (stock)", the compared car's class and PI under the header's (spec 4.6); gives its bottom.</summary>
+    private double CompareRow(CardModel model, double top, double height)
+    {
+        if (model.Compare is not { } compare)
+        {
+            return top;
+        }
+
+        elements.Add(new CardText(
+            "Compare.Name", new CardRect(Left, top, badgeX - NameRightMargin, height), ComparePrefix + compare.Name + CardModels.StockSuffix,
+            new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Left));
+        double side = Math.Min(height, metrics.Units(1.2));
+        var square = new CardRect(badgeX + (badgeSize - side) / 2, top + (height - side) / 2, side, side);
+        elements.Add(new CardBox("Compare.Class", square, CardColors.CompareFill));
+        elements.Add(new CardText(
+            "Compare.Class.Letter", square, compare.ClassLetter.ToString(), new TextStyle(CardFont.Title, 0.95 * Fs), CardColors.Ink, TextAlign.Center));
+        elements.Add(new CardText(
+            "Compare.PI", new CardRect(piX, top, piWidth, height), Number(compare.PerformanceIndex),
+            new TextStyle(CardFont.Title, 1.05 * Fs), CardColors.CompareText, TextAlign.Right));
+        return top + height;
+    }
+
+    private double PerformanceBody(CardModel model, double top, double scale)
     {
         bool badges = model.SkidPlates || model.WaterResistant;
-        double need = model.Bars.Count * metrics.BarRow + 1.4 * metrics.Gap + CardMetrics.DividerHeight
-            + model.Rows.Count * metrics.SpecRow
-            + (model.EffectUnknown ? 0.6 * metrics.Gap + metrics.SpecRow : 0)
-            + (badges ? 0.6 * metrics.Gap + metrics.PillHeight : 0)
-            + (model.DamagePercent is null ? 0 : 0.6 * metrics.Gap + metrics.SpecRow);
-        double scale = FitScale(need, CardMetrics.MaxHeight - (2 * CardMetrics.Padding + metrics.Header + metrics.Gap));
         double barRow = metrics.BarRow * scale;
         double specRow = metrics.SpecRow * scale;
         double gap = metrics.Gap * scale;
@@ -124,7 +172,7 @@ internal sealed class CardLayout
         double y = top;
         foreach (BarRow bar in model.Bars)
         {
-            Bar(bar, y, barRow, model.PreviewPossible);
+            Bar(bar, y, barRow, model.PreviewPossible, model.Compare is not null);
             y += barRow;
         }
 
@@ -132,15 +180,25 @@ internal sealed class CardLayout
         elements.Add(new CardBox("Divider.Performance", new CardRect(Left, y, CardMetrics.InnerWidth, CardMetrics.DividerHeight), CardColors.Divider));
         y += CardMetrics.DividerHeight + 0.7 * gap;
 
-        double nameWidth = Math.Round(DataNameShare * CardMetrics.InnerWidth, MidpointRounding.AwayFromZero);
+        bool comparing = model.Compare is not null;
+        double nameWidth = Whole((comparing ? CompareDataNameShare : DataNameShare) * CardMetrics.InnerWidth);
+        double valueWidth = comparing ? Whole(CompareDataValueShare * CardMetrics.InnerWidth) : CardMetrics.InnerWidth - nameWidth;
+        double compareX = Left + nameWidth + valueWidth + metrics.Units(1);
         foreach (DataRow row in model.Rows)
         {
             elements.Add(new CardText(
                 $"Row.{row.Key}.Name", new CardRect(Left, y, nameWidth, specRow), row.Label,
                 new TextStyle(CardFont.Body, 0.9 * Fs), dim, TextAlign.Left, AutoShrink: true));
             elements.Add(new CardText(
-                $"Row.{row.Key}.Value", new CardRect(Left + nameWidth, y, CardMetrics.InnerWidth - nameWidth, specRow), RowText(row),
+                $"Row.{row.Key}.Value", new CardRect(Left + nameWidth, y, valueWidth, specRow), RowText(row),
                 new TextStyle(CardFont.Body, 0.95 * Fs), primary, TextAlign.Right, AutoShrink: true, Rich: true));
+            if (comparing && row.Compare is { } compared)
+            {
+                elements.Add(new CardText(
+                    $"Row.{row.Key}.Compare", new CardRect(compareX, y, Right - compareX, specRow), compared,
+                    new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Right, AutoShrink: true));
+            }
+
             y += specRow;
         }
 
@@ -172,15 +230,27 @@ internal sealed class CardLayout
         return y;
     }
 
-    private void Bar(BarRow bar, double y, double height, bool previewPossible)
+    private void Bar(BarRow bar, double y, double height, bool previewPossible, bool comparing)
     {
         var numberStyle = new TextStyle(CardFont.Body, 0.95 * Fs);
         string name = "Bar." + bar.Key;
         elements.Add(new CardText(
-            name + ".Name", new CardRect(Left, y, Math.Round(BarNameShare * CardMetrics.InnerWidth, MidpointRounding.AwayFromZero), height),
+            name + ".Name", new CardRect(Left, y, Whole(BarNameShare * CardMetrics.InnerWidth), height),
             bar.Label, numberStyle, primary, TextAlign.Left));
 
         double right = Right;
+        if (comparing)
+        {
+            double compareWidth = metrics.Units(2.2);
+            right -= compareWidth + ColumnGap;
+            if (bar.Compare is { } compared && compared != bar.Value)
+            {
+                elements.Add(new CardText(
+                    name + ".Compare", new CardRect(Right - compareWidth, y, compareWidth, height), Number(compared), numberStyle,
+                    CardColors.CompareText, TextAlign.Right));
+            }
+        }
+
         if (previewPossible)
         {
             double changeWidth = metrics.Units(2.4);
@@ -188,7 +258,7 @@ internal sealed class CardLayout
             if (bar.Preview is { } preview)
             {
                 elements.Add(new CardText(
-                    name + ".Change", new CardRect(Right - changeWidth, y, changeWidth, height), DisplayFormat.Delta(preview - bar.Value),
+                    name + ".Change", new CardRect(right + ColumnGap, y, changeWidth, height), DisplayFormat.Delta(preview - bar.Value),
                     new TextStyle(CardFont.Body, 0.9 * Fs), preview > bar.Value ? CardColors.GainText : CardColors.LossText, TextAlign.Right));
             }
         }
@@ -214,6 +284,15 @@ internal sealed class CardLayout
             elements.Add(new CardBox(
                 name + ".Preview", new CardRect(Left + TrackX + fill, trackY, Math.Max(MinPreviewSegment, high - fill), trackHeight),
                 previewValue > bar.Value ? CardColors.GainFill : CardColors.LossFill));
+        }
+
+        if (bar.Compare is { } compareValue)
+        {
+            double markerWidth = Math.Max(MinMarkerWidth, 0.17 * Fs);
+            double center = Left + TrackX + trackWidth * Math.Clamp(compareValue, 0, 100) / 100;
+            elements.Add(new CardBox(
+                name + ".Marker", new CardRect(center - markerWidth / 2, trackY - MarkerOverhang / 2, markerWidth, trackHeight + MarkerOverhang),
+                CardColors.CompareFill));
         }
     }
 
@@ -253,4 +332,6 @@ internal sealed class CardLayout
     };
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);
 }
