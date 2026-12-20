@@ -13,6 +13,7 @@ internal sealed class GarageSettings(ConfigFile config)
     public const string DefaultKeyCompare = "C";
     public const string DefaultKeyComparePrevious = "Comma";
     public const string DefaultKeyCompareNext = "Period";
+    public const string DefaultKeyCogMarker = "B";
     public const string DefaultPadTab = "rightStickButton";
     public const string DefaultPadCompare = "selectButton";
 
@@ -38,6 +39,9 @@ internal sealed class GarageSettings(ConfigFile config)
     public ConfigEntry<string> KeyCompareNext { get; } = config.Bind(
         "Keys", "KeyCompareNext", DefaultKeyCompareNext, "Next car to compare with (Unity Key name)");
 
+    public ConfigEntry<string> KeyCogMarker { get; } = config.Bind(
+        "Keys", "KeyCogMarker", DefaultKeyCogMarker, "Pin the center-of-gravity marker on the car (Unity Key name)");
+
     public ConfigEntry<string> PadTab { get; } = config.Bind(
         "Pad", "PadTab", DefaultPadTab,
         "Pad button: tap switches the card tab, hold pins the center-of-gravity marker (Unity Gamepad control name)");
@@ -51,4 +55,8 @@ internal sealed class GarageSettings(ConfigFile config)
 
     public ConfigEntry<string> LastCompareCarId { get; } = config.Bind(
         "Remembered", "LastCompareCarId", "", "The car last compared with, written by the mod when the menu closes.");
+
+    public ConfigEntry<bool> CogMarkerPinned { get; } = config.Bind(
+        "Remembered", "CogMarkerPinned", false,
+        "Whether the center-of-gravity marker shows on both tabs, written by the mod when the menu closes.");
 }

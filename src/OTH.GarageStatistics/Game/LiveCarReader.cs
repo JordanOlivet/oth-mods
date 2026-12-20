@@ -39,7 +39,7 @@ internal sealed class LiveCarReader(EngineModel engines, WarnOnce warnings)
         AxleLayout layout = CarLayout.Axles(
             Local(root, axles[0].leftWheel.transform.position), Local(root, axles[0].rightWheel.transform.position),
             Local(root, axles[1].leftWheel.transform.position), Local(root, axles[1].rightWheel.transform.position));
-        double ground = CarLayout.ContactGroundY(Contacts(vehicle, root)) ?? layout.GroundY(radius);
+        double ground = ContactGroundY(vehicle) ?? layout.GroundY(radius);
         Rigidbody? body = vehicle.cachedRigidbody ?? vehicle.GetComponent<Rigidbody>();
         if (body == null)
         {
@@ -134,6 +134,9 @@ internal sealed class LiveCarReader(EngineModel engines, WarnOnce warnings)
     private static TireGrip? Tires(TireDataStandardAsset? asset) => asset == null ? null : new TireGrip(
         asset.tireSettings.lateralPeakFriction, asset.tireSettings.longitudinalPeakFriction,
         asset.tier1GripModifier, asset.tier2GripModifier, asset.tier3GripModifier);
+
+    /// <summary>The ground's height in the car's frame from its wheels' contacts (spec 6.4), null when they give none.</summary>
+    public static double? ContactGroundY(VPVehicleController vehicle) => CarLayout.ContactGroundY(Contacts(vehicle, vehicle.transform));
 
     private static IEnumerable<(bool Grounded, LocalPoint Point)> Contacts(VPVehicleController vehicle, Transform root)
     {

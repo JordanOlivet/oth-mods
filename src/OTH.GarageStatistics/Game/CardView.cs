@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Logging;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using OTH.GarageStatistics.Core;
 using TMPro;
 using UnityEngine;
@@ -46,6 +47,12 @@ internal sealed class CardView
         metrics = CardMetrics.For(look.Body.Size);
         glyphs = GlyphFallback.For(character => look.Body.Font.HasCharacter(character, true, true));
     }
+
+    /// <summary>The game's body text style the card writes in.</summary>
+    public GameTextStyle Body => look.Body;
+
+    /// <summary>The ASCII stand-ins for the characters the body font lacks.</summary>
+    public GlyphFallback Glyphs => glyphs;
 
     /// <summary>
     /// Builds the card under the menu; throws when the description panel gives no style. <paramref name="sprites"/>
@@ -121,6 +128,32 @@ internal sealed class CardView
         {
             root.SetActive(visible);
         }
+    }
+
+    /// <summary>The card's rectangle on the screen, in pixels from the bottom-left corner; null when it has no canvas.</summary>
+    public ScreenRect? ScreenRect()
+    {
+        Canvas? canvas = root.GetComponentInParent<Canvas>();
+        if (canvas == null)
+        {
+            return null;
+        }
+
+        Canvas top = canvas.rootCanvas;
+        Camera? view = top.renderMode == RenderMode.ScreenSpaceOverlay ? null : top.worldCamera;
+        var corners = new Il2CppStructArray<Vector3>(4);
+        rootRect.GetWorldCorners(corners);
+        float left = float.MaxValue, bottom = float.MaxValue, right = float.MinValue, upper = float.MinValue;
+        foreach (Vector3 corner in corners)
+        {
+            Vector2 point = RectTransformUtility.WorldToScreenPoint(view, corner);
+            left = Mathf.Min(left, point.x);
+            right = Mathf.Max(right, point.x);
+            bottom = Mathf.Min(bottom, point.y);
+            upper = Mathf.Max(upper, point.y);
+        }
+
+        return new Core.ScreenRect(left, bottom, right - left, upper - bottom);
     }
 
     public void Destroy()
