@@ -88,7 +88,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.5a The game driven without the user: launch, `click`, `quit`, `key` (ADR-013, ADR-014), the path to the garage, E.5's check run alone (`tests/e2e/e5a-scale-alone.cmd`, passed 2026-12-20).
 - [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
-- [ ] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
+- [x] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
@@ -343,3 +343,38 @@ A new session took E.7 from the handoff of 2026-12-20, never having seen the ori
 - Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
 - The game's `BepInEx/plugins` holds the OTH.GarageStatistics of `c52c551` and the OTH.CoDriver of `5c2bde3`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
 - Next: E.7a, then E.8.
+
+### E.7a A failed command ends its file (2026-12-20)
+
+#### Done
+
+- ADR-016 amends ADR-011 and ADR-013: when a command answers `ok: false`, the commands after it in its file answer at once `ok: false`, `skipped: true`, `not run: line <n> failed`; the files after it run, one of the same name included. A command file may press a key that writes to the save behind a guard, and when it puts the save back as it found it.
+- `Runner` holds one queue per file read, so a failure drops the rest of its own file only; `Reply.Skipped`. `tools/codriver.py` counts the commands not run apart: `codriver: 29 replies, 1 failed, 14 not run`.
+- `tests/e2e/e7-parts.cmd` plays F14: on the performance upgrades it equips Engine_stage_2, then Engine_stage_3 back. Each Enter stands behind three guards: the part the game names (`MerchantMenu(Clone)/DescriptionPanel/TitlePanel/TitleText`), the action Enter plays (`MerchantMenu(Clone)/LabelsGroup/Equip/Text`, "Équiper" or "Retirer") and the card's PI (`OTH.GarageStatistics.Card/Content/Header.PI`). The guards hold this save's parts in the game's French: on another save or language the file stops before its first Enter.
+
+#### Found
+
+- An arrow pressed within a second of an equip undid it: Enter on Engine_stage_2, the card at PI 785 at once, then RightArrow about 0.5 s later; Engine_stage_3 then read "Retirer" and the card PI 842 "live", and the save written at the quit still held stage 3. With 2 s between the equip and the arrow the equip stays, through a close and a reopen of the menu. The file waits for "Retirer", then 2 s, before it moves.
+- The guard of that first exploration did its work: on Engine_stage_3 it read "Retirer", not "Équiper", and the Enter after it was not pressed.
+- From the performance upgrades, one Escape closes the mechanic menu; a second opens `StateExitToMainMenuModal`, which a third Escape closes.
+
+#### Verified (2026-12-20, 14:16 to 14:23, without the user)
+
+- In the game, on the deployed build: a guard that fails (`wait until 2 ...TitleText.text Moteur stage 9`) answered `skipped` for the `key E` and the `state` after it, and the sub-menu stayed `PerformanceUpgrades`.
+- `uv run tools/game.py run tests/e2e/e7-parts.cmd` (14:22): 46 replies, none failed, none not run; its seven log lines, among them `Card shows Le Blast Wagon (BlastWagon live+delta via local player): PI 785 S, bars 49/73/100/89/61`; capture `e7-equipped.png` shows "Moteur stage 2" ticked, "Enter Retirer" and the card at PI 785 with Power 90 PS. Update cost in the menu 1675 frames, mean 0.076 ms, worst 31.721 ms. No window of the game on the user's desktop.
+- The save after each of the three runs that equipped, compared field by field with the zip `launch` took before it (`20261220-141646.zip`, `-141923.zip`, `-142210.zip`): only `LastPlayed`, the area's hours, minutes and weather differ.
+- Tests: 69 OTH.CoDriver tests. The three new methods and the updated `AnswersACommandTheGameFailsUnexpectedly` failed before the change to `Runner` (4 failed, 65 passed). The "same name included" case of `RunsTheNextFilesAfterAFailedOneTheSameNameIncluded` was not seen failing on its own: the method failed on its skipped line before the change.
+
+#### Not verified
+
+- Which of the two optional hooks fired on the equip, and the refresh right after a purchase: still E.7's.
+
+### Session close (2026-12-20, E.7a)
+
+- Commits: `e1b4288` (E.7a: ADR-016, the runner, codriver.py, F14 in e7-parts.cmd).
+
+- Commits: `71db7f4` (E.7a: ADR-016, the runner, codriver.py, F14 in e7-parts.cmd).
+
+- The skill `codriver-game-command-files` still says a failed reply does not stop a file (items 3 and 13): its text lives on `main`, where autoharness has uncommitted changes to it; to update once this branch is merged.
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of E.7a and the OTH.GarageStatistics of `c52c551`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
+- Next: E.8, comparison (F7), controls and hints (F10), units (F11).
