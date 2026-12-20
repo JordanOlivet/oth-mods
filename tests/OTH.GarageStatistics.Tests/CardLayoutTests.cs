@@ -162,7 +162,7 @@ public class CardLayoutTests
     [Fact]
     public void BuildsTheModelOfACar()
     {
-        CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), new DisplayFormat(Units.Metric), "Test (stock)", 12, previewPossible: true);
+        CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), new DisplayFormat(Units.Metric), "Test (stock)", 12, previewPossible: true, preview: null, effectUnknown: false);
         Assert.Equal("Test (stock)", model.CarName);
         Assert.Equal(1000, model.PerformanceIndex); // every range empty puts every bar at 100
         Assert.Equal('S', model.ClassLetter);
@@ -179,5 +179,68 @@ public class CardLayoutTests
         Assert.True(model.PreviewPossible);
         Assert.True(model.SkidPlates);
         Assert.False(model.WaterResistant);
+    }
+
+    // At fs = 20 with a preview possible: change column 515..563, value 465..509, track 192 wide 265.
+    [Fact]
+    public void DrawsABarsGainAndItsChange()
+    {
+        CardDisplay display = Layout(Model with { PreviewPossible = true, Bars = [new("TopSpeed", "Top Speed", 50, 70)] });
+        AssertRect(new CardRect(192, 0, 132.5, 0), Element(display, "Bar.TopSpeed.Fill").Rect with { Y = 0, Height = 0 });
+        var segment = (CardBox)Element(display, "Bar.TopSpeed.Preview");
+        AssertRect(new CardRect(324.5, 0, 53, 0), segment.Rect with { Y = 0, Height = 0 });
+        Assert.Equal(CardColors.GainFill, segment.Color);
+        var change = (CardText)Element(display, "Bar.TopSpeed.Change");
+        Assert.Equal(("+20", CardColors.GainText, 515.0, 48.0), (change.Text, change.Color, change.Rect.X, change.Rect.Width));
+    }
+
+    [Fact]
+    public void DrawsABarsLossFromThePreview()
+    {
+        CardDisplay display = Layout(Model with { PreviewPossible = true, Bars = [new("TopSpeed", "Top Speed", 50, 49)] });
+        Assert.Equal(129.85, Element(display, "Bar.TopSpeed.Fill").Rect.Width, Precision);
+        var segment = (CardBox)Element(display, "Bar.TopSpeed.Preview");
+        Assert.Equal(2.65, segment.Rect.Width, Precision); // one point of 265
+        Assert.Equal(CardColors.LossFill, segment.Color);
+        Assert.Equal("\u22121", ((CardText)Element(display, "Bar.TopSpeed.Change")).Text);
+    }
+
+    [Fact]
+    public void DrawsNoChangeWithoutAPreview()
+    {
+        CardDisplay display = Layout(Model with { PreviewPossible = true });
+        Assert.DoesNotContain(display.Elements, element => element.Name.EndsWith(".Change", System.StringComparison.Ordinal) || element.Name.EndsWith(".Preview", System.StringComparison.Ordinal));
+        Assert.DoesNotContain(display.Elements, element => element.Name is "Header.PIChange" or "Notice.EffectUnknown");
+    }
+
+    [Fact]
+    public void ShowsARowsPreviewInItsTone()
+    {
+        CardDisplay display = Layout(Model with { Rows = [new("Power", "Power", "178 PS", "200 PS", RowTone.Gain), new("Gears", "Gears", "3", "4")] });
+        Assert.Equal("178 PS \u2192 <#8BE083>200 PS</color>", ((CardText)Element(display, "Row.Power.Value")).Text);
+        Assert.Equal("3 \u2192 <#F2CF3C>4</color>", ((CardText)Element(display, "Row.Gears.Value")).Text);
+    }
+
+    // Badge at x 449: the PI change ends 8 left of it, 100 wide; the name loses 108.
+    [Fact]
+    public void ShowsThePerformanceIndexChange()
+    {
+        CardDisplay display = Layout(Model with { PreviewPerformanceIndex = 590, PreviewClassLetter = 'B' });
+        var change = (CardText)Element(display, "Header.PIChange");
+        Assert.Equal(("+78 \u2192 B", CardColors.GainText), (change.Text, change.Color));
+        AssertRect(new CardRect(341, 30.5, 100, 38), change.Rect);
+        Assert.Equal(307, Element(display, "Header.Name").Rect.Width, Precision);
+
+        change = (CardText)Element(Layout(Model with { PreviewPerformanceIndex = 505, PreviewClassLetter = 'C' }), "Header.PIChange");
+        Assert.Equal(("\u22127", CardColors.LossText), (change.Text, change.Color));
+    }
+
+    [Fact]
+    public void SaysWhenThePartsEffectIsUnknown()
+    {
+        CardDisplay display = Layout(Model with { EffectUnknown = true });
+        var notice = (CardText)Element(display, "Notice.EffectUnknown");
+        Assert.Equal(("effect unknown", CardColors.Accent), (notice.Text, notice.Color));
+        Assert.Equal(Element(display, "Row.Tires.Name").Rect.Bottom + 0.6 * 12, notice.Rect.Y, Precision);
     }
 }

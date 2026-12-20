@@ -17,8 +17,13 @@ internal readonly record struct Rgba(double R, double G, double B, double A = 1)
     /// <summary>The perceived brightness, 0.299 r + 0.587 g + 0.114 b.</summary>
     public double Luminance => 0.299 * R + 0.587 * G + 0.114 * B;
 
+    /// <summary>"#RRGGBB", the alpha left out: the form a rich text color tag takes.</summary>
+    public string Hex => $"#{Byte(R):X2}{Byte(G):X2}{Byte(B):X2}";
+
     /// <summary>The color with each channel multiplied, opaque.</summary>
     public Rgba Scaled(double factor) => new(R * factor, G * factor, B * factor);
+
+    private static int Byte(double channel) => (int)Math.Round(Math.Clamp(channel, 0, 1) * 255, MidpointRounding.AwayFromZero);
 
     private static double Channel(string hex, int start) =>
         int.Parse(hex.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;

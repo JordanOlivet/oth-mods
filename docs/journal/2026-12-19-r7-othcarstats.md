@@ -87,7 +87,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
 - [x] E.5a The game driven without the user: launch, `click`, `quit`, `key` (ADR-013, ADR-014), the path to the garage, E.5's check run alone (`tests/e2e/e5a-scale-alone.cmd`, passed 2026-12-20).
 - [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
-- [ ] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
+- [x] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
 - [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
@@ -281,7 +281,7 @@ A new session took E.6 from the handoff of 2026-12-20, never having seen the ori
 
 #### Not verified
 
-- The look of the card, which only an eye judges: the captures go to the user.
+- The look of the card, which only an eye judges: the captures go to the user. Judged after E.6's close: the look is good and reproduces the original mod (the user's word, 2026-12-20, relayed by E.6's session).
 - The damage line in the game (the Blast Wagon was undamaged), a popup over the menu hiding the card (the `OnDefocus` path), the top state's back-off when `PeekState()` throws, the guard switching the mod off in the game (unit-tested only), the plain panel fallback (both backgrounds were found), the cost line outside the menu (the runs last under 300 s).
 - `Mods/OTHCarStats.dll` stays renamed `OTHCarStats.dll_disabled` through E.10: its card fails since the 2026-12-17 update anyway.
 
@@ -294,3 +294,40 @@ A new session took E.6 from the handoff of 2026-12-20, never having seen the ori
 - Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
 - The game's `BepInEx/plugins` holds the OTH.GarageStatistics of `96d7796` and the OTH.CoDriver of `5c2bde3`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
 - Next: E.7, parts (F5, F6, F14).
+
+### E.7 Parts (2026-12-20)
+
+A new session took E.7 from the handoff of 2026-12-20, never having seen the original's code; it read the spec, this journal and the code of E.6.
+
+#### Done
+
+- Core: `PartDeltas` (6.6: one part's merged delta, unknown on an effect type the card does not know, an engine tier the car lacks or that would drop its speed limiter, a winch the prefab lacks, a lift while the mounted lift is unreadable; the owned configuration, each lift counted from no lift; the mounted lift; the preview of a highlighted part, none when it is mounted or changes nothing), `CarPart` and `PartContext`; `MountedGroups` (6.7 step 3: the best of each group, and what the inventory's parts change on the live car as read, unknown when the car carries a group the inventory lacks). `CardModels.Of` takes the preview car: bars, data rows with their tone, the PI and class after the part, the badges of the preview car, the "effect unknown" flag. `CardLayout` draws them (4.5, 4.7): the change column, the fill up to the lower value and the gain or loss segment, "current → <#hex>preview</color>" in the rows, the PI change left of the badge (the name narrowed), the notice. `Rgba.Hex` writes a color as a tag.
+- Game: `PartsReader` reads a part's effects, the inventory's mounted parts (`InventoryUtility.GetMountedPlacements(CarInfo)`'s keys, spec 9), the parts the live car carries (`VehicleCustomizationController.GetMountedPlacements()`'s keys and `GetMountedUpgrades()`), each once by `ItemId`, and whether a car is owned (`GetOwnedVehicles()`). `CardSource` shows the live car following the inventory (6.7 steps 2 to 4: "live", "live+delta", "configured", "live as read"), a car off the live car in its owned configuration or stock with " (stock)" (4.3 step 5), and the preview of the highlighted part off the car selection screen (4.3 step 7). `CardController` keeps a highlight made before the Open postfix and adopts it at the open, and after a part change rebuilds now, then every 0.25 s for 1.5 s (4.1). `MerchantHooks` installs the 2 optional hooks (`OnUpgradeButtonClickOrSubmit`, `PlayMountingResultSound`), a missing one only warning (7). The "Card shows" line gives the preview's PI and bars, or "effect unknown".
+- `tests/e2e/e7-parts.cmd`: the path of E.6 to the garage, the card on the list's first car, then the next one, then the performance upgrades with their first part previewed, captures at each step.
+
+#### Choices made here
+
+- A part's `ItemId` is a `uint` in the game; the core keys parts by its text, an opaque id.
+- The live view needs both lists for 6.7 step 3; with one missing it is the car as read.
+- The parts that count as mounted for a preview are the inventory's, else the car's; with neither, the part counts as not mounted and a lift's effect is unknown.
+- The bar's preview segment is at least 2 wide (4.7). With no comparison column the track is 265 wide at fs 20, so one point is 2.65 and the minimum is not reached before E.8; it is not unit-tested on its own.
+
+#### Found
+
+- Assumption A.3 settled: `GetMountedPlacements(CarInfo)` holds every part placed on the car, cosmetics, horn, livery and tool slot included, one key per part; a part placed on the left side shows `[Left]` (`Side_Tractionboard`), the others `[Primary]`. On the developer's save the Blast Wagon has 21 (Engine, Protection, SuspensionLift, Tire, WaterResistance at stage 3, `Winch_4`, `ToolSlot_3` and 14 cosmetics); the other owned cars only their livery. Every effect of those parts is known: the live view's comparison and the owned configurations never fell back.
+- The car selection screen's first highlight comes before the Open postfix, as E.6 supposed: with the highlight kept, the card shows Le Brick at the opening (owned, its livery only, PI 618 B), and follows the arrow keys through the list: Le Bull v1 (637 B), Le Ding (620 B), Le Tinny (stock) (613 B, not owned), Le Trailrat (628 B).
+- The performance upgrades open with their first part highlighted, `Engine_stage_2` on that save, owned and not mounted: the preview of a lower stage, PI 842 → 785, Top Speed 66 → 49 and Acceleration 88 → 73, Power "98 PS → 90 PS" and Torque "221 Nm → 203 Nm" in the loss color (capture `e7-preview-engine.png`). `SuspensionLift_stage_2` gives 842 → 848 (Handling 89 → 100, Off-road 61 → 56); `WaterResistance_2` changes nothing shown, so no preview.
+- In the garage, the live car keeps the parts it carried while the menu is open: right after Engine_stage_2 was equipped, the card showed "live+delta", PI 785, the preview's value, and still did 3 s later; once Engine_stage_3 was equipped back it showed "live", PI 842. The 6.7 step 3 path is what makes the card follow a part there.
+- The game's key navigation is not reliable enough for a run that writes to the save: the first run of a file that pressed Enter after one DownArrow equipped `ToolSlot_1`, then `ToolSlot_2`, instead of the engines (the first part was already highlighted, so the arrow went one row down). The save was rolled back: `Player1.json` and its `.bak` were restored from `20261220-013834.zip`, taken just before that run, after the state then was backed up as `20261220-014017.zip`; a diff of the save against the backup shows only the time stamps and the area's time of day, as every run. A failed `wait` does not stop the commands after it, so a guard cannot protect a key that buys or equips: equipping stays out of the committed file.
+
+#### Verified (2026-12-20, 01:36 to 01:41, without the user)
+
+- Exploration on a launched game (`tools/codriver.py` on scratch files): the card on the car list at the opening and through it, the previews above, and F14: Engine_stage_2 equipped with Enter, the card at PI 785 "live+delta" within the 3 s wait; Engine_stage_3 equipped back, PI 842 "live". `Part-change hooks installed: 2/2`.
+- `uv run tools/game.py run tests/e2e/e7-parts.cmd`, on the committed build (01:42): 29 replies, none failed, its six log lines ("Le Brick (Brick owned, 1 part(s) mounted, none changing it): PI 618 B"); update cost in the menu 1144 frames, mean 0.054 ms, worst 32.672 ms.
+- Tests: 215 OTH.GarageStatistics tests (28 new cases in 23 methods). Each new method was seen failing: four batches of planted bugs (16, 14, 2 and 1 bugs in `PartDeltas`, `MountedGroups`, `CardModel`, `CardLayout`, `CardStyle`) made all 23 fail at least once, then the files were restored and the check passed.
+
+#### Not verified
+
+- The refresh right after a purchase (only an equip of an owned part was played), and which of the two optional hooks fired.
+- The "configured" and "live as read" fallbacks of the live view, an owned car configured from performance parts off the live car, and the "effect unknown" notice: no such part or car on the developer's save.
+- The equip steps in a command file (above). Proposed: a failed command ends its file in OTH.CoDriver, so a guard can stand before a key that writes to the save.
