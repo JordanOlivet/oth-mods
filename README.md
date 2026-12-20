@@ -4,7 +4,7 @@ BepInEx 6 (IL2CPP) mods for Over the Hill, kept working across game updates. Mod
 
 This is not a modpack: a release holds the mods built here and an install note that links the other mods we play with, on their authors' pages. The reworks to come are in `docs/ROADMAP.md`.
 
-Every mod needs BepInEx 6 IL2CPP (be.788) in the game folder. Install one by copying its DLL to `BepInEx/plugins/`; `BepInEx/LogOutput.log` shows its load line.
+Every mod needs BepInEx 6 IL2CPP (be.788) in the game folder. Install one by copying its DLL to `BepInEx/plugins/`; `BepInEx/LogOutput.log` shows its load line. The whole install, BepInEx and the other mods we play with included, is in [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## OTH.PebbleMultiplier
 
@@ -16,7 +16,7 @@ Multiplies every pebble gain by a whole number: x2, x3, x5... Meteorites, point 
 
 With OTH Mod Manager installed, the multiplier is also on its MODS page (F7): select Pebble Multiplier and set Multiplier from x1 to x10 with the arrows; the change applies at once. A larger value can still be set in the file. The page's Mod ON/OFF switch applies after a restart.
 
-To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the row on the MODS page changes it. With OTH Mod Manager, `Multiplier offered on OTH Mod Manager's MODS page` follows the load, or `switched off on OTH Mod Manager's MODS page` when the mod is off there.
+To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the row on the MODS page changes it. With OTH Mod Manager, `Multiplier offered on OTH Mod Manager's MODS page` comes just before the load line, or `switched off on OTH Mod Manager's MODS page` when the mod is off there.
 
 ## OTH.GarageStatistics
 
@@ -36,7 +36,7 @@ It is a rework of [OTHCarStats](https://www.nexusmods.com/overthehill/mods/95) b
 
 The footer of the card shows the hints of the device used last, with the game's button icons. Settings, in `BepInEx/config/oth.garagestatistics.cfg`, read at the next start: `Card.Enabled`, `Card.Units` (`Metric` or `Imperial`), `Card.CompareStockVsStock`, the keys (`Keys`, names of Unity's `Key` enumeration) and the pad buttons (`Pad`, names of Unity's `Gamepad` controls, and `HoldSeconds`, 0.5 by default). The mod writes `Remembered.LastCompareCarId` and `Remembered.CogMarkerPinned` when the menu closes.
 
-To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `OTH.GarageStatistics 0.1.0 loaded`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
+To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `OTH.GarageStatistics 0.1.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
 
 ## After a game update: what broke
 
