@@ -91,7 +91,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.7a OTH.CoDriver: a failed command ends its file (an ADR amending ADR-011 and ADR-013), so a `wait` can guard a key that writes to the save; then the equip of F14 back in `tests/e2e/e7-parts.cmd`. Decided by the user on 2026-12-20, after E.7.
 - [x] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. The pad pass played by the user (D.5), 2026-12-20.
 - [x] E.9 The Driving tab and its schematic (F8). In the game.
-- [ ] E.10 The CoG marker (F9) and its pin remembered (F12). In the game.
+- [x] E.10 The CoG marker (F9) and its pin remembered (F12). In the game; the pad's hold waits for E.10a.
 - [ ] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
 
@@ -469,3 +469,48 @@ A session that never saw the original's code, from the spec and the handoff of E
 - Added to the roadmap on the user's word, on `main`, in v0.1.0: R-18, an OTH.CoDriver `pad` command, so the pad checks run without the user; done on this branch as E.10a, right after E.10.
 - Two points stay open from E.9: a lift part's preview moving the CoG (E.10 needs one too, for the marker, spec 4.12) and the review of the diff (E.11, the whole branch).
 - Next: E.10, the CoG marker (F9) and its pin remembered (F12), then E.10a.
+
+### E.10 The CoG marker and its pin (2026-12-20)
+
+A session that never saw the original's code, from the spec and the handoff of E.9.
+
+#### Done
+
+- Core: `CogMarkerLayout` (spec 4.12): when the marker is wanted, u, the icon on the projected CoG, the dashed line from the icon's edge to the ground, the tag's text, side and place around the card, the hiding behind the camera or off the screen, the ground's height and its two fallbacks; `CameraChoice` (the camera that draws the car). `CardControlState` holds the pin: `TogglePin`, taken from the settings at each menu opening, changing the marker only (no rebuild of the card).
+- Game: `CogMarker` draws on an overlay canvas of its own (sorting order 32000, no raycaster), each frame from the live car's rigidbody, the ground from the wheel contacts every 0.5 s, the dashes made as needed and kept for the visit; a failure turns it off until the menu reopens, with the spec's warning; the camera warning of the spec when none is found. `GarageSettings` gains `KeyCogMarker` (B) and `CogMarkerPinned`; `CardInput` reads B and the tab button's hold; `CardControls` writes the pin at the menu's close with the compare car, logs "CoG marker pinned" / "unpinned", and adds "Pin CoG" to both footers (the pad's as "hold [tab button] Pin CoG", second, as 4.10 orders it). `CardView` gives the marker its body style, glyph fallback and screen rectangle; `LiveCarReader.ContactGroundY` is shared with the marker.
+- `tests/e2e/e10-marker.cmd`: no marker on the car list, the marker on the live car's Driving tab, the lift's preview in the tag, hidden on the Performance tab until B pins it, the pin written, read at the next opening, taken off again.
+
+#### Choices made here
+
+- The garage shows a copy of the car, not the live car (below, "Found"): while `StateMerchantMenu.dummyChosenCarGameObject` is active, the marker takes the live car's CoG and ground in the live car's frame and draws them at the same place in the copy's frame, and picks the camera for the copy's layer. Without a copy it draws over the live car as the spec says. A departure from 4.12, which names the live car's `Rigidbody.worldCenterOfMass`: followed to the letter, the marker never shows in the garage.
+- The line shows when the icon's center is more than 1.5 × 22 u from the ground point (4.12's "that distance"); "the ground is in front of the camera" takes the CoG's depth threshold, 0.01.
+- The camera picked is kept while it stays usable; when it is lost, the search runs at most once a second.
+- The tag writes the card's CoG height (the live car following its parts, 6.7), the same as the schematic's; the live car's height as read serves only the ground's fallback.
+- `CogMarkerPinned` sits under "Remembered" with `LastCompareCarId` and got a description; the spec gives it none. The marker logs its camera with the candidates, its first showing of each visit, and once per visit where the CoG projects when it hides: the proof it ran, and what E.10 needed to find the copy.
+
+#### Found
+
+- In the garage (the lobby's `F`), the car on screen is `Car_BlastWagon_Dummy(Clone)`, on layer 16, with a rigidbody and no `VPVehicleController`; the live car `Car_BlastWagon(Clone)` is on layer 7 about 500 m away. `Main Camera` (mask `0x2010020`) sees layer 16, not 7; the only other camera, `Trax Camera`, is unusable. Drawn from the live car, the CoG projected behind the camera (depth −264). The copy's wheel hubs sit at the live wheels' local positions (±0.85, 0.41, 1.77 and −1.54), so the two frames match; the live CoG is at (0, 0.60, 0.12), the `CoM` transform.
+- The performance upgrades, one `DownArrow` each: Moteur, Emplacement d'outil, Suspension, Résistance à l'eau, Pneus, Treuil, Protection. "Suspension Stage 2" (`SuspensionLift_stage_2`) is two rows below the engine; with stage 3 mounted, its preview lowers the CoG, 75 → 69 cm, and the clearance 78 → 72 cm (6.6: the raise against the mounted lift). This closes E.9's open point on a preview that moves the CoG: the schematic's symbol moves and reads "75 cm → 69 cm" (capture `e10-lift.png`).
+- The marker over the copy, seen from the garage's camera at the front left, falls near the front-left wheel on screen: the car's center and that wheel project to almost the same column (computed 0.138 and 0.149 of the depth).
+
+#### Verified (2026-12-20, 15:37 to 15:47, without the user)
+
+- Three exploration runs (scratchpad) found the copy, then `uv run tools/desktop_observer.py uv run tools/game.py run tests/e2e/e10-marker.cmd` (15:44, on the source of `d1515a2`): 62 replies, none failed, its seven log lines, among them "CoG marker shows over the garage's copy 'Car_BlastWagon_Dummy(Clone)' through camera 'Main Camera': tag on the left, 10 dash(es) to the ground from the wheels, 'Center of gravity · 75 cm'" and "Compare car at the menu's close: 'BlastWagon', comparison off, CoG marker pinned, written to the settings". Observer: no window of the game or of Steam took the foreground. Update cost in the menu 1387 frames, mean 0.108 ms, worst 41.024 ms (E.9: 0.095 and 40.742).
+- Captures `e10-marker.png`, `e10-lift.png`, `e10-pinned.png`: the symbol with its dashed line to the floor and its tag on the left of it (the right one would cover the card), "75 cm → 69 cm" with the preview in yellow, the marker on the Performance tab once pinned; the footer reads "B Pin CoG".
+- F12 across a game start: `CogMarkerPinned = true` set before a launch, the marker showed at once on the Performance tab of the live car; B took it off and the close wrote `false` back.
+- Tests: 353 OTH.GarageStatistics tests (22 new methods). Each was seen failing: five batches of planted bugs in `CogMarkerLayout` and `CardControlState`, every method failing in at least one. The core's commit `c2ef4d1` passes the check alone.
+
+#### Not verified
+
+- The pad's hold on the tab button (pin) and its hint: E.10a, with the virtual pad.
+- The marker drawn over the live car itself, with no copy: no garage without one was met.
+- The two warnings (no camera, the marker failing): no run makes them happen.
+- The marker's look: the user's to judge on the captures.
+- Multiplayer: as for the rest of the card, a session with the friend.
+
+### Session close (2026-12-20, E.10)
+
+- Commits: `c2ef4d1` (the marker's core), `d1515a2` (its game layer, the pin and `tests/e2e/e10-marker.cmd`), and this journal.
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `046ac7b` and the OTH.GarageStatistics of `d1515a2`; its `oth.garagestatistics.cfg` has `Units = Metric`, `LastCompareCarId = BlastWagon`, `CogMarkerPinned = false`. The game is closed.
+- Next: E.10a (R-18), OTH.CoDriver's `pad` command, then the pad checks of E.8 and E.10 without the user.
