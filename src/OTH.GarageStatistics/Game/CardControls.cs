@@ -26,12 +26,15 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     /// <summary>The catalog id of the car compared with, null when not comparing.</summary>
     public string? CompareId => state.ActiveCompareId(CarIds);
 
+    /// <summary>The center-of-gravity marker shows on both tabs.</summary>
+    public bool Pinned => state.Pinned;
+
     private List<string> CarIds => [.. catalog.Cars.Select(car => car.Id)];
 
-    /// <summary>A menu visit starts: the remembered compare car is read again, and the icons looked for again.</summary>
+    /// <summary>A menu visit starts: the remembered compare car and pin are read again, and the icons looked for again.</summary>
     public void Open()
     {
-        state.Remember(settings.LastCompareCarId.Value);
+        state.Remember(settings.LastCompareCarId.Value, settings.CogMarkerPinned.Value);
         icons.Reset();
     }
 
@@ -49,6 +52,10 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
             foreach (CardAction action in actions)
             {
                 changed |= state.Apply(action, carIds);
+                if (action == CardAction.TogglePin)
+                {
+                    log.LogInfo(state.Pinned ? "CoG marker pinned" : "CoG marker unpinned");
+                }
             }
         }
 
@@ -61,20 +68,21 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         return changed || deviceChanged;
     }
 
-    /// <summary>The menu closed: the car compared with is written to the settings when it changed.</summary>
+    /// <summary>The menu closed: the car compared with and the pin are written to the settings when they changed.</summary>
     public void Close()
     {
-        bool changed = state.CompareId != settings.LastCompareCarId.Value;
+        bool changed = state.CompareId != settings.LastCompareCarId.Value || state.Pinned != settings.CogMarkerPinned.Value;
         if (changed)
         {
             settings.LastCompareCarId.Value = state.CompareId;
+            settings.CogMarkerPinned.Value = state.Pinned;
         }
 
         log.LogInfo($"Compare car at the menu's close: '{state.CompareId}', comparison {(state.Comparing ? "on" : "off")}, "
-            + (changed ? "written to the settings" : "already in the settings"));
+            + $"CoG marker {(state.Pinned ? "pinned" : "not pinned")}, " + (changed ? "written to the settings" : "already in the settings"));
     }
 
-    /// <summary>The footer's hints for the device used last (spec 4.10); the marker's pin joins them with E.10.</summary>
+    /// <summary>The footer's hints for the device used last (spec 4.10).</summary>
     public IReadOnlyList<FooterHint> Hints()
     {
         if (input.Device == HintDevice.Keyboard)
@@ -84,6 +92,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
                 new("Tabs", [KeyCap(input.TabPerformanceKey), KeyCap(input.TabDrivingKey)], "Tabs"),
                 new("Compare", [KeyCap(input.CompareKey)], "Compare"),
                 new("Car", [KeyCap(input.ComparePreviousKey), KeyCap(input.CompareNextKey)], "Car"),
+                new("PinCog", [KeyCap(input.CogMarkerKey)], "Pin CoG"),
             ];
         }
 
@@ -93,6 +102,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         return
         [
             new("SwitchTab", [tab], "Switch tab"),
+            new("PinCog", [tab], "Pin CoG", Held: true),
             new("Compare", [compare], "Compare"),
             new("CompareOff", [compare], "Off", Held: true),
         ];
@@ -108,7 +118,8 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     /// <summary>The controls line of the load (spec 8.1).</summary>
     public string Describe() =>
         $"Card controls - keyboard: tabs {input.TabPerformanceKey}/{input.TabDrivingKey}, compare {input.CompareKey}, car "
-        + $"{input.ComparePreviousKey}/{input.CompareNextKey}; pad: {input.PadTabControl} tap = switch tab; {input.PadCompareControl} tap = "
+        + $"{input.ComparePreviousKey}/{input.CompareNextKey}, pin CoG {input.CogMarkerKey}; pad: {input.PadTabControl} tap = switch tab, "
+        + $"hold = pin CoG; {input.PadCompareControl} tap = "
         + $"next compare car, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
 
     private static KeyCap KeyCap(Key key) =>

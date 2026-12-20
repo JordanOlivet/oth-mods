@@ -14,11 +14,13 @@ internal enum CardAction
     CompareOff,
     PreviousCompareCar,
     NextCompareCar,
+    TogglePin,
 }
 
 /// <summary>
 /// The card's tab and its comparison, kept for the game session (spec 4.11, F12). The comparison starts off; the car
-/// last compared with is remembered apart, so turning the comparison on again picks it.
+/// last compared with is remembered apart, so turning the comparison on again picks it. The center-of-gravity marker's
+/// pin is taken from the settings at each menu opening (spec 5).
 /// </summary>
 internal sealed class CardControlState
 {
@@ -29,9 +31,15 @@ internal sealed class CardControlState
     /// <summary>The car compared with, or last compared with: a catalog id, "" for none.</summary>
     public string CompareId { get; private set; } = "";
 
-    /// <summary>Takes the remembered compare car at a menu opening; an empty one also turns the comparison off.</summary>
-    public void Remember(string? compareId)
+    /// <summary>The center-of-gravity marker shows on either tab (spec 4.12).</summary>
+    public bool Pinned { get; private set; }
+
+    /// <summary>
+    /// Takes the remembered compare car and pin at a menu opening; an empty compare car also turns the comparison off.
+    /// </summary>
+    public void Remember(string? compareId, bool pinned)
     {
+        Pinned = pinned;
         CompareId = compareId?.Trim() ?? "";
         if (CompareId.Length == 0)
         {
@@ -42,7 +50,10 @@ internal sealed class CardControlState
     /// <summary>The compared car's id as the catalog spells it, null when not comparing or the car left the catalog.</summary>
     public string? ActiveCompareId(IReadOnlyList<string> carIds) => Comparing ? Find(carIds, CompareId) : null;
 
-    /// <summary>Applies an action over the catalog's car ids; true when the card has to change.</summary>
+    /// <summary>
+    /// Applies an action over the catalog's car ids; true when the card has to change. The pin changes the marker only,
+    /// which reads it each frame.
+    /// </summary>
     public bool Apply(CardAction action, IReadOnlyList<string> carIds)
     {
         switch (action)
@@ -66,6 +77,9 @@ internal sealed class CardControlState
                 return Step(carIds, 1);
             case CardAction.PreviousCompareCar:
                 return Step(carIds, -1);
+            case CardAction.TogglePin:
+                Pinned = !Pinned;
+                return false;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, "unknown card action");
         }

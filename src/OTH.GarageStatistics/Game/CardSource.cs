@@ -4,8 +4,11 @@ using OTH.GarageStatistics.Core;
 
 namespace OTH.GarageStatistics.Game;
 
-/// <summary>A card model, or none with the seconds after which to try again (null: at the next event).</summary>
-internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds, string Description);
+/// <summary>
+/// A card model, or none with the seconds after which to try again (null: at the next event). <paramref name="Marker"/>
+/// is the live car the card shows, which the center-of-gravity marker draws over; null for any other car.
+/// </summary>
+internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds, string Description, MarkerTarget? Marker = null);
 
 /// <summary>
 /// Decides which car the card shows (spec 4.3) from the menu's state, and builds its model: the live car following
@@ -124,7 +127,7 @@ internal sealed class CardSource(
 
         return new CardBuild(
             CardModels.Of(spec, statScale, format, car.Name, read.DamagePercent, previewPossible, preview, effectUnknown, compare), null,
-            $"{id} {source} via {live.Route}{previewText}");
+            $"{id} {source} via {live.Route}{previewText}", new MarkerTarget(live.Vehicle, read.Spec.CogHeightM));
     }
 
     /// <summary>

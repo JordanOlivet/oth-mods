@@ -8,9 +8,10 @@ namespace OTH.GarageStatistics.Game;
 /// <summary>
 /// The card through one visit of the mechanic menu (spec 4.1): built when the menu opens, shown while the menu is
 /// the top state with focus, rebuilt when something marks it out of date, destroyed when the menu closes. While it
-/// shows, its keys and pad buttons are read (4.11).
+/// shows, its keys and pad buttons are read (4.11), and the center-of-gravity marker drawn over the live car (4.12).
 /// </summary>
-internal sealed class CardController(CardSource source, GarageSettings settings, CardControls controls, ManualLogSource log, WarnOnce warnings)
+internal sealed class CardController(
+    CardSource source, GarageSettings settings, CardControls controls, CogMarker marker, ManualLogSource log, WarnOnce warnings)
 {
     private const double TopStateRetrySeconds = 1;
     private const double PartChangeRefreshSeconds = 1.5;
@@ -29,6 +30,7 @@ internal sealed class CardController(CardSource source, GarageSettings settings,
     private double nextPartRefresh;
     private CardView? view;
     private CardModel? model;
+    private MarkerTarget? markerTarget;
     private bool dirty;
     private double? retryAt;
     private bool failedThisVisit;
@@ -179,6 +181,14 @@ internal sealed class CardController(CardSource source, GarageSettings settings,
 
         shown = wanted && model is not null;
         view?.SetVisible(shown);
+        if (view is not null && markerTarget is not null && CogMarkerLayout.Wanted(shown, true, controls.Tab, controls.Pinned))
+        {
+            marker.Tick(nowSeconds, markerTarget, menu!.dummyChosenCarGameObject, model!.Driving.Schematic, view);
+        }
+        else
+        {
+            marker.Hide();
+        }
     }
 
     /// <summary>Destroys the card and forgets the visit: the menu closed, or the mod turned itself off.</summary>
@@ -192,6 +202,8 @@ internal sealed class CardController(CardSource source, GarageSettings settings,
         view?.Destroy();
         view = null;
         model = null;
+        markerTarget = null;
+        marker.Close();
         menu = null;
         highlighted = null;
         contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
@@ -209,6 +221,7 @@ internal sealed class CardController(CardSource source, GarageSettings settings,
         {
             build = source.Build(menu!, highlighted, controls.CompareId);
             model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints() };
+            markerTarget = model is null ? null : build.Marker;
             if (build.RetrySeconds is { } retry)
             {
                 retryAt = nowSeconds + retry;
@@ -251,6 +264,7 @@ internal sealed class CardController(CardSource source, GarageSettings settings,
     {
         failedThisVisit = true;
         model = null;
+        markerTarget = null;
         view?.Destroy();
         view = null;
         log.LogWarning(warning);

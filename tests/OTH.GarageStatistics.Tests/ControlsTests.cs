@@ -161,7 +161,7 @@ public class ControlsTests
     public void TurnsTheComparisonOnWithTheRememberedCarInTheCatalogsSpelling()
     {
         var state = new CardControlState();
-        state.Remember(" DING ");
+        state.Remember(" DING ", pinned: false);
 
         state.Apply(CardAction.ToggleCompare, Cars);
 
@@ -172,7 +172,7 @@ public class ControlsTests
     public void FallsBackOnTheFirstCarWhenTheRememberedOneLeftTheCatalog()
     {
         var state = new CardControlState();
-        state.Remember("Tinny");
+        state.Remember("Tinny", pinned: false);
 
         state.Apply(CardAction.ToggleCompare, Cars);
 
@@ -224,11 +224,25 @@ public class ControlsTests
         var state = new CardControlState();
         state.Apply(CardAction.ToggleCompare, Cars);
 
-        state.Remember("Ding");
+        state.Remember("Ding", pinned: false);
         Assert.Equal("Ding", state.ActiveCompareId(Cars));
 
-        state.Remember("");
+        state.Remember("", pinned: false);
         Assert.False(state.Comparing);
+    }
+
+    [Fact]
+    public void TogglesThePinWithoutRebuildingTheCardAndTakesItBackAtAMenuOpening()
+    {
+        var state = new CardControlState();
+
+        Assert.False(state.Apply(CardAction.TogglePin, []));
+        Assert.True(state.Pinned);
+        Assert.False(state.Apply(CardAction.TogglePin, []));
+        Assert.False(state.Pinned);
+
+        state.Remember("", pinned: true);
+        Assert.True(state.Pinned);
     }
 
     [Fact]

@@ -42,6 +42,8 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
 
     public Key CompareNextKey => KeyOf(settings.KeyCompareNext, GarageSettings.DefaultKeyCompareNext);
 
+    public Key CogMarkerKey => KeyOf(settings.KeyCogMarker, GarageSettings.DefaultKeyCogMarker);
+
     public string PadTabControl => PadOf(settings.PadTab, GarageSettings.DefaultPadTab);
 
     public string PadCompareControl => PadOf(settings.PadCompare, GarageSettings.DefaultPadCompare);
@@ -67,14 +69,19 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
             Pressed(keyboard, CompareKey, CardAction.ToggleCompare, actions);
             Pressed(keyboard, ComparePreviousKey, CardAction.PreviousCompareCar, actions);
             Pressed(keyboard, CompareNextKey, CardAction.NextCompareCar, actions);
+            Pressed(keyboard, CogMarkerKey, CardAction.TogglePin, actions);
         }
 
         Gamepad? pad = Gamepad.current;
         double hold = HoldSeconds;
-        // The tab button's hold pins the center-of-gravity marker, which comes with E.10.
-        if (tabButton.Update(IsPressed(pad, PadTabControl), nowSeconds, hold) == PadGesture.Tap)
+        switch (tabButton.Update(IsPressed(pad, PadTabControl), nowSeconds, hold))
         {
-            actions.Add(CardAction.SwitchTab);
+            case PadGesture.Tap:
+                actions.Add(CardAction.SwitchTab);
+                break;
+            case PadGesture.Hold:
+                actions.Add(CardAction.TogglePin);
+                break;
         }
 
         switch (compareButton.Update(IsPressed(pad, PadCompareControl), nowSeconds, hold))
