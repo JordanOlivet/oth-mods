@@ -39,5 +39,8 @@ internal sealed record CardText(
     string Name, CardRect Rect, string Text, TextStyle Style, Rgba Color, TextAlign Align, bool AutoShrink = false, bool Rich = false)
     : CardElement(Name, Rect);
 
+/// <summary>One of the game's sprites, named as in its <c>InputIcons</c>, stretched to the rectangle.</summary>
+internal sealed record CardIcon(string Name, CardRect Rect, string Icon) : CardElement(Name, Rect);
+
 /// <summary>The card as a list of objects to draw, in drawing order, and the card's height.</summary>
 internal sealed record CardDisplay(IReadOnlyList<CardElement> Elements, double Height);
