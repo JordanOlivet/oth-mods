@@ -561,11 +561,42 @@ A session that never saw the original's code, from the handoff of E.10a.
 - `STATUS.md` rewritten; the roadmap's R-7, R-16 and R-18 ticked; the inventory's OTHCarStats row names its rework.
 - The `codriver-game-command-files` skill: the `pad` commands and a South press that confirms in menus (ADR-017), a failed command ending its file (ADR-016), a committed save key only behind guards that put the save back. Its text starts from the main checkout's uncommitted copy, where an automatic skill update had already added the `pad` commands and items 13 to 16; this branch commits that copy with the corrections, so the ADRs it cites land with it.
 
+#### Decided with the user
+
+- The CoG marker's look and E.10's departure from the spec, the marker drawn over the garage's copy of the car (captures `e10-marker.png`, `e10-lift.png`, `e10-pinned.png`): accepted (2026-12-20).
+- OTHCarStats's page asks to be asked before a fork. OTH.GarageStatistics is no fork: its code is written here from end to end, from a spec of the original's behavior (ADR-010), so no request is made (the user's word, 2026-12-20). The README credits the original.
+
+#### Review
+
+Three agents without this session's context read the branch's diff (`git diff origin/main...HEAD`, 128 files) with the rules: OTH.GarageStatistics's core against the spec, its game layer, and OTH.CoDriver with the tools and the docs.
+
+Fixed, each with a test where a level reaches it:
+
+- OTH.CoDriver took `key 2` for Enter and `key Space,Enter` for Tab (`Enum.TryParse` reads numbers and flag sums), so a file meaning `Digit2` would have pressed a key that writes the save. A key or pad button is now a word (`RefusesAWrongArgument`: `key 2`, `key Space,Enter`, `pad 1` failed, then passed).
+- `tools/game.py run` sent `quit`, then a kill after 60 s, to a game it had not started: the user's own, when it ran. It now leaves it alone; and a run ended by Ctrl+C or an error stops the game it started (`try`/`finally`), whose process ending also ends the wait. `launch` removes command files an interrupted run left in the inbox, which the next game would have run first; `backup` refuses while the game runs. `codriver.py` and `game.py` print in UTF-8 whatever the console's code page ("FRONT →"). No level reaches the tools (no Python tests, below); the two runs below went through the new `run`.
+- `ModGuard`: an exception while taking the card down escaped to the game's call (`KeepsTheGamesCallSafeWhenTakingTheCardDownFailsToo` failed, then passed). The menu's close now destroys the card and the marker before writing the settings, and a failed save logs the spec's warning once (5) instead of turning the mod off with the marker's overlay left on screen. A card half built when its creation throws is destroyed. A body font size that is not a number lays the card out at 18 with a warning (`ClampsTheBodySize`: NaN and infinity failed, then passed).
+- The CoG marker is drawn in `LateUpdate`, after the game's cameras moved, as spec 8.2 says; `Update` and `LateUpdate` are timed together. Its camera is picked again when the car's layer changes (the garage's copy, then the live car). The frame no longer allocates a closure each frame.
+- E.6's claim that `OnDefocus` is declared on `StateUIPoppableState` only is wrong: `StateMerchantMenu` overrides it, so the patch runs for the menu only. The comment and the `nameof` say so.
+- `tools/codriver.py`'s usage named a file that does not exist; the skill's exit code 2 also covers a game that ended.
+
+Verified in the game after the fixes (16:23 to 16:26, on the build of these commits, without the user): `uv run tools/desktop_observer.py uv run tools/game.py run tests/e2e/e10-marker.cmd`, 60 replies, none failed, its seven log lines, the marker on capture `e10-pinned.png` as before; `tests/e2e/e10a-pad.cmd`, 56 replies, none failed. Both clean for the observer. Update cost in the menu, both methods: 1380 frames, mean 0.120 ms, worst 50.4 ms. `LastCompareCarId` set back to `BlastWagon` after the pad run.
+
+Left as they are, with the reason:
+
+- The value column while comparing keeps 0.43 of the width and the compared column starts round(fs) after it: E.8 chose that reading of 4.7, which reads either way.
+- A mass or range ratio of 0 gives a bar of 100 next to a "—" text: the spec's rule followed to the letter, met by no car of the game.
+- `UpdateCost` exists in both mods, the GarageStatistics copy untested: the same code as OTH.CoDriver's tested one; it is shared at a third use.
+- `CardLayoutTests.BuildsTheModelOfACar` checks bars over an empty scale: the bars' wiring is covered by the preview and comparison tests.
+- The Python tools have no unit tests: their logic (the backup's rotation, the expected log lines) is small and runs at each e2e run. Proposed as a roadmap line.
+- The backup keeps the 10 newest zips, so a save damaged without notice is gone after ten runs: each committed file that writes the save puts it back (ADR-016's guards), and its run is followed by a compare. Proposed with the line above.
+- An empty catalog warns at each rebuild; drawn textures made before a failure are not destroyed; a failed car read is always worded as its prefab: none happens in the game today.
+- `Mailbox.Take` can throw if the inbox disappears between two calls; the next frame recovers. ADR-013 says `quit` acts at the next frame, the code after the frame's replies: ADRs are not rewritten, and the journal of E.5a gives the code's order.
+
 #### Not verified, carried to R-9
 
 Each needs the user's verdict before the release (the process rule), closed by a play, a roadmap line, or accepted:
 
 - Multiplayer: the card reads the local player's car only; never played with the friend.
 - OTH.GarageStatistics, not reached by any save or run of this machine: a purchase's refresh and which optional hook fired (E.7); the "configured" and "live as read" fallbacks, an owned car configured from performance parts off the live car, the "effect unknown" notice (E.7); the damage line (E.6); a popup over the menu, the `PeekState()` back-off, the guard switching the mod off in the game, the plain panel fallback, the cost line outside the menu (E.6); a key or pad setting naming no control (E.8); a button held while the card appears (E.8, E.10a); the sprite and marker warnings, the marker over a live car with no garage copy (E.9, E.10).
-- Awaiting the user's eye: the CoG marker's look and E.10's departure from the spec, the marker drawn over the garage's copy of the car (captures `e10-marker.png`, `e10-lift.png`, `e10-pinned.png`). The schematic is accepted as a first draft (R-17).
+- The schematic is accepted as a first draft (R-17).
 - OTH.CoDriver and `tools/game.py` (development only): `key` on a disabled keyboard, the kill branch of `stop` (E.5a); R-16's open points (its journal).
