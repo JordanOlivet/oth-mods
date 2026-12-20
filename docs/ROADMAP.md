@@ -34,6 +34,8 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
 - [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
 - [ ] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
+- [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the backup's rotation, the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
+- [ ] R-20 `tools/game.py`'s save backups keep more than the 10 newest, so a save damaged without notice survives ten runs: the first of each day, or a minimum age (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 
 ## Dropped
 
