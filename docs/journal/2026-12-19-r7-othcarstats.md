@@ -285,3 +285,12 @@ A new session took E.6 from the handoff of 2026-12-20, never having seen the ori
 - The damage line in the game (the Blast Wagon was undamaged), a popup over the menu hiding the card (the `OnDefocus` path), the top state's back-off when `PeekState()` throws, the guard switching the mod off in the game (unit-tested only), the plain panel fallback (both backgrounds were found), the cost line outside the menu (the runs last under 300 s).
 - `Mods/OTHCarStats.dll` stays renamed `OTHCarStats.dll_disabled` through E.10: its card fails since the 2026-12-17 update anyway.
 
+
+### Session close (2026-12-20, E.6)
+
+- Commits: `96d7796` (E.6, the card on the live car), `d0fea31` (the user's word on the car list's first highlight). On `main`: `c02ad82`, R-17 (the card's design reviewed once it reproduces OTHCarStats', the user's ask).
+- Verified: the check, 7 steps (187 OTH.GarageStatistics tests); in the game, `tests/e2e/e6-card.cmd` passed, `Enabled = false`, a missing hook.
+- Not verified: the points of E.6's "Not verified" above; the look of the card awaits the user's eye on the captures.
+- Not done yet: the review of the branch's diff and `STATUS.md`, both at E.11.
+- The game's `BepInEx/plugins` holds the OTH.GarageStatistics of `96d7796` and the OTH.CoDriver of `5c2bde3`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
+- Next: E.7, parts (F5, F6, F14).
