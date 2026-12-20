@@ -93,7 +93,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.9 The Driving tab and its schematic (F8). In the game.
 - [x] E.10 The CoG marker (F9) and its pin remembered (F12). In the game; the pad's hold waits for E.10a.
 - [x] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
-- [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
+- [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the `codriver-game-command-files` skill taught the `pad` command (the user's word, 2026-12-20); the review by an agent without this context; the PR.
 
 ### Test levels
 
@@ -545,4 +545,10 @@ A session that never saw the original's code; OTH.CoDriver is our own code.
 
 - The game's own hints (Équiper, Retour) stayed in the Xbox set with the PlayStation pad: the game's behavior, not the card's; noted in ADR-017.
 - A button held while the card appears (spec 4.11, ignored until released): no file holds a button across the menu's opening yet.
-- The Share icon of the PlayStation set (a finger) is the game's sprite for that control: the user's to judge on the capture.
+- The Share icon of the PlayStation set (a finger) is the game's sprite for that control: the user accepted it on the capture ("ok pour l'icône playstation", 2026-12-20).
+
+### Session close (2026-12-20, E.10a)
+
+- Commits: `2713b34` (the extraction), `79262d5` (the virtual pad, ADR-017, `tests/e2e/e10a-pad.cmd`), `6462fea` (this step's journal).
+- The game's `BepInEx/plugins` holds the OTH.CoDriver of `79262d5` and the OTH.GarageStatistics of `d1515a2`; its `oth.garagestatistics.cfg` has `LastCompareCarId = BlastWagon`, `CogMarkerPinned = false`. The game is closed.
+- Next: E.11.
