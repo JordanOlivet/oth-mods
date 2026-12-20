@@ -27,10 +27,17 @@ internal sealed class CardView
     private readonly CardMetrics metrics;
     private readonly GlyphFallback glyphs;
     private readonly System.Func<string, Sprite?> sprites;
+    private readonly ManualLogSource log;
+    private readonly WarnOnce warnings;
+    private bool schematic = true;
 
-    private CardView(GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look, System.Func<string, Sprite?> sprites)
+    private CardView(
+        GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look, System.Func<string, Sprite?> sprites, ManualLogSource log,
+        WarnOnce warnings)
     {
         this.sprites = sprites;
+        this.log = log;
+        this.warnings = warnings;
         this.root = root;
         rootRect = root.GetComponent<RectTransform>();
         this.content = content;
@@ -70,7 +77,7 @@ internal sealed class CardView
         TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
         measurer.raycastTarget = false;
         measurer.color = new Color(0, 0, 0, 0);
-        var view = new CardView(root, content, measurer, look, sprites);
+        var view = new CardView(root, content, measurer, look, sprites, log, warnings);
         log.LogInfo(
             $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
             + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
@@ -86,7 +93,21 @@ internal sealed class CardView
             Object.Destroy(content.GetChild(index).gameObject);
         }
 
-        CardDisplay display = CardLayout.Build(model, metrics, look.Body.Color, Measure);
+        if (model.Tab == CardTab.Driving && schematic)
+        {
+            try
+            {
+                DrawnSpriteTextures.Ensure(log);
+            }
+            catch (System.Exception exception)
+            {
+                // The rest of the tab does not need the sprites: it shows without the side view for this menu visit.
+                schematic = false;
+                warnings.Warn($"The side-view schematic could not be drawn ({exception.Message}); the Driving tab goes on without it");
+            }
+        }
+
+        CardDisplay display = CardLayout.Build(model, metrics, look.Body.Color, Measure, schematic);
         rootRect.sizeDelta = new Vector2((float)CardMetrics.Width, (float)display.Height);
         foreach (CardElement element in display.Elements)
         {
@@ -138,6 +159,13 @@ internal sealed class CardView
                 picture.sprite = sprites(icon.Icon);
                 picture.preserveAspect = true;
                 picture.raycastTarget = false;
+                break;
+            case CardShape shape:
+                Image drawn = target.AddComponent<Image>();
+                drawn.sprite = DrawnSpriteTextures.Get(shape.Sprite);
+                drawn.type = drawn.sprite.border == Vector4.zero ? Image.Type.Simple : Image.Type.Sliced;
+                drawn.color = ToColor(shape.Tint);
+                drawn.raycastTarget = false;
                 break;
             case CardText text:
                 TextMeshProUGUI label = target.AddComponent<TextMeshProUGUI>();
