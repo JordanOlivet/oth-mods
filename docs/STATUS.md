@@ -13,4 +13,4 @@
 
 ## Next
 
-- R-9, the first release: before it, each "not verified" point of R-7's journal gets the user's verdict, multiplayer first.
+- R-9, the first release (journal 2026-12-20-r9-release): the install note is `docs/INSTALL.md`, the "not verified" points have the user's verdict. The release waits until MelonBridge is public, so the note links it; then the DLLs, the tag `v0.1.0` and a draft release, the stale remote branches deleted, and the repository made public, last.
