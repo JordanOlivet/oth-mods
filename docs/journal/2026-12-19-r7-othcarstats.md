@@ -93,7 +93,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.9 The Driving tab and its schematic (F8). In the game.
 - [x] E.10 The CoG marker (F9) and its pin remembered (F12). In the game; the pad's hold waits for E.10a.
 - [x] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
-- [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the `codriver-game-command-files` skill taught the `pad` command (the user's word, 2026-12-20); the review by an agent without this context; the PR.
+- [x] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the `codriver-game-command-files` skill taught the `pad` command (the user's word, 2026-12-20); the review by an agent without this context; the PR.
 
 ### Test levels
 
@@ -581,7 +581,11 @@ Fixed, each with a test where a level reaches it:
 
 Verified in the game after the fixes (16:23 to 16:26, on the build of these commits, without the user): `uv run tools/desktop_observer.py uv run tools/game.py run tests/e2e/e10-marker.cmd`, 60 replies, none failed, its seven log lines, the marker on capture `e10-pinned.png` as before; `tests/e2e/e10a-pad.cmd`, 56 replies, none failed. Both clean for the observer. Update cost in the menu, both methods: 1380 frames, mean 0.120 ms, worst 50.4 ms. `LastCompareCarId` set back to `BlastWagon` after the pad run.
 
+A light review of those fix commits, by a fourth agent, found two more, fixed: a change of the car's layer waited for the camera search's one-second throttle, so the marker could hide for up to a second, and is now searched at once; an interrupted `run` waited for `quit` behind the file's last commands, where a second Ctrl+C left the game up, and now kills it at once. The close forgets the visit in a `finally`. `tests/e2e/e10-marker.cmd` passed again on that build (16:28, 60 replies, clean; mean 0.122 ms, worst 49.4 ms). No level reaches these but the game's run: the tools and the game layer have no unit tests.
+
 Left as they are, with the reason:
+
+- After a failed settings save, which warns once, a later close reads the values BepInEx kept in memory and logs "already in the settings": a log line only.
 
 - The value column while comparing keeps 0.43 of the width and the compared column starts round(fs) after it: E.8 chose that reading of 4.7, which reads either way.
 - A mass or range ratio of 0 gives a bar of 100 next to a "—" text: the spec's rule followed to the letter, met by no car of the game.
