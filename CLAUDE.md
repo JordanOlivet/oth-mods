@@ -61,6 +61,7 @@ A mod that patches a per-frame method (an `Update`, a `FixedUpdate`, terrain or 
 
 ## Gotchas
 
+- The mechanic menu's garage shows a copy of the car (`StateMerchantMenu.dummyChosenCarGameObject`, `Car_<Id>_Dummy(Clone)`, layer 16, which `Main Camera` sees), not the live car, which is on layer 7 hundreds of metres away: anything drawn over the car in the menu takes the live car's local point into the copy's frame (the two frames match, journal 2026-12-19-r7-othcarstats, E.10).
 - Restoring `BepInEx.Unity.IL2CPP` needs the Samboy feed besides the BepInEx feed (a Cpp2IL development build); both are in `nuget.config`.
 - `net6.0` is out of support: the SDK's warning is turned off (`CheckEolTargetFramework`), or it would fail the build.
 - The game's `UnityEngine.CoreModule` interop declares a public `System.Runtime.CompilerServices.NullableAttribute` without the constructors the compiler needs: any nullable code fails with CS0656 once it is referenced. `build/NullableAttribute.cs`, declared in source, wins over it; `Directory.Build.targets` links it into every mod built on the interop. `UnityEngine.AnimationModule` declares `IsUnmanagedAttribute` the same way: expect the same fix if an `unmanaged` constraint meets it.
