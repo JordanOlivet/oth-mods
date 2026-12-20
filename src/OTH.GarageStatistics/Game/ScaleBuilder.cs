@@ -12,7 +12,12 @@ namespace OTH.GarageStatistics.Game;
 /// </summary>
 internal sealed class ScaleBuilder(Catalog catalog, StockCarReader reader, ManualLogSource log, WarnOnce warnings)
 {
+    private readonly Dictionary<string, StockCar> stockCars = new(StringComparer.OrdinalIgnoreCase);
+
     public StatScale? Scale { get; private set; }
+
+    /// <summary>A catalog car's stock form read for the scale, null when it could not be read.</summary>
+    public StockCar? Stock(string id) => stockCars.GetValueOrDefault(id);
 
     /// <summary>Builds the scale unless it is built; a failure is logged and the next call tries again.</summary>
     public void EnsureBuilt()
@@ -57,6 +62,7 @@ internal sealed class ScaleBuilder(Catalog catalog, StockCarReader reader, Manua
         try
         {
             StockCar stock = reader.Read(car);
+            stockCars[car.Id] = stock;
             SpecDelta maxed = MaxedCar.Delta(stock.Spec, stock.PartEffects, stock.EngineTiers, stock.Tires, stock.PrefabWinchRangeM, notes);
             return ScaleSample.Of(stock.Spec, maxed, notes);
         }

@@ -86,7 +86,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.4 OTH.GarageStatistics's core: car spec, physical stats, scale, bars, PI, class, formats. Unit tests on hand-computed cases.
 - [x] E.5 Readers: catalog, stock cars from their prefabs, the scale. In the game: the scale line compared with the original's (21/21 cars and the five ranges above).
 - [x] E.5a The game driven without the user: launch, `click`, `quit`, `key` (ADR-013, ADR-014), the path to the garage, E.5's check run alone (`tests/e2e/e5a-scale-alone.cmd`, passed 2026-12-20).
-- [ ] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
+- [x] E.6 Hooks, visibility, the card's frame, header and Performance tab for the live car (F1 to F4), robustness (F15), glyph fallback (F16). In the game, with the original renamed `*_disabled`: the card on the live car, read by `ui` and a capture.
 - [ ] E.7 Parts: mounted placements, the owned configuration, the car selection screen (F6), the upgrade preview (F5), the refresh after a purchase (F14). In the game.
 - [ ] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game.
 - [ ] E.9 The Driving tab and its schematic (F8). In the game.
@@ -244,3 +244,44 @@ Plan validated by the user on 2026-12-19, in a session that never saw the origin
 - The focus, decided with the user on 2026-12-20: a run must be invisible to them (the game opens under the other windows, never takes the focus, never comes to the front). Fixing it on the fly by taking the focus back (`c77e68e`, or a loop that hands it back every 0.25 s) is the wrong way: it fights the symptom. It becomes its own subject, R-16 (`619271e` on `main`), researched and planned before any code; the revert of `c77e68e` is proposed there.
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of `5c2bde3`.
 - Next: R-16, then E.6.
+
+### E.6 The card on the live car (2026-12-20)
+
+A new session took E.6 from the handoff of 2026-12-20, never having seen the original's code; it read the spec, this journal and R-16's.
+
+#### Done
+
+- Core: `CardSubject` (4.3, steps 1 to 4: which car, live or off the car, or hidden with its retry), `CardModels` (the header and Performance tab's content from a sanitized spec), `CardLayout` (4.4, 4.5, 4.7: tabs, name, class badge, PI, five bars with track and fill, the divider, six data rows, badges, the damage line, the fitting rule, the 600 cap) over `CardMetrics` and `CardColors`, a display list of named boxes and texts (`CardDisplay`); `CarDamage` (6.8's share, the lost torque percent, its line), `GlyphFallback` (F16), `ModGuard` (F15: the first unexpected exception turns the mod off and takes the card down), `UpdateCost`, and `CarLayout.ContactGroundY` (6.4's ground from the wheels' contacts).
+- Game: `MerchantHooks` installs the 12 required postfixes or none (F15); `CardController` follows one menu visit (open once its context exists, top state with `PeekState()` and a 1 s back-off when it throws, focus, closed by `Close()` or a dead context, rebuilt on events and retry timers); `CardSource` chooses the car and builds the model; `LiveCarFinder` and `LiveCarReader` read the live car (6.2 to 6.5 on the live objects, its mounted upgrades for the tire tier and the badges, its damage with the undamaged torque cap and speed limit below a multiplier of 0.999); `CardStyleReader` and `CardView` take the description panel's title and body styles, clone its backgrounds and draw the display list with TextMeshPro and `Image`; `GarageComponent` runs the frame under the guard and times it. The setting `Card.Enabled` (`BepInEx/config/oth.garagestatistics.cfg`) is read each frame. `ScaleBuilder` keeps the stock cars it read, so a car off the live car is never read twice.
+- `tests/e2e/e6-card.cmd`: the path of E.5a to the garage, then `ui OTH.GarageStatistics.Card` and a capture on the car selection screen, the next two sub-menus by the game's tab key E, then Escape; its `# expect-log:` lines are the hooks, the card's build, a live "Card shows" line and the update cost of the visit.
+
+#### Choices made here
+
+- A car off the live car shows in stock form with " (stock)": its owned configuration needs the inventory's mounted parts, E.7's subject. Units are metric until F11 (E.8). The change column of the bars is kept whenever a preview is possible (a live view off the car selection screen), as 4.7 says, though no preview exists before E.7.
+- The hooks are looked up on `StateMerchantMenu` and its base types: in the current game `OnDefocus` is declared on `StateUIPoppableState` only, so its postfix runs for every poppable state and the controller keeps its own menu's.
+- A glyph counts as present when the body font or one of its fallbacks has it (`HasCharacter` with fallbacks).
+- The styles follow 4.4 literally: the title style is the panel's `TitleText`, which the game draws in upper case, so the car's name shows in capitals.
+- The cost of `Update` is logged at the first frame after each menu visit, and outside the menu every 300 s.
+
+#### Found
+
+- The lobby's garage has a live car, found through the local player: the Blast Wagon (catalog id `BlastWagon`). The card: PI 842, class S, bars 66/88/100/89/61, 98 PS, 221 Nm, 2800 kg, "4x4 part-time + low range", 2 gears, 37.8″ (96 cm), Skid plates and Water resistant, no damage line.
+- The description panel gives `TitleText` and `DescriptionText` (size 18, so fs = 18), and two backgrounds to clone: `RoundedBlurredBackround` and `OpacityBackground`. The body font has every glyph of F16.
+- The game's tab key E goes from `SelectVehicle` to `Tools`, then `PerformanceUpgrades`.
+- On the car selection screen the first car (Le Brick) is highlighted, yet the card shows the live car: no highlight reached the controller. Likely cause, not verified: the game selects the first button inside `Open()`, before the Open postfix registers the menu, and the controller drops a highlight for a menu it does not track. E.7 (F6) keeps the last highlight from before the open and checks it in the game.
+- Bug found by the first run: the visit's update cost line never came, because the menu closes in a hook between two frames and the frame looked for the close after its own tick. The `# expect-log:` line failed in run 1 and passed in run 2, after the fix.
+
+#### Verified (2026-12-20, 01:07 to 01:11, without the user)
+
+- `uv run tools/game.py run tests/e2e/e6-card.cmd`, run 2: 27 replies, none failed, the four log lines; `ui OTH.GarageStatistics.Card` active, 1094 x 832 px at the top right (x 2610, y 250 on 3840 x 2019), with every text above, the same on the three sub-menus. The captures `e6-card-select-vehicle.png` and `e6-card-next-tab.png` (in `BepInEx/codriver/shots/`) show the card over the garage, on the cloned blurred background.
+- `Enabled = false`: the same path, `ui OTH.GarageStatistics.Card` answered `exists: false` three times; the file was set back to `true`.
+- F15, a hook missing: a build that also asked for `StateMerchantMenu.NoSuchMethod` logged `Merchant menu hooks not installed, StateMerchantMenu has no: NoSuchMethod. The stats card stays off.` and registered no component; the committed build was copied back.
+- The hot path: `Update cost in the mechanic menu: 1212 frames, mean 0.033 ms, worst 32.718 ms`, the worst being the frame that builds the card.
+- Tests: 187 OTH.GarageStatistics tests (41 new cases in 27 methods). Each new method was seen failing: three batches of planted bugs (21, 2 and 1 bugs) made all 27 fail at least once, then the files were restored.
+
+#### Not verified
+
+- The look of the card, which only an eye judges: the captures go to the user.
+- The damage line in the game (the Blast Wagon was undamaged), a popup over the menu hiding the card (the `OnDefocus` path), the top state's back-off when `PeekState()` throws, the guard switching the mod off in the game (unit-tested only), the plain panel fallback (both backgrounds were found), the cost line outside the menu (the runs last under 300 s).
+- `Mods/OTHCarStats.dll` stays renamed `OTHCarStats.dll_disabled` through E.10: its card fails since the 2026-12-17 update anyway.
+

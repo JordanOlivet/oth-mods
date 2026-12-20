@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using System.Linq;
+using BepInEx.Logging;
+using OTH.GarageStatistics.Core;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace OTH.GarageStatistics.Game;
+
+/// <summary>
+/// The card's Unity objects under the mechanic menu (spec 4.4): a root at the menu's top-right corner, the
+/// description panel's backgrounds cloned behind, and the display list drawn in front. It takes no input.
+/// </summary>
+internal sealed class CardView
+{
+    public const string RootName = "OTH.GarageStatistics.Card";
+
+    private static readonly string[] KeptComponents = ["Transform", "RectTransform", "CanvasRenderer", "Mask", "RectMask2D"];
+    private static readonly string[] KeptComponentParts = ["Rounded", "Translucent", "Blur"];
+
+    private readonly GameObject root;
+    private readonly RectTransform rootRect;
+    private readonly Transform content;
+    private readonly TextMeshProUGUI measurer;
+    private readonly CardLook look;
+    private readonly CardMetrics metrics;
+    private readonly GlyphFallback glyphs;
+
+    private CardView(GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look)
+    {
+        this.root = root;
+        rootRect = root.GetComponent<RectTransform>();
+        this.content = content;
+        this.measurer = measurer;
+        this.look = look;
+        metrics = CardMetrics.For(look.Body.Size);
+        glyphs = GlyphFallback.For(character => look.Body.Font.HasCharacter(character, true, true));
+    }
+
+    /// <summary>Builds the card under the menu; throws when the description panel gives no style.</summary>
+    public static CardView Create(ContextUIMerchantMenu context, ManualLogSource log, WarnOnce warnings)
+    {
+        RectTransform panel = context.DescriptionPanel;
+        CardLook look = CardStyleReader.Read(panel);
+        var root = new GameObject(RootName);
+        root.transform.SetParent(context.transform, false);
+        RectTransform rect = root.AddComponent<RectTransform>();
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 1);
+        rect.anchoredPosition = new Vector2((float)-CardMetrics.OffsetLeft, (float)-CardMetrics.OffsetDown);
+        CanvasGroup group = root.AddComponent<CanvasGroup>();
+        group.interactable = false;
+        group.blocksRaycasts = false;
+
+        List<string> backgrounds = CloneBackgrounds(panel, root.transform);
+        if (backgrounds.Count == 0)
+        {
+            warnings.Warn("The description panel has no background to clone; the card uses a plain dark panel instead");
+            Image plain = Stretched(new GameObject("Background.Plain"), root.transform).gameObject.AddComponent<Image>();
+            plain.color = ToColor(CardColors.PlainPanel);
+            plain.raycastTarget = false;
+        }
+
+        Transform content = Stretched(new GameObject("Content"), root.transform);
+        TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
+        measurer.raycastTarget = false;
+        measurer.color = new Color(0, 0, 0, 0);
+        var view = new CardView(root, content, measurer, look);
+        log.LogInfo(
+            $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
+            + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
+            + $"glyphs drawn in ASCII [{string.Join(" ", view.glyphs.Missing)}]");
+        return view;
+    }
+
+    /// <summary>Draws a model, in place of the one shown before.</summary>
+    public void Show(CardModel model)
+    {
+        for (int index = content.childCount - 1; index >= 0; index--)
+        {
+            Object.Destroy(content.GetChild(index).gameObject);
+        }
+
+        CardDisplay display = CardLayout.Build(model, metrics, look.Body.Color, Measure);
+        rootRect.sizeDelta = new Vector2((float)CardMetrics.Width, (float)display.Height);
+        foreach (CardElement element in display.Elements)
+        {
+            Draw(element);
+        }
+    }
+
+    public void SetVisible(bool visible)
+    {
+        if (root.activeSelf != visible)
+        {
+            root.SetActive(visible);
+        }
+    }
+
+    public void Destroy()
+    {
+        if (root != null)
+        {
+            Object.Destroy(root);
+        }
+    }
+
+    private double Measure(string text, TextStyle style)
+    {
+        Apply(measurer, style);
+        double width = measurer.GetPreferredValues(glyphs.Apply(text)).x;
+        measurer.text = "";
+        return width;
+    }
+
+    private void Draw(CardElement element)
+    {
+        var target = new GameObject(element.Name);
+        RectTransform rect = target.AddComponent<RectTransform>();
+        rect.SetParent(content, false);
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = new Vector2((float)element.Rect.X, (float)-element.Rect.Y);
+        rect.sizeDelta = new Vector2((float)element.Rect.Width, (float)element.Rect.Height);
+        switch (element)
+        {
+            case CardBox box:
+                Image image = target.AddComponent<Image>();
+                image.color = ToColor(box.Color);
+                image.raycastTarget = false;
+                break;
+            case CardText text:
+                TextMeshProUGUI label = target.AddComponent<TextMeshProUGUI>();
+                Apply(label, text.Style);
+                label.raycastTarget = false;
+                label.color = ToColor(text.Color);
+                label.richText = text.Rich;
+                label.alignment = text.Align switch
+                {
+                    TextAlign.Center => TextAlignmentOptions.Center,
+                    TextAlign.Right => TextAlignmentOptions.Right,
+                    _ => TextAlignmentOptions.Left,
+                };
+                label.overflowMode = text.AutoShrink ? TextOverflowModes.Ellipsis : TextOverflowModes.Overflow;
+                label.enableAutoSizing = text.AutoShrink;
+                label.fontSizeMax = (float)text.Style.Size;
+                label.fontSizeMin = (float)(text.AutoShrink ? 0.6 * text.Style.Size : text.Style.Size);
+                label.text = glyphs.Apply(text.Text);
+                break;
+        }
+    }
+
+    private void Apply(TextMeshProUGUI label, TextStyle style)
+    {
+        GameTextStyle source = style.Font == CardFont.Title ? look.Title : look.Body;
+        label.font = source.Font;
+        label.fontSharedMaterial = source.Material;
+        label.fontStyle = source.FontStyle;
+        label.fontSize = (float)style.Size;
+        label.characterSpacing = (float)style.CharacterSpacing;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+    }
+
+    /// <summary>
+    /// Clones the panel's background children behind the card, stretched to it, keeping only what draws: the
+    /// transforms, renderers, graphics and masks, and the game's own rounded, translucent or blur components.
+    /// </summary>
+    private static List<string> CloneBackgrounds(RectTransform panel, Transform card)
+    {
+        var kept = new List<string>();
+        foreach (Transform background in CardStyleReader.Backgrounds(panel).ToList())
+        {
+            GameObject clone = Object.Instantiate(background.gameObject, card).Cast<GameObject>();
+            clone.name = "Background." + background.name;
+            Stretched(clone, card);
+            bool draws = false;
+            foreach (Component component in clone.GetComponentsInChildren<Component>(true))
+            {
+                string type = component.GetIl2CppType().Name;
+                Graphic? graphic = component.TryCast<Graphic>();
+                if (graphic != null)
+                {
+                    graphic.raycastTarget = false;
+                    draws = true;
+                }
+                else if (!KeptComponents.Contains(type) && !KeptComponentParts.Any(part => type.Contains(part, System.StringComparison.Ordinal)))
+                {
+                    Object.Destroy(component);
+                }
+            }
+
+            if (draws)
+            {
+                kept.Add(background.name);
+            }
+            else
+            {
+                Object.Destroy(clone);
+            }
+        }
+
+        return kept;
+    }
+
+    private static RectTransform Stretched(GameObject target, Transform parent)
+    {
+        RectTransform rect = target.GetComponent<RectTransform>() ?? target.AddComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        return rect;
+    }
+
+    private static Color ToColor(Rgba color) => new((float)color.R, (float)color.G, (float)color.B, (float)color.A);
+}

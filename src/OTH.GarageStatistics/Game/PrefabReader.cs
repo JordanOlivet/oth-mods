@@ -84,7 +84,7 @@ internal static class PrefabReader
     /// collider of the car outside its "Axles"; null when there is none. Only the root's child counts: cosmetic parts
     /// such as the spare wheel carry a "Collider" of their own deeper down.
     /// </summary>
-    private static double? BodyBottom(GameObject prefab, Transform root)
+    public static double? BodyBottom(GameObject prefab, Transform root)
     {
         Transform? colliderRoot = root.Find(ColliderChildName);
         GameObject searched = colliderRoot is null ? prefab : colliderRoot.gameObject;
