@@ -11,9 +11,19 @@ namespace OTH.GarageStatistics.Game;
 /// </summary>
 internal sealed class EngineModel(WarnOnce warnings)
 {
-    public EngineData? Read(string id, int tier, Engine.Settings settings, SpeedControl.Settings? speedControl)
+    /// <summary>
+    /// The curve of an engine; <paramref name="subject"/> names it in warnings ("Car_X tier 1"). A damaged live car
+    /// passes its undamaged torque cap and speed limit (m/s), so the card shows the car as it was built (spec 6.8).
+    /// </summary>
+    public EngineData? Read(
+        string subject, Engine.Settings settings, SpeedControl.Settings? speedControl, float? torqueCapLimit = null, float? speedLimit = null)
     {
         Engine.Settings copy = Copy(settings);
+        if (torqueCapLimit is { } cap)
+        {
+            copy.torqueCapLimit = cap;
+        }
+
         var engine = new Engine { settings = copy };
         try
         {
@@ -22,7 +32,7 @@ internal sealed class EngineModel(WarnOnce warnings)
         catch (Exception exception)
         {
             // The model still answers CalculateTorque from its settings; the curve's own checks catch a bad one.
-            warnings.Warn($"{id}: the engine model of tier {tier} did not initialize ({exception.GetType().Name}: {exception.Message}); sampled anyway");
+            warnings.Warn($"{subject}: the engine model did not initialize ({exception.GetType().Name}: {exception.Message}); sampled anyway");
         }
 
         double maxRpm = EngineCurve.EffectiveMaxRpm(copy.maxRpm, copy.rpmLimiter, copy.rpmLimiterMax);
@@ -30,12 +40,12 @@ internal sealed class EngineModel(WarnOnce warnings)
             .Select(rpm => new TorquePoint(rpm, engine.CalculateTorque((float)rpm, 1f))));
         if (curve.Count == 0)
         {
-            warnings.Warn($"{id}: the engine of tier {tier} gives no usable torque curve; the card leaves that engine out");
+            warnings.Warn($"{subject}: the engine gives no usable torque curve; the card leaves that engine out");
             return null;
         }
 
-        double? speedLimit = speedControl is null ? null : EngineCurve.SpeedLimitKmh(speedControl.speedLimiter, speedControl.speedLimit);
-        return new EngineData(curve, maxRpm, speedLimit);
+        double? limitKmh = speedControl is null ? null : EngineCurve.SpeedLimitKmh(speedControl.speedLimiter, speedLimit ?? speedControl.speedLimit);
+        return new EngineData(curve, maxRpm, limitKmh);
     }
 
     private static Engine.Settings Copy(Engine.Settings source) => new()

@@ -98,7 +98,7 @@ internal sealed class StockCarReader(EngineModel engines, WarnOnce warnings)
             if (!engineCache.TryGetValue(key, out EngineData? engine))
             {
                 EngineTier? source = engineTiers![tier];
-                engine = source?.engine is null ? null : engines.Read(id, tier, source.engine, source.speedControl);
+                engine = source?.engine is null ? null : engines.Read($"{id} tier {tier}", source.engine, source.speedControl);
                 engineCache[key] = engine;
             }
 

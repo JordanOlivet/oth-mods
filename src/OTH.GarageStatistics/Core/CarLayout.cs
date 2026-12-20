@@ -13,6 +13,8 @@ internal readonly record struct LocalPoint(double X, double Y, double Z);
 internal static class CarLayout
 {
     private const double RangeRatioTolerance = 0.0001;
+    private const double MaxContactDistanceM = 6;
+    private const double MaxContactSpreadM = 0.15;
 
     /// <summary>The high range ratio when the transfer case gives one, else the fallback (1 for a stock car).</summary>
     public static double HighRange(double highGearsRatio, double fallback) => highGearsRatio > 0 ? highGearsRatio : fallback;
@@ -59,6 +61,38 @@ internal static class CarLayout
         }
 
         return lowest;
+    }
+
+    /// <summary>
+    /// The ground under the live car from its wheels' contact points (spec 6.4): the mean height of the grounded ones
+    /// within 6 m of the root, when at least two agree within 0.15 m; null otherwise, and the caller falls back.
+    /// </summary>
+    public static double? ContactGroundY(IEnumerable<(bool Grounded, LocalPoint Point)> contacts)
+    {
+        var heights = new List<double>();
+        foreach ((bool grounded, LocalPoint point) in contacts)
+        {
+            double distance = Math.Sqrt(point.X * point.X + point.Y * point.Y + point.Z * point.Z);
+            if (grounded && distance <= MaxContactDistanceM)
+            {
+                heights.Add(point.Y);
+            }
+        }
+
+        if (heights.Count < 2)
+        {
+            return null;
+        }
+
+        double min = double.PositiveInfinity, max = double.NegativeInfinity, sum = 0;
+        foreach (double height in heights)
+        {
+            min = Math.Min(min, height);
+            max = Math.Max(max, height);
+            sum += height;
+        }
+
+        return max - min <= MaxContactSpreadM ? sum / heights.Count : null;
     }
 
     /// <summary>The body's bottom from the car's collider bounds, as the catalog gives them; null when their height is not positive.</summary>

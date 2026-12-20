@@ -22,9 +22,12 @@
     <GameInterop Include="Unity.Addressables" />
     <GameInterop Include="Unity.Localization" />
     <GameInterop Include="Unity.ResourceManager" />
+    <GameInterop Include="Unity.TextMeshPro" />
     <GameInterop Include="UnityEngine.CoreModule" />
     <GameInterop Include="UnityEngine.PhysicsModule" />
+    <GameInterop Include="UnityEngine.UI" />
     <GameInterop Include="UnityEngine.UIElementsModule" />
+    <GameInterop Include="UnityEngine.UIModule" />
   </ItemGroup>
 
   <ItemGroup>

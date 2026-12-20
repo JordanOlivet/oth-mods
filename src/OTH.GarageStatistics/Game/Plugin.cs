@@ -1,6 +1,8 @@
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
+using OTH.GarageStatistics.Core;
 using UnityEngine;
 
 namespace OTH.GarageStatistics.Game;
@@ -12,19 +14,21 @@ public sealed class Plugin : BasePlugin
     public const string Name = "OTH.GarageStatistics";
     public const string Version = "0.1.0";
 
-    private static ScaleBuilder? scale;
-
     public override void Load()
     {
+        ConfigEntry<bool> enabled = Config.Bind("Card", "Enabled", true, "Show the performance card in the mechanic menu.");
         var warnings = new WarnOnce(Log);
-        scale = new ScaleBuilder(new Catalog(Log), new StockCarReader(new EngineModel(warnings), warnings), Log, warnings);
-        var harmony = new Harmony(Id);
-        harmony.Patch(
-            AccessTools.Method(typeof(StateMerchantMenu), nameof(StateMerchantMenu.Open)),
-            postfix: new HarmonyMethod(typeof(Plugin), nameof(OpenPostfix)));
+        var catalog = new Catalog(Log);
+        var engines = new EngineModel(warnings);
+        var scale = new ScaleBuilder(catalog, new StockCarReader(engines, warnings), Log, warnings);
+        CardController? controller = null;
+        var guard = new ModGuard(Name, Log.LogWarning, () => controller?.Close());
+        controller = new CardController(new CardSource(catalog, scale, new LiveCarReader(engines, warnings), warnings), enabled, Log, warnings);
+        if (MerchantHooks.Install(new Harmony(Id), controller, scale, guard, Log))
+        {
+            AddComponent<GarageComponent>().Frame = new GarageFrame(controller, guard, Log);
+        }
+
         Log.LogInfo($"{Name} {Version} loaded in game {Application.version}");
     }
-
-    // The scale needs the game's inventory, ready once a menu can open: the first opening builds it.
-    private static void OpenPostfix() => scale?.EnsureBuilt();
 }
