@@ -92,7 +92,7 @@ Each step is one commit, or a few, that build and pass the check. Steps with "in
 - [x] E.8 Comparison (F7) and its car remembered (F12), controls and footer hints on the keyboard and the pad (F10), units (F11). In the game. The pad pass played by the user (D.5), 2026-12-20.
 - [x] E.9 The Driving tab and its schematic (F8). In the game.
 - [x] E.10 The CoG marker (F9) and its pin remembered (F12). In the game; the pad's hold waits for E.10a.
-- [ ] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
+- [x] E.10a R-18: OTH.CoDriver's `pad` command, a virtual gamepad, then the pad checks of E.8 and E.10 run without the user. Decided by the user on 2026-12-20, after E.9.
 - [ ] E.11 README section with the credit to OTHCarStats, `CLAUDE.md` (architecture, hot paths, test levels), `STATUS.md`, the roadmap's box; the review by an agent without this context; the PR.
 
 ### Test levels
@@ -514,3 +514,35 @@ A session that never saw the original's code, from the spec and the handoff of E
 - Commits: `c2ef4d1` (the marker's core), `d1515a2` (its game layer, the pin and `tests/e2e/e10-marker.cmd`), and this journal.
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of `046ac7b` and the OTH.GarageStatistics of `d1515a2`; its `oth.garagestatistics.cfg` has `Units = Metric`, `LastCompareCarId = BlastWagon`, `CogMarkerPinned = false`. The game is closed.
 - Next: E.10a (R-18), OTH.CoDriver's `pad` command, then the pad checks of E.8 and E.10 without the user.
+
+### E.10a The virtual pad (2026-12-20)
+
+A session that never saw the original's code; OTH.CoDriver is our own code.
+
+#### Plan (validated by the user, 2026-12-20)
+
+- Goal: the pad checks of E.8 and E.10 (the pad's hints, View and R3 taps and holds, the pad's footer) run without the user, and the PlayStation set of hints, open since E.8, is seen.
+- Approach: OTH.CoDriver gets `pad <button> [seconds]` and `pad device <xbox|playstation>`. The first `pad` press adds an Xbox pad unless a `pad device` came first. The device is added with the Input System's non-generic `InputSystem.AddDevice(layout, name, variants)` (`XInputControllerWindows` or `DualShock4GamepadHID`), made current before each press, and its buttons are pressed and released with the state events of `key` (ADR-014), held 0.1 s or the seconds given. Buttons are named as `Gamepad`'s properties (`rightStickButton`, `selectButton`), as OTH.GarageStatistics's settings name them. A new ADR-017 amends ADR-013 and ADR-014.
+- Test levels: unit tests of the runner (the hold, the release, the answer a tick after it, the default pad, the family names, the refusals); end-to-end, `tests/e2e/e10a-pad.cmd` on the Xbox pad and its PlayStation run.
+- Risks: the game may react to a new device (a "controller connected" screen, a pairing that does not take the virtual pad, a device disabled in the background); the DualShock layout's hat switch for the D-pad; the first run shows it.
+
+#### Done
+
+- `2713b34` takes the state event code out of `KeyPress` into `InputStateWriter`, with no change of behavior, so `key` and `pad` write their controls the same way.
+- Core: `Runner` gets `pad <button> [seconds]` and `pad device <xbox|playstation>`; the press, the release after the hold and the answer one tick later are one path for keys and pad buttons (`StartPress`). `PadFamily` maps a family to its layout. Game: `PadPress` adds the virtual pad (`CoDriverPad`), makes it current before each press, refuses a button it does not know, a disabled pad or a removed one. ADR-017.
+- `tests/e2e/e10a-pad.cmd`: the pad's hints and footer, R3 taps between the tabs, View taps through the compare cars, the View hold turning the comparison off, R3 holds pinning and unpinning the CoG marker on the live car's Performance tab, then the PlayStation pad and its hints.
+
+#### Verified (2026-12-20, 15:59 to 16:01, without the user)
+
+- First run: the pad worked; the file failed on its own `wait until ... CogMarker.active false`, the marker not being made yet on the Performance tab (`exists: false`). Changed to `exists false`.
+- `uv run tools/desktop_observer.py uv run tools/game.py run tests/e2e/e10a-pad.cmd` (16:00, on this source): 56 replies, none failed, the six log lines: "Card hints now for the pad (Xbox set)", "Card hints: the game's button icons found ('InputIcons') at attempt 1", "CoG marker pinned", "CoG marker unpinned", "Card hints now for the pad (PlayStation set)", "Compare car at the menu's close: 'Boar', comparison off, CoG marker not pinned, written to the settings". `pad device` answered `XInputControllerWindows` then `DualShock4GamepadHID` as the device's type. The View taps showed "vs Le Blast Wagon (stock)" then "vs Le Boar (stock)". Observer: no foreground change, no window of the game on the user's desktop.
+- Captures `e10a-xbox-hints.png` and `e10a-playstation-hints.png`: the footer reads "[R] Switch tab · hold [R] Pin CoG · [View] Compare · hold [View] Off" with the game's Xbox icons, then the same with the PlayStation icons (R3, and a finger for Share), the CoG marker drawn over the car on the Driving tab.
+- This closes E.8's open point on the PlayStation hints and E.10's on the pad's hold and its hint.
+- Tests: 83 OTH.CoDriver tests (5 new methods, 8 new refusal cases). Seen failing: the five methods before the runner's code (unknown command), then planted bugs in `Runner` and `PadFamily` (a hold of 0 accepted, a third word accepted, `pad device` read as a button, a number check skipped, an unknown family accepted, a case-sensitive family, the pad added at each press, no release, the hold ignored): each method and each refusal case failed in at least one batch.
+- The run wrote `LastCompareCarId = Boar` to the settings; set back to `BlastWagon` by hand after it.
+
+#### Not verified
+
+- The game's own hints (Équiper, Retour) stayed in the Xbox set with the PlayStation pad: the game's behavior, not the card's; noted in ADR-017.
+- A button held while the card appears (spec 4.11, ignored until released): no file holds a button across the menu's opening yet.
+- The Share icon of the PlayStation set (a finger) is the game's sprite for that control: the user's to judge on the capture.
