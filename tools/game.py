@@ -121,25 +121,35 @@ def backup() -> Path:
 
 
 def launch() -> int:
+    return start()[0]
+
+
+def start() -> tuple[int, game_desktop.Started | None]:
+    """Launches the game; returns launch's exit code and the game's process when it is ready."""
     if running():
         print("game: the game is already running: stop it first, or drive it with tools/codriver.py")
-        return 2
+        return 2, None
     if not process_runs(STEAM_PROCESS):
         print("game: Steam is not running: start it and log in, the game needs it")
-        return 2
+        return 2, None
     plugin = game_folder() / "BepInEx" / "plugins" / "OTH.CoDriver.dll"
     if not plugin.is_file():
         print(f"game: no test mod at {plugin}: nothing would answer, and nobody would see the game run")
-        return 2
+        return 2, None
     # The mod creates its inbox at its first load; the first command file is written before that.
-    (mailbox() / "inbox").mkdir(parents=True, exist_ok=True)
+    inbox = mailbox() / "inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    # A file left by an interrupted codriver.py would run at the game's start, ahead of the new one.
+    for stale in sorted([*inbox.glob("*.cmd"), *inbox.glob("*.part")]):
+        stale.unlink()
+        print(f"game: removed {stale.name}, left in the inbox by an earlier run")
     backup()
     started = time.time()
     try:
         game = game_desktop.start(game_folder() / PROCESS, STEAM_ARGUMENTS, STEAM_ENVIRONMENT)
     except OSError as error:
         print(f"game: could not start the game on its desktop: {error}")
-        return 2
+        return 2, None
     print(f"game: started at {time.strftime('%H:%M:%S')} on the desktop {game_desktop.NAME}, apart from the"
           f" user's (process {game.process_id})")
     try:
@@ -154,14 +164,14 @@ def launch() -> int:
         if wait_for(running, RESTART_SECONDS):
             print("game: another game process runs: Steam started it again, on the user's desktop: killing it")
             kill()
-        return 2
+        return 2, None
     if code != 0:
         print(f"game: OTH.CoDriver did not answer within {READY_SECONDS} s: killing the game, which nobody sees;"
               " read BepInEx/LogOutput.log")
         kill()
-        return 2
+        return 2, None
     print(f"game: ready after {time.time() - started:.0f} s")
-    return 0
+    return 0, game
 
 
 def kill() -> None:
@@ -202,13 +212,16 @@ def check_log(patterns: list[str]) -> int:
 
 def run(file: Path, timeout: float) -> int:
     lines = file.read_text(encoding="utf-8").splitlines()
-    code = launch()
-    if code != 0:
-        stop()
+    code, game = start()
+    if game is None:
+        # start() kills a game it started and could not use; a game already running is the user's, left alone.
         return code
-    sent = codriver.run(mailbox(), lines, timeout)
-    report_windows()
-    stopped = stop()
+    try:
+        sent = codriver.run(mailbox(), lines, timeout, alive=game.alive)
+        report_windows()
+    finally:
+        # Whatever ends the run (Ctrl+C, an error), the game nobody sees does not stay running.
+        stopped = stop()
     logged = check_log(expected_log_lines(lines))
     result = 1 if sent or stopped or logged else 0
     print(f"game: run of {file.name} {'passed' if result == 0 else 'FAILED'}")
@@ -216,6 +229,8 @@ def run(file: Path, timeout: float) -> int:
 
 
 def main() -> int:
+    # Replies carry the card's texts ("FRONT →"): a console in a legacy code page could not print them.
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=["launch", "stop", "run", "backup"])
     parser.add_argument("file", nargs="?", type=Path, help="the command file of run")
@@ -226,6 +241,9 @@ def main() -> int:
             parser.error("run takes a command file")
         return run(arguments.file, arguments.timeout)
     if arguments.action == "backup":
+        if running():
+            print("game: the game is running and may be writing its save: stop it before a backup")
+            return 2
         backup()
         return 0
     return launch() if arguments.action == "launch" else stop()

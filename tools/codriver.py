@@ -4,7 +4,7 @@
 # ///
 """Send commands to the test mod OTH.CoDriver in the running game and print its replies (ADR-011).
 
-    uv run tools/codriver.py tests/e2e/codriver-base.cmd     # the commands of a file
+    uv run tools/codriver.py tests/e2e/e3-codriver-base.cmd  # the commands of a file
     uv run tools/codriver.py -c state -c "ui Canvas"          # commands given here
     uv run tools/codriver.py --timeout 300 <file>             # a longer run (120 s by default)
 
@@ -106,6 +106,8 @@ def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = T
 
 
 def main() -> int:
+    # Replies carry the card's texts ("FRONT →"): a console in a legacy code page could not print them.
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("file", nargs="?", type=Path, help="a command file, one command per line")
     parser.add_argument("-c", dest="commands", action="append", default=[], help="a command line; may be repeated")
