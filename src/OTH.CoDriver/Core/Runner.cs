@@ -23,6 +23,10 @@ internal sealed class Runner
 
     private static readonly Regex ShotName = new("^[A-Za-z0-9][A-Za-z0-9._-]*$", RegexOptions.CultureInvariant);
 
+    // Enum.TryParse takes "2" as the key of value 2 (Enter) and "Space,Enter" as a flag sum: a key or button is
+    // named by a word, so a number never presses a control that writes to the save.
+    private static readonly Regex ControlName = new("^[A-Za-z][A-Za-z0-9]*$", RegexOptions.CultureInvariant);
+
     private readonly IGameProbe probe;
     private readonly string shotsFolder;
     // One queue per file read, in reading order: a failure drops the rest of its own file only.
@@ -142,6 +146,8 @@ internal sealed class Runner
                 return Reply.Success(probe.Ui(UiPath.Parse(string.Join(' ', words))));
             case "click" when words.Count > 0:
                 return Reply.Success(probe.Click(UiPath.Parse(string.Join(' ', words))));
+            case "key" when words.Count == 1 && !ControlName.IsMatch(words[0]):
+                return Reply.Failure($"a key is named by a word of letters and digits, starting with a letter: {words[0]}");
             case "key" when words.Count == 1:
                 return StartPress(probe.PressKey(words[0]), () => probe.ReleaseKey(words[0]), nowSeconds + KeyHoldSeconds);
             case "pad" when words.Count == 2 && words[0] == "device":
@@ -194,6 +200,10 @@ internal sealed class Runner
 
     private Reply? StartPad(IReadOnlyList<string> words, double nowSeconds)
     {
+        if (!ControlName.IsMatch(words[0]))
+        {
+            return Reply.Failure($"a pad button is named by a word of letters and digits, starting with a letter: {words[0]}");
+        }
         double hold = KeyHoldSeconds;
         if (words.Count == 2 && (!StatePath.TryParseNumber(words[1], out hold) || hold <= 0))
         {
