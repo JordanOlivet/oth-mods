@@ -2,13 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace OTH.CoDriver.Core;
 
 /// <summary>
 /// Runs the commands of the inbox in order, one reply each. A command that waits (a wait, a capture being
-/// written) holds the ones after it until it answers.
+/// written) holds the ones after it until it answers. A failed command ends its file: the commands after it
+/// answer as not run, so a guard can stand before a key that writes to the save (ADR-016).
 /// </summary>
 internal sealed class Runner
 {
@@ -23,7 +25,8 @@ internal sealed class Runner
 
     private readonly IGameProbe probe;
     private readonly string shotsFolder;
-    private readonly Queue<Command> queue = new();
+    // One queue per file read, in reading order: a failure drops the rest of its own file only.
+    private readonly Queue<Queue<Command>> files = new();
     private Command? waiting;
     private Func<double, Reply?>? poll;
 
@@ -34,18 +37,23 @@ internal sealed class Runner
     }
 
     /// <summary>Commands not answered yet, the waiting one included.</summary>
-    public int Pending => queue.Count + (waiting == null ? 0 : 1);
+    public int Pending => files.Sum(file => file.Count) + (waiting == null ? 0 : 1);
 
     /// <summary>Queues the commands of one file's lines, numbered from 1; blank lines and comments are skipped.</summary>
     public void Enqueue(string file, IReadOnlyList<string> lines)
     {
+        var commands = new Queue<Command>();
         for (int index = 0; index < lines.Count; index++)
         {
             Command? command = Command.Parse(file, index + 1, lines[index]);
             if (command != null)
             {
-                queue.Enqueue(command);
+                commands.Enqueue(command);
             }
+        }
+        if (commands.Count > 0)
+        {
+            files.Enqueue(commands);
         }
     }
 
@@ -62,24 +70,43 @@ internal sealed class Runner
                 {
                     return answered;
                 }
-                answered.Add((waiting, reply));
+                Answer(answered, waiting, reply);
                 waiting = null;
                 poll = null;
             }
-            if (queue.Count == 0)
+            if (files.Count == 0)
             {
                 return answered;
             }
-            Command next = queue.Dequeue();
+            Command next = files.Peek().Dequeue();
             Reply? immediate = Guard(() => Start(next, nowSeconds));
             if (immediate != null)
             {
-                answered.Add((next, immediate));
+                Answer(answered, next, immediate);
             }
             else
             {
                 waiting = next;
             }
+        }
+    }
+
+    // Adds the reply, ends the file on a failure, and drops the file once its last command answered.
+    private void Answer(List<(Command, Reply)> answered, Command command, Reply reply)
+    {
+        answered.Add((command, reply));
+        Queue<Command> file = files.Peek();
+        if (!reply.Ok)
+        {
+            string error = $"not run: line {command.Line} failed";
+            while (file.Count > 0)
+            {
+                answered.Add((file.Dequeue(), Reply.Skipped(error)));
+            }
+        }
+        if (file.Count == 0)
+        {
+            files.Dequeue();
         }
     }
 
