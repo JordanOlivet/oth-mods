@@ -279,6 +279,80 @@ public class RunnerTests
         Assert.Null(probe.ReleasedKey);
     }
 
+    [Fact]
+    public void PressesAPadButtonOnAnXboxPadAddedAtTheFirstPressAndAnswersAfterItsRelease()
+    {
+        Enqueue("pad rightStickButton", "state");
+
+        Assert.Empty(runner.Tick(10));
+        Assert.Equal(["XInputControllerWindows"], probe.AddedPads);
+        Assert.Equal("rightStickButton", probe.PressedButton);
+        Assert.Null(probe.ReleasedButton);
+        Assert.Empty(runner.Tick(10 + (Runner.KeyHoldSeconds / 2)));
+
+        Assert.Empty(runner.Tick(10 + Runner.KeyHoldSeconds));
+        Assert.Equal("rightStickButton", probe.ReleasedButton);
+        var answers = runner.Tick(10 + Runner.KeyHoldSeconds + 0.016);
+
+        Assert.Equal("pad rightStickButton|state", string.Join('|', answers.Select(answer => answer.Command.Text)));
+        Assert.Equal("/CoDriverPad/rightStickButton", answers[0].Reply.Fields["control"]);
+    }
+
+    [Fact]
+    public void HoldsAPadButtonForTheSecondsGiven()
+    {
+        Enqueue("pad selectButton 1.5");
+
+        runner.Tick(10);
+        Assert.Empty(runner.Tick(11.4));
+        Assert.Null(probe.ReleasedButton);
+        Assert.Empty(runner.Tick(11.5));
+        Assert.Equal("selectButton", probe.ReleasedButton);
+
+        Assert.True(runner.Tick(11.516).Single().Reply.Ok);
+    }
+
+    [Fact]
+    public void AddsThePadOnceForAllItsPresses()
+    {
+        Enqueue("pad buttonNorth", "pad buttonNorth");
+
+        for (double now = 0; now < 1; now += 0.016)
+        {
+            runner.Tick(now);
+        }
+
+        Assert.Equal(0, runner.Pending);
+        Assert.Single(probe.AddedPads);
+    }
+
+    [Fact]
+    public void PlaysAPlayStationPadAfterPadDeviceThenAnXboxPadAgain()
+    {
+        Enqueue("pad device PlayStation", "pad rightStickButton", "pad device xbox");
+
+        var answers = runner.Tick(10);
+        runner.Tick(10 + Runner.KeyHoldSeconds);
+        answers = answers.Concat(runner.Tick(10 + Runner.KeyHoldSeconds + 0.016)).ToList();
+
+        Assert.All(answers, answer => Assert.True(answer.Reply.Ok));
+        Assert.Equal("DualShock4GamepadHID", answers[0].Reply.Fields["layout"]);
+        Assert.Equal(["DualShock4GamepadHID", "XInputControllerWindows"], probe.AddedPads);
+    }
+
+    [Fact]
+    public void FailsAPadButtonTheGameRefusesWithItsReasonAndReleasesNothing()
+    {
+        probe.ButtonRefusal = "no pad button named jump";
+        Enqueue("pad jump", "state");
+
+        var answers = runner.Tick(0);
+
+        Assert.Equal("no pad button named jump", answers[0].Reply.Error);
+        Assert.Equal(2, answers.Count);
+        Assert.Null(probe.ReleasedButton);
+    }
+
     [Theory]
     [InlineData("click")]
     [InlineData("click Menu//Play")]
@@ -290,6 +364,14 @@ public class RunnerTests
     [InlineData("screenshot .hidden")]
     [InlineData("wait seconds -1")]
     [InlineData("wait seconds soon")]
+    [InlineData("pad")]
+    [InlineData("pad selectButton 0")]
+    [InlineData("pad selectButton -1")]
+    [InlineData("pad selectButton soon")]
+    [InlineData("pad selectButton 1 2")]
+    [InlineData("pad device")]
+    [InlineData("pad device gamecube")]
+    [InlineData("pad device xbox one")]
     public void RefusesAWrongArgument(string line)
     {
         Enqueue(line);
@@ -302,6 +384,8 @@ public class RunnerTests
         Assert.Null(probe.LastUiName);
         Assert.False(probe.QuitAsked);
         Assert.Null(probe.PressedKey);
+        Assert.Empty(probe.AddedPads);
+        Assert.Null(probe.PressedButton);
     }
 
     private sealed class FakeProbe : IGameProbe
@@ -375,5 +459,31 @@ public class RunnerTests
         }
 
         public void ReleaseKey(string keyName) => ReleasedKey = keyName;
+
+        public List<string> AddedPads { get; } = [];
+
+        public string? PressedButton { get; private set; }
+
+        public string? ReleasedButton { get; private set; }
+
+        public string? ButtonRefusal { get; set; }
+
+        public IReadOnlyDictionary<string, object?> AddPad(string layout)
+        {
+            AddedPads.Add(layout);
+            return new Dictionary<string, object?> { ["layout"] = layout };
+        }
+
+        public IReadOnlyDictionary<string, object?> PressPadButton(string button)
+        {
+            if (ButtonRefusal != null)
+            {
+                throw new InvalidOperationException(ButtonRefusal);
+            }
+            PressedButton = button;
+            return new Dictionary<string, object?> { ["control"] = "/CoDriverPad/" + button };
+        }
+
+        public void ReleasePadButton(string button) => ReleasedButton = button;
     }
 }

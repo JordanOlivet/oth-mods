@@ -1,0 +1,72 @@
+# R-7 E.10a (R-18): the card's pad controls (spec 4.10, 4.11) played on OTH.CoDriver's virtual pad, checked without the user.
+# Run it with `uv run tools/game.py run tests/e2e/e10a-pad.cmd` with OTHCarStats renamed *_disabled and CogMarkerPinned false.
+# The game is driven to the garage as in e10-marker.cmd. A virtual Xbox pad is added: its first R3 tap turns the footer to the
+# pad's hints (Xbox set, the game's icons) and switches to the Driving tab, the next one back. View taps go to the next compare
+# car by id, a View hold turns the comparison off. On the live car's Performance tab an R3 hold pins the CoG marker, a second
+# hold takes the pin off. Then the pad becomes a PlayStation one and an R3 tap turns the hints to the PlayStation set. Only R3
+# and View are pressed: no button here confirms anything, and no key or button writes to the save.
+# Evidence: the replies, the captures in BepInEx/codriver/shots/, and these log lines.
+# expect-log: Card hints now for the pad \(Xbox set\)
+# expect-log: Card hints: the game's button icons found
+# expect-log: CoG marker pinned
+# expect-log: CoG marker unpinned
+# expect-log: Card hints now for the pad \(PlayStation set\)
+# expect-log: Compare car at the menu's close: '.*', comparison off, CoG marker not pinned
+wait until 120 topState StateMainMenu
+click Button - Singleplayer
+wait until 30 topState StateRegionSelectionMenu
+click RegionSelectionMenu(Clone)/Viewport/#0
+wait until 30 topState StateAreaSelectionMenu
+click AreaSelectionMenu(Clone)/Viewport/#0
+wait until 180 topState StateLobbyMenu
+# The lobby takes its input once its screen is shown.
+wait seconds 2
+key F
+wait until 60 merchant.open true
+wait seconds 3
+wait until 10 ui.OTH.GarageStatistics.Card.active true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.Tabs.Label.text Tabs
+pad device xbox
+pad rightStickButton
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.text TIP-OVER ANGLES (STATIC)
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.SwitchTab.Label.text Switch tab
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.PinCog.Hold.exists true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.CompareOff.Label.text Off
+wait seconds 1
+ui OTH.GarageStatistics.Card/Content/Footer.SwitchTab.Cap0
+screenshot e10a-xbox-hints
+pad rightStickButton
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
+pad selectButton
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Compare.Name.exists true
+wait seconds 1
+ui OTH.GarageStatistics.Card/Content/Compare.Name
+pad selectButton
+wait seconds 1
+ui OTH.GarageStatistics.Card/Content/Compare.Name
+pad selectButton 1
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Compare.Name.exists false
+key E
+wait seconds 2
+key E
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PIChange.exists true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
+# Unpinned, the marker is not made on the Performance tab.
+wait until 5 ui.OTH.GarageStatistics.CogMarker.exists false
+pad rightStickButton 1
+wait until 5 ui.OTH.GarageStatistics.CogMarker.active true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
+wait seconds 1
+screenshot e10a-pinned
+pad rightStickButton 1
+wait until 5 ui.OTH.GarageStatistics.CogMarker.active false
+pad device playstation
+pad rightStickButton
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.text TIP-OVER ANGLES (STATIC)
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.SwitchTab.Label.text Switch tab
+wait seconds 1
+ui OTH.GarageStatistics.Card/Content/Footer.SwitchTab.Cap0
+screenshot e10a-playstation-hints
+key Escape
+wait until 30 merchant.open false
+state

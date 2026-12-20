@@ -73,6 +73,12 @@ internal sealed class GameProbe : IGameProbe
 
     public void ReleaseKey(string keyName) => KeyPress.Release(keyName);
 
+    public IReadOnlyDictionary<string, object?> AddPad(string layout) => PadPress.Add(layout);
+
+    public IReadOnlyDictionary<string, object?> PressPadButton(string button) => PadPress.Press(button);
+
+    public void ReleasePadButton(string button) => PadPress.Release(button);
+
     public void StartScreenshot(string path)
     {
         File.Delete(path);
