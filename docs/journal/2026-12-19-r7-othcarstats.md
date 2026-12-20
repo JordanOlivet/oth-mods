@@ -287,7 +287,6 @@ A new session took E.6 from the handoff of 2026-12-20, never having seen the ori
 - The damage line in the game (the Blast Wagon was undamaged), a popup over the menu hiding the card (the `OnDefocus` path), the top state's back-off when `PeekState()` throws, the guard switching the mod off in the game (unit-tested only), the plain panel fallback (both backgrounds were found), the cost line outside the menu (the runs last under 300 s).
 - `Mods/OTHCarStats.dll` stays renamed `OTHCarStats.dll_disabled` through E.10: its card fails since the 2026-12-17 update anyway.
 
-
 ### Session close (2026-12-20, E.6)
 
 - Commits: `96d7796` (E.6, the card on the live car), `d0fea31` (the user's word on the car list's first highlight). On `main`: `c02ad82`, R-17 (the card's design reviewed once it reproduces OTHCarStats', the user's ask).
@@ -372,10 +371,7 @@ A new session took E.7 from the handoff of 2026-12-20, never having seen the ori
 
 ### Session close (2026-12-20, E.7a)
 
-- Commits: `e1b4288` (E.7a: ADR-016, the runner, codriver.py, F14 in e7-parts.cmd).
-
 - Commits: `71db7f4` (E.7a: ADR-016, the runner, codriver.py, F14 in e7-parts.cmd).
-
 - The skill `codriver-game-command-files` still says a failed reply does not stop a file (items 3 and 13): its text lives on `main`, where autoharness has uncommitted changes to it; to update once this branch is merged.
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of E.7a and the OTH.GarageStatistics of `c52c551`; `Mods/OTHCarStats.dll` is renamed `OTHCarStats.dll_disabled`. The game is closed.
 - Next: E.8, comparison (F7), controls and hints (F10), units (F11).
@@ -552,3 +548,24 @@ A session that never saw the original's code; OTH.CoDriver is our own code.
 - Commits: `2713b34` (the extraction), `79262d5` (the virtual pad, ADR-017, `tests/e2e/e10a-pad.cmd`), `6462fea` (this step's journal).
 - The game's `BepInEx/plugins` holds the OTH.CoDriver of `79262d5` and the OTH.GarageStatistics of `d1515a2`; its `oth.garagestatistics.cfg` has `LastCompareCarId = BlastWagon`, `CogMarkerPinned = false`. The game is closed.
 - Next: E.11.
+
+### E.11 Docs, review and PR (2026-12-20)
+
+A session that never saw the original's code, from the handoff of E.10a.
+
+#### Done
+
+- The branch rebased on `main` without a conflict (51 commits); the check passed on it. The commit hashes this journal cites from E.1 to E.10a are those from before this rebase: the commits keep their subjects.
+- README: OTH.GarageStatistics's section, with the credit to OTHCarStats (KoZi, MIT, Nexus page 95), its controls, settings and log lines; the build section says what ADR-012 changed, and that OTH.CoDriver is never shipped.
+- `CLAUDE.md`: OTH.GarageStatistics's architecture with the classes of E.7 to E.10, its hot path with the marker and E.10's measure, the end-to-end level with the virtual pad, the keyboard-only gotcha replaced (ADR-017).
+- `STATUS.md` rewritten; the roadmap's R-7, R-16 and R-18 ticked; the inventory's OTHCarStats row names its rework.
+- The `codriver-game-command-files` skill: the `pad` commands and a South press that confirms in menus (ADR-017), a failed command ending its file (ADR-016), a committed save key only behind guards that put the save back. Its text starts from the main checkout's uncommitted copy, where an automatic skill update had already added the `pad` commands and items 13 to 16; this branch commits that copy with the corrections, so the ADRs it cites land with it.
+
+#### Not verified, carried to R-9
+
+Each needs the user's verdict before the release (the process rule), closed by a play, a roadmap line, or accepted:
+
+- Multiplayer: the card reads the local player's car only; never played with the friend.
+- OTH.GarageStatistics, not reached by any save or run of this machine: a purchase's refresh and which optional hook fired (E.7); the "configured" and "live as read" fallbacks, an owned car configured from performance parts off the live car, the "effect unknown" notice (E.7); the damage line (E.6); a popup over the menu, the `PeekState()` back-off, the guard switching the mod off in the game, the plain panel fallback, the cost line outside the menu (E.6); a key or pad setting naming no control (E.8); a button held while the card appears (E.8, E.10a); the sprite and marker warnings, the marker over a live car with no garage copy (E.9, E.10).
+- Awaiting the user's eye: the CoG marker's look and E.10's departure from the spec, the marker drawn over the garage's copy of the car (captures `e10-marker.png`, `e10-lift.png`, `e10-pinned.png`). The schematic is accepted as a first draft (R-17).
+- OTH.CoDriver and `tools/game.py` (development only): `key` on a disabled keyboard, the kill branch of `stop` (E.5a); R-16's open points (its journal).

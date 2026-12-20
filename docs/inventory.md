@@ -17,7 +17,7 @@ What is installed in the game folder of this machine, where each mod comes from,
 
 | Mod | Version | Author | Source | State | Rework | License |
 |-----|---------|--------|--------|-------|--------|---------|
-| OTHCarStats | 1.0.1 | KoZi | Nexus [95](https://www.nexusmods.com/overthehill/mods/95) | broken: 2 members gone, its stats card fails | R-7 | MIT file in the archive, no public source; the page asks before a fork |
+| OTHCarStats | 1.0.1 | KoZi | Nexus [95](https://www.nexusmods.com/overthehill/mods/95) | broken: 2 members gone, its stats card fails; renamed `OTHCarStats.dll_disabled` since R-7 | R-7: OTH.GarageStatistics | MIT file in the archive, no public source; the page asks before a fork |
 | ModConfigurator | 0.9.0 | Probastian | Nexus [62](https://www.nexusmods.com/overthehill/mods/62), <https://github.com/Probastian/oth-modconfigurator> | broken: 1 member gone, its Settings tab fails | R-6 | MIT on GitHub up to 0.7.2, 0.9.0's source not public; the page asks before a fork |
 | Wet World | 0.31.2 | Winters, with code by SquidFromWish | Nexus [100](https://www.nexusmods.com/overthehill/mods/100) | broken: 2 members gone | R-5 | none; the page asks before reuse, and credit to both authors |
 | Performance Fixes | 0.3.1 | Hansenbansen | Nexus [68](https://www.nexusmods.com/overthehill/mods/68) | its remote headlight shadows patch does not install | R-8 | none; the page asks before a fork |
