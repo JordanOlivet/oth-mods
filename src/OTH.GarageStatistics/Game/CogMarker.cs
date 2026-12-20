@@ -272,12 +272,15 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
             return camera;
         }
 
+        // A new layer is searched at once: the throttle is for a search that found nothing, not for a switch.
+        bool layerChanged = layer != cameraLayer;
         camera = null;
-        if (nowSeconds < nextCameraSearch)
+        if (!layerChanged && nowSeconds < nextCameraSearch)
         {
             return null;
         }
 
+        cameraLayer = layer;
         nextCameraSearch = nowSeconds + CameraSearchSeconds;
         Camera? main = Camera.main;
         var cameras = new List<Camera>();
@@ -299,7 +302,6 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
         if (CameraChoice.Pick(candidates) is { } picked)
         {
             camera = cameras[picked];
-            cameraLayer = layer;
             log.LogInfo($"CoG marker camera: '{camera.name}' for the car's layer {layer}, among "
                 + string.Join(", ", cameras.ConvertAll(candidate => Describe(candidate, layer))));
             return camera;
