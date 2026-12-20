@@ -240,11 +240,30 @@ public class RunnerTests
         Assert.Null(probe.ReleasedKey);
         Assert.Empty(runner.Tick(10 + (Runner.KeyHoldSeconds / 2)));
 
-        var answers = runner.Tick(10 + Runner.KeyHoldSeconds);
+        Assert.Empty(runner.Tick(10 + Runner.KeyHoldSeconds));
+        Assert.Equal("F", probe.ReleasedKey);
+        var answers = runner.Tick(10 + Runner.KeyHoldSeconds + 0.016);
 
         Assert.Equal("key F|state", string.Join('|', answers.Select(answer => answer.Command.Text)));
-        Assert.Equal("F", probe.ReleasedKey);
         Assert.Equal("<Keyboard>/f", answers[0].Reply.Fields["control"]);
+    }
+
+    // The game applies a queued release at its next input update: a key pressed on the release's frame would copy the
+    // keyboard's state with the first key still down, and press it again.
+    [Fact]
+    public void AnswersAKeyOnTheTickAfterItsReleaseSoTheNextKeyWaitsAFrame()
+    {
+        Enqueue("key C", "key D");
+
+        runner.Tick(10);
+        Assert.Empty(runner.Tick(10 + Runner.KeyHoldSeconds));
+        Assert.Equal("C", probe.ReleasedKey);
+        Assert.Equal("C", probe.PressedKey);
+
+        var answers = runner.Tick(10 + Runner.KeyHoldSeconds + 0.016);
+
+        Assert.Equal("key C", answers.Single().Command.Text);
+        Assert.Equal("D", probe.PressedKey);
     }
 
     [Fact]
