@@ -57,6 +57,14 @@ public class TagReaderTests
     }
 
     [Fact]
+    public void TheTagOurModsUseHasTheFieldsThePanelReads()
+    {
+        string[] fields = [.. typeof(OTH.Settings.ModSettingTag).GetFields().Select(field => field.Name).Order()];
+
+        Assert.Equal(typeof(SettingFacts).GetProperties().Select(property => property.Name).Order(), fields);
+    }
+
+    [Fact]
     public void FindsNothingWithoutATag() => Assert.Same(SettingFacts.None, TagReader.Read(["other"], _ => { }));
 
     [Fact]
