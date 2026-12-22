@@ -1,6 +1,6 @@
 # R-6 E.8, second start: see r6-e8-1-off.cmd. "off" in the log's list is a mod its loader did not load.
 # expect-log: QuickShift.dll: QuickShift \S+ by .* loaded
-# expect-log: Settings read: .*QuickShift \d+, .*Elevation off, .*OTH.PebbleMultiplier off
+# expect-log: Settings read: .*QuickShift \d+, .*Elevation off, .*Pebble Multiplier off
 # expect-log: Elevation.dll turned on for the next start
 wait until 120 topState StateMainMenu
 wait seconds 2

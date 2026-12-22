@@ -2,7 +2,7 @@
 # Run it with `uv run tools/game.py run tests/e2e/r6-e4-settings.cmd`: game.py puts the settings back and names the files that had changed.
 # It needs both mods, Better Shadows' sun shadows above 1024 and the multiplier below its maximum.
 # expect-log: Changed Better Shadows: BetterShadows/SunShadowResolution: \d+ -> \d+
-# expect-log: Changed OTH.PebbleMultiplier: .*: \S+ -> \S+
+# expect-log: Changed Pebble Multiplier: .*: \S+ -> \S+
 wait until 120 topState StateMainMenu
 wait seconds 2
 pad device xbox
@@ -40,7 +40,7 @@ pad dpadDown
 wait seconds 0.15
 pad dpadDown
 wait seconds 0.15
-wait until 2 ui.OTH.ModSettings/Content/Mod.Name.text OTH.PebbleMultiplier
+wait until 2 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 pad dpadRight
 wait seconds 0.3
 pad dpadRight

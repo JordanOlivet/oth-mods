@@ -16,7 +16,7 @@ Multiplies every pebble gain by a whole number: x2, x3, x5... Meteorites, point 
 
 With OTH.ModSettings installed, the multiplier is also in its panel (F9); the change applies at once. It is no longer on OTH Mod Manager's MODS page, whose ON/OFF switch no longer applies to it.
 
-To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `OTH.PebbleMultiplier 0.2.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the panel changes it.
+To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the panel changes it.
 
 ## OTH.GarageStatistics
 
@@ -36,7 +36,7 @@ It is a rework of [OTHCarStats](https://www.nexusmods.com/overthehill/mods/95) b
 
 The footer of the card shows the hints of the device used last, with the game's button icons. The settings are in OTH.ModSettings' panel (F9) when it is installed, where a change applies at once, and in `BepInEx/config/oth.garagestatistics.cfg`, read at the next start: `Card.Enabled`, `Card.Units` (`Metric` or `Imperial`), `Card.CompareStockVsStock`, the keys (`Keys`, names of Unity's `Key` enumeration) and the pad buttons (`Pad`, names of Unity's `Gamepad` controls, and `HoldSeconds`, 0.5 by default). The mod writes `Remembered.LastCompareCarId` and `Remembered.CogMarkerPinned` when the menu closes.
 
-To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `OTH.GarageStatistics 0.2.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
+To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
 
 ## After a game update: what broke
 

@@ -22,7 +22,7 @@ ui OTH.ModSettings/Content/Description
 screenshot r6-e8-off
 # On the pad, a BepInEx plugin: the selection starts on its setting, the switch is above.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH.PebbleMultiplier
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 pad buttonSouth
 wait seconds 0.3
 pad dpadUp
@@ -30,16 +30,16 @@ wait seconds 0.3
 pad dpadLeft
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
 # Neither the panel nor MelonBridge has a switch.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod11
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH.ModSettings
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Mod Settings
 ui OTH.ModSettings/Content/Settings/Row0
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod6
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod7
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text MelonBridge
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row0.active false
 wait until 1 ui.OTH.ModSettings/Content/Settings/Empty.active true
 screenshot r6-e8-none
 # OTH Mod Manager off, then the 4Runner on, which needs it: the panel asks, then turns both on.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod10
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH Mod Manager
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
@@ -51,7 +51,7 @@ ui OTH.ModSettings/Content/Description
 screenshot r6-e8-needs
 key Enter
 wait until 3 ui.OTH.ModSettings/Content/Mods/Mod17/State.text activé au prochain démarrage
-wait until 1 ui.OTH.ModSettings/Content/Mods/Mod8/State.active false
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod10/State.active false
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
 # Then the other way: with the 4Runner on, turning OTH Mod Manager off asks first.
@@ -60,7 +60,7 @@ wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text 4Runner (4th gen)
 screenshot r6-e8-disabled
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Mods/Mod17/State.text activé au prochain démarrage
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod10
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH Mod Manager
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Description/Name.text Désactiver OTH Mod Manager ?

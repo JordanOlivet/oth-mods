@@ -11,7 +11,7 @@ namespace OTH.ModSettings.Game;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = ModCatalog.OwnId;
-    public const string Name = "OTH.ModSettings";
+    public const string Name = "Mod Settings";
     public const string Version = "0.1.0";
 
     public override void Load()

@@ -92,10 +92,10 @@ wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Voyage rapide
 screenshot r6-e9-4
 ui OTH.ModSettings/Content
 # Improved Engine Sounds
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod6
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Improved Engine Sounds
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Sons améliorés
-screenshot r6-e9-5
+screenshot r6-e9-6
 ui OTH.ModSettings/Content
 key Enter
 wait seconds 0.2
@@ -133,21 +133,21 @@ key DownArrow
 wait seconds 0.1
 key DownArrow
 wait seconds 0.1
-screenshot r6-e9-5-end
+screenshot r6-e9-6-end
 ui OTH.ModSettings/Content
 key Escape
 wait seconds 0.2
 # ModConfigurator
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod7
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod9
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text ModConfigurator
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Touches dans les Commandes
-screenshot r6-e9-7
+screenshot r6-e9-9
 ui OTH.ModSettings/Content
 # Over the Hill Unlimited
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod13
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Over the Hill Unlimited
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Nombre maximal de joueurs
-screenshot r6-e9-13
+screenshot r6-e9-12
 ui OTH.ModSettings/Content
 # Performance Fixes
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod14
