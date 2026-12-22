@@ -35,7 +35,34 @@ internal sealed record ModPage(string Id, string Name, string? Version, string? 
 
     /// <summary>The mods the next start runs and that cannot do without this one. Those of its own DLL go with it.</summary>
     public List<ModPage> DependentsIn(IReadOnlyList<ModPage> mods) =>
-        [.. mods.Where(other => other.StartsNext && other.File != File && other.Needs.Any(need => need == Id || need == Assembly))];
+        [.. mods.Where(other => other.StartsNext && other.File != File && other.Needs.Any(Gives))];
+
+    /// <summary>The mods that are off and that this one needs, itself or through another: each comes after those it needs.</summary>
+    public List<ModPage> MissingIn(IReadOnlyList<ModPage> mods)
+    {
+        var missing = new List<ModPage>();
+        var seen = new HashSet<ModPage>(ReferenceEqualityComparer.Instance);
+        Visit(this);
+        return missing;
+
+        void Visit(ModPage mod)
+        {
+            foreach (string need in mod.Needs)
+            {
+                // The game's assemblies are among the needs: no mod is one.
+                List<ModPage> givers = [.. mods.Where(other => other.Gives(need))];
+                if (givers.Any(giver => giver.StartsNext || giver.File == File) || givers.Find(giver => giver.File is not null) is not { } off || !seen.Add(off))
+                {
+                    continue;
+                }
+
+                Visit(off);
+                missing.Add(off);
+            }
+        }
+    }
+
+    private bool Gives(string need) => need == Id || need == Assembly;
 }
 
 /// <summary>Puts the loaded mods, their entries and the completing file together into the panel's list.</summary>

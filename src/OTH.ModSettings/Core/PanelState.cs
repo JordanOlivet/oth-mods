@@ -54,8 +54,14 @@ internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null, M
     public bool Moves => Kind == RowKind.Switch || Setting?.Moves == true;
 }
 
-/// <summary>What the panel asks before it resets several settings, or turns off a mod others need.</summary>
-internal sealed record PanelQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings, ModPage? TurnedOff = null);
+/// <summary>What the panel asks before it resets several settings, or turns a mod on or off with an effect on others.</summary>
+internal sealed record PanelQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings)
+{
+    /// <summary>The mods a yes turns on or off, in that order.</summary>
+    public IReadOnlyList<ModPage> Turned { get; init; } = [];
+
+    public bool On { get; init; }
+}
 
 /// <summary>
 /// The other uses of a setting's key, each as "owner (action)": those that fire on a screen where it does too, and those
@@ -291,9 +297,9 @@ internal sealed class PanelState
             case PanelAction.Back:
                 Question = null;
                 return new PanelEffect(true);
-            case PanelAction.Accept when question.TurnedOff is { } mod:
+            case PanelAction.Accept when question.Turned.Count > 0:
                 Question = null;
-                return Turn(mod, false);
+                return Turn(question.Turned, question.On);
             case PanelAction.Accept:
                 Question = null;
                 return Changed([.. question.Settings.Where(setting => setting.ResetToDefault())]);
@@ -398,16 +404,23 @@ internal sealed class PanelState
 
         if (!wanted && mod.DependentsIn(Mods) is { Count: > 0 } dependents)
         {
-            Question = new PanelQuestion(texts.ConfirmTurnOff(mod.Name), texts.NeededBy([.. dependents.Select(other => other.Name)]), [], mod);
+            Question = new PanelQuestion(texts.ConfirmTurnOff(mod.Name), texts.NeededBy([.. dependents.Select(other => other.Name)]), []) { Turned = [mod] };
             return new PanelEffect(true);
         }
 
-        return Turn(mod, wanted);
+        if (wanted && mod.MissingIn(Mods) is { Count: > 0 } missing)
+        {
+            Question = new PanelQuestion(texts.ConfirmTurnOn(mod.Name), texts.Needs([.. missing.Select(other => other.Name)]), []) { Turned = [.. missing, mod], On = true };
+            return new PanelEffect(true);
+        }
+
+        return Turn([mod], wanted);
     }
 
-    private PanelEffect Turn(ModPage mod, bool on)
+    // Stops at the first that fails: a mod is not turned on without what it needs.
+    private PanelEffect Turn(IReadOnlyList<ModPage> mods, bool on)
     {
-        SwitchFailed = !mod.File!.TrySetEnabled(on);
+        SwitchFailed = !mods.All(mod => mod.File!.TrySetEnabled(on));
         return new PanelEffect(true);
     }
 
