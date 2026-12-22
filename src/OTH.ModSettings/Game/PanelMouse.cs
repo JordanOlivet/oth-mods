@@ -9,13 +9,13 @@ namespace OTH.ModSettings.Game;
 internal sealed class PanelMouse
 {
     private Vector2? last;
-    private bool sliding;
+    private PanelHit? heldBar;
 
     /// <summary>The panel opened: a pointer resting on it does not change what the player left selected.</summary>
     public void Begin()
     {
         last = null;
-        sliding = false;
+        heldBar = null;
     }
 
     /// <summary>Plays this frame's mouse on the panel, one effect at a time.</summary>
@@ -43,13 +43,15 @@ internal sealed class PanelMouse
 
             PanelHit hit = view.HitAt(x, y);
             apply(state.Click(hit));
-            sliding = hit.Zone == HitZone.Value && state.Typing is null && state.SelectedRow?.Setting?.Fraction is not null;
+            heldBar = state.HoldsBar(hit) ? hit : null;
         }
         else if (!mouse.leftButton.isPressed)
         {
-            sliding = false;
+            heldBar = null;
         }
 
+        // The keyboard or the pad may have moved the selection to another bar meanwhile.
+        bool sliding = heldBar is { } bar && state.HoldsBar(bar);
         if (moved)
         {
             apply(sliding ? state.Slide(PanelGeometry.FractionAt(x)) : state.Point(view.HitAt(x, y)));

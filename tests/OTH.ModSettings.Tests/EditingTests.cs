@@ -172,6 +172,18 @@ public class EditingTests
     }
 
     [Fact]
+    public void HoldsOnlyTheBarThatWasClicked()
+    {
+        state.Click(Value(0));
+        Assert.True(state.HoldsBar(Value(0)));
+        // Below a short list, or on a heading: the bar selected before is not held.
+        state.Click(Value(12));
+        Assert.False(state.HoldsBar(Value(12)));
+        state.Click(Value(2));
+        Assert.False(state.HoldsBar(Value(2)));
+    }
+
+    [Fact]
     public void ChangesTheValueUnderTheClick()
     {
         Assert.Equal(0.3, (double)state.Click(Value(0, 0.301)).Changed!.Single().Value!, 9);

@@ -57,7 +57,7 @@ internal sealed class PluginEntry(ConfigEntryBase entry, PluginFile file, Action
 
     public IReadOnlyList<object>? AcceptedValues { get; } = ValuesOf(entry.Description.AcceptableValues);
 
-    public SettingFacts Tag { get; } = TagReader.Read(entry.Description.Tags ?? [], problem => warn($"{entry.Definition}: {problem}"));
+    public SettingFacts Tag { get; } = TagReader.Read(entry.Description.Tags ?? [], entry.SettingType, problem => warn($"{entry.Definition}: {problem}"));
 
     public ISettingsFile File => file;
 

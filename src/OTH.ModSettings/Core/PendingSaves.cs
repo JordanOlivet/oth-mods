@@ -6,7 +6,8 @@ namespace OTH.ModSettings.Core;
 
 /// <summary>
 /// The settings files changed and not written yet: each is written once its last change is a second old, so a value held
-/// on a direction does not write its file at every step, and all are when the panel closes.
+/// on a direction does not write its file at every step, and all are when the panel closes. A file that could not be written, locked by another program,
+/// is tried again then, and when the game quits.
 /// </summary>
 internal sealed class PendingSaves(Action<string, Exception> onFailure)
 {
@@ -39,6 +40,7 @@ internal sealed class PendingSaves(Action<string, Exception> onFailure)
             {
                 // The value is applied and stays so until the game quits; only the file misses it.
                 onFailure(file.Name, exception);
+                due[file] = double.PositiveInfinity;
             }
         }
     }

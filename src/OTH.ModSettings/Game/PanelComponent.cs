@@ -19,6 +19,8 @@ internal sealed class PanelFrame(PanelController controller, ManualLogSource log
     private readonly UpdateCost closed = new();
     private double nextClosedReport = ClosedReportSeconds;
 
+    public void Quit() => controller.Flush();
+
     public void Update()
     {
         double now = Time.realtimeSinceStartupAsDouble;
@@ -71,5 +73,10 @@ internal sealed class PanelComponent : MonoBehaviour
     private void Update()
     {
         Frame?.Update();
+    }
+
+    private void OnApplicationQuit()
+    {
+        Frame?.Quit();
     }
 }

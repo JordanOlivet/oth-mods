@@ -11,7 +11,7 @@ public class CatalogTests
 {
     private const string Json = """
         [
-          { "match": "Performance Fixes", "author": "Hansenbansen", "categories": ["PerfFix", "PerfFixVisual"],
+          { "match": "Performance Fixes", "author": "Someone", "categories": ["PerfFix", "PerfFixVisual"],
             "settings": { "PerfFix/Experimental": { "advanced": true }, "PerfFix/Version": { "hidden": true }, "PerfFix/Gone": { "min": 0 } } },
           { "match": "OTHMenu", "name": "Winters' menu", "author": "Winters", "categories": ["OTHMenu"] }
         ]
@@ -20,7 +20,7 @@ public class CatalogTests
     private static readonly LoadedMod[] Mods =
     [
         new("Performance Fixes", "Performance Fixes", "0.3.1", "h"),
-        new("Better Shadows", "Better Shadows", "0.10.2", "Johnathan"),
+        new("Better Shadows", "Better Shadows", "0.10.2", "Another"),
         new("oth.pebble", "OTH.Pebble", "0.2.0", null),
         new("QuickShift", "A disabled one", "0.1.0", null, Disabled: true),
     ];
@@ -40,6 +40,17 @@ public class CatalogTests
         Mods, new Dictionary<string, IReadOnlyList<IEntry>> { ["oth.pebble"] = [new FakeEntry("General/Multiplier", 2)] }, Entries,
         CompletingFile.Parse(Json), Make.English);
 
+    [Fact]
+    public void GivesNoSettingToADisabledCopyOfARunningPlugin()
+    {
+        List<ModPage> pages = ModCatalog.Build(
+            [new("oth.pebble", "Pebble", "0.2.0", null), new("oth.pebble", "Pebble", "0.1.0", null, Disabled: true)],
+            new Dictionary<string, IReadOnlyList<IEntry>> { ["oth.pebble"] = [new FakeEntry("General/Multiplier", 2)] }, [],
+            CompletingFile.Parse(Json), Make.English);
+
+        Assert.Equal([1, 0], pages.Select(page => page.Settings.Count));
+    }
+
     private static string Ids(ModPage page) => string.Join(' ', page.Settings.Select(setting => setting.Id));
 
     [Fact]
@@ -58,7 +69,7 @@ public class CatalogTests
         Assert.Equal("Unknown/Thing", Ids(pages["Unknown"]));
         Assert.Empty(pages["QuickShift"].Settings);
         Assert.True(pages["Performance Fixes"].Settings[0].Advanced);
-        Assert.Equal("Hansenbansen", pages["Performance Fixes"].Author);
+        Assert.Equal("Someone", pages["Performance Fixes"].Author);
     }
 
     [Fact]
@@ -141,6 +152,25 @@ public class PendingSavesTests
         Assert.Equal(0, file.Saves);
         saves.Tick(1.8);
         saves.Tick(5);
+        Assert.Equal(1, file.Saves);
+    }
+
+    [Fact]
+    public void TriesALockedFileAgainWhenThePanelClosesAndTheGameQuits()
+    {
+        FakeFile file = new() { Locked = true };
+        var failures = new List<string>();
+        var saves = new PendingSaves((name, _) => failures.Add(name));
+        saves.Changed(file, 0);
+        saves.Tick(2);
+        saves.Tick(3);
+        Assert.Single(failures);
+        saves.Flush();
+        Assert.Equal(2, failures.Count);
+
+        file.Locked = false;
+        saves.Flush();
+        saves.Flush();
         Assert.Equal(1, file.Saves);
     }
 

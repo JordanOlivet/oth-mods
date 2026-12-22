@@ -85,7 +85,8 @@ internal static class ModCatalog
         ILookup<string, IEntry> byOwner = categoryEntries.ToLookup(entry => OwnerOf(entry.Category, mods, completing));
         foreach (LoadedMod mod in mods)
         {
-            IEnumerable<IEntry> entries = pluginEntries.GetValueOrDefault(mod.Id, []).Concat(mod.Disabled ? [] : byOwner[mod.Id]);
+            // A disabled copy may bear the id of the one that runs, whose entries are not its own.
+            IEnumerable<IEntry> entries = mod.Disabled ? [] : pluginEntries.GetValueOrDefault(mod.Id, []).Concat(byOwner[mod.Id]);
             pages.Add(Page(mod, entries, completing, texts));
         }
 

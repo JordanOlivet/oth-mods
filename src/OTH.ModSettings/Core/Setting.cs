@@ -313,7 +313,7 @@ internal sealed class Setting
     {
         if (entry.AcceptedValues is { Count: > 0 } accepted)
         {
-            return [.. accepted.Select((value, index) => new Choice(value, Label(index, value.ToString() ?? "")))];
+            return [.. accepted.Select((value, index) => new Choice(value, Label(index, Convert.ToString(value, CultureInfo.InvariantCulture) ?? "")))];
         }
 
         if (facts.Choices is { Count: > 0 } named && (entry.ValueType == typeof(string) || IsNumber(entry.ValueType)))
@@ -356,10 +356,10 @@ internal sealed class Setting
             index == 0 || (word.Length > 1 && word.All(letter => char.IsUpper(letter) || char.IsDigit(letter))) ? word : word.ToLowerInvariant()));
     }
 
-    private static bool IsWhole(Type type) =>
+    internal static bool IsWhole(Type type) =>
         Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.UInt64;
 
-    private static bool IsNumber(Type type) => !type.IsEnum && Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
+    internal static bool IsNumber(Type type) => !type.IsEnum && Type.GetTypeCode(type) is >= TypeCode.SByte and <= TypeCode.Decimal;
 
     private static double ToDouble(object? value) => Convert.ToDouble(value, CultureInfo.InvariantCulture);
 }

@@ -68,12 +68,14 @@ internal sealed class FakeModFile(bool enabled = true) : IModFile
 
     public bool TrySetEnabled(bool enabled)
     {
-        if (!Locked)
+        // As the disk: a DLL already renamed has no file of its former name.
+        if (Locked || Enabled == enabled)
         {
-            Enabled = enabled;
+            return false;
         }
 
-        return !Locked;
+        Enabled = enabled;
+        return true;
     }
 }
 

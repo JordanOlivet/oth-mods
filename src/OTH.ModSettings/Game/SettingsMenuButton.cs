@@ -61,6 +61,11 @@ internal sealed class SettingsMenuButton(ManualLogSource log, WarnOnce warnings)
     private void Add(StateSettingsMenu menu, string text, Action onPressed)
     {
         UIButtonSelector model = Last(menu);
+        if (model.gameObject.name == ButtonName)
+        {
+            return;
+        }
+
         Transform list = model.transform.parent;
         UIButtonSelector button = UnityEngine.Object.Instantiate(model.gameObject, list).Cast<GameObject>().GetComponent<UIButtonSelector>();
         button.gameObject.name = ButtonName;

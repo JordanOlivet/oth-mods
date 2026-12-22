@@ -39,12 +39,14 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             // What was held when the panel closed is still to come up.
             tap.Keep(false);
             button.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
-            if (pressedInMenu || (toggled && GameHold.CanOpen))
+            bool wanted = pressedInMenu || (toggled && GameHold.CanOpen);
+            // Before the panel opens: a failure there must not be tried again at each frame.
+            pressedInMenu = false;
+            if (wanted)
             {
                 Open();
             }
 
-            pressedInMenu = false;
             return;
         }
 
@@ -58,7 +60,11 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         view!.HoldSelection();
         bool redraw = false;
         bool close = false;
-        if (state.Typing is { } typed)
+        if (tap.Failed && (state.Typing is not null || state.Capturing is not null))
+        {
+            Take(state.Apply(PanelAction.Back));
+        }
+        else if (state.Typing is { } typed)
         {
             List<string> pressed = tap.TakePressed();
             redraw = textKeys.Edit(typed, pressed.Contains(EraseKey), tap.IsHeld(EraseKey));
@@ -121,6 +127,9 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         }
     }
 
+    /// <summary>Writes what is not yet, as the game quits with the panel open or just closed.</summary>
+    public void Flush() => saves.Flush();
+
     private void Open()
     {
         long start = Stopwatch.GetTimestamp();
@@ -162,10 +171,17 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
     private void Close()
     {
         IsOpen = false;
-        textKeys.Listen(false);
-        KeepInput(false);
-        view!.SetVisible(false);
-        game.GiveBack();
+        try
+        {
+            textKeys.Listen(false);
+            KeepInput(false);
+            view!.SetVisible(false);
+        }
+        finally
+        {
+            game.GiveBack();
+        }
+
         saves.Flush();
         foreach ((Setting setting, string name) in changed.Where(pair => pair.Key.IsChanged))
         {
