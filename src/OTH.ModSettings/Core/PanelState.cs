@@ -51,6 +51,15 @@ internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null, M
 /// <summary>What the panel asks before it resets several settings.</summary>
 internal sealed record ResetQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings);
 
+/// <summary>
+/// The other uses of a setting's key, each as "owner (action)": those that fire on a screen where it does too, and those
+/// that never meet it.
+/// </summary>
+internal sealed record OtherUses(IReadOnlyList<string> Clashing, IReadOnlyList<string> Elsewhere)
+{
+    public static readonly OtherUses None = new([], []);
+}
+
 /// <summary>What an action did, for the caller to act on.</summary>
 internal readonly record struct PanelEffect(bool Redraw, bool Close = false, IReadOnlyList<Setting>? Changed = null);
 
@@ -197,12 +206,12 @@ internal sealed class PanelState
     /// <summary>The pad button pressed, by its name in Unity's <c>Gamepad</c>.</summary>
     public PanelEffect CaptureButton(string name) => EndCapture(setting => setting.SetText(name));
 
-    /// <summary>The other uses of a setting's key, by the mods and by the game, each as "owner: action".</summary>
-    public IReadOnlyList<string> OtherUses(Setting setting)
+    /// <summary>The other uses of a setting's key or button, by the mods and by the game.</summary>
+    public OtherUses OtherUsesOf(Setting setting)
     {
         if (UseOf(setting, "") is not { } own)
         {
-            return [];
+            return OtherUses.None;
         }
 
         IEnumerable<KeyUse> mods =
@@ -213,14 +222,18 @@ internal sealed class PanelState
             let use = UseOf(other, mod.Name)
             where use is not null
             select use;
-        return [.. mods.Concat(gameKeys).Where(own.Meets).Select(use => $"{use.Owner} ({use.Action})").Distinct()];
+        ILookup<bool, string> uses = mods.Concat(gameKeys).Where(own.Meets).ToLookup(own.SharesAPlace, use => $"{use.Owner} ({use.Action})");
+        return new OtherUses([.. uses[true].Distinct()], [.. uses[false].Distinct()]);
     }
 
     /// <summary>The mod a setting is of, also when the Keys view shows it.</summary>
     public string OwnerOf(Setting setting) => Mods.First(mod => mod.KeyOwners is null && mod.Settings.Contains(setting)).Name;
 
     private static KeyUse? UseOf(Setting setting, string owner) =>
-        setting.Keys is { } keys ? new KeyUse(owner, setting.Name, keys, !setting.TakesModifiers) : null;
+        setting.Keys is { } keys ? new KeyUse(owner, setting.Name, keys, !setting.TakesModifiers, setting.Places)
+        : setting.Kind == SettingKind.PadButton && ControlLabels.ButtonNamed(setting.Value as string) is { } button
+            ? new KeyUse(owner, setting.Name, new KeyCombination(false, false, false, button), true, setting.Places)
+        : null;
 
     private PanelEffect EndCapture(Func<Setting, bool> set)
     {

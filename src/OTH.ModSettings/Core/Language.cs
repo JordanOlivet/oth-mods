@@ -84,7 +84,9 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Game => Pick("the game", "le jeu");
 
-    public string AlsoUsedBy => Pick("Also used by", "Aussi utilisée par");
+    public string ClashesWith => Pick("Conflict with", "Conflit avec");
+
+    public string UsedElsewhere => Pick("No conflict, used on another screen by", "Pas gênant, sert sur un autre écran");
 
     public string ConfirmKeysReset(string mod) => Pick($"Reset the keys of {mod}?", $"Réinitialiser les touches de {mod} ?");
 

@@ -47,6 +47,7 @@ internal sealed class Setting
         Choices = ChoicesOf(entry, facts, texts.French);
         Kind = KindOf(entry, facts, Choices);
         CanBeEmpty = facts.CanBeEmpty == true;
+        Places = KeyPlaceNames.Parse(facts.Where);
         TakesModifiers = Kind == SettingKind.Key && (facts.Kind == "keys" || HoldsModifier(entry.Value) || HoldsModifier(entry.DefaultValue));
         Before = entry.Value;
         if (Kind == SettingKind.Number)
@@ -75,6 +76,9 @@ internal sealed class Setting
     public bool Restart { get; }
 
     public bool CanBeEmpty { get; }
+
+    /// <summary>For a key, where it does something.</summary>
+    public KeyPlaces Places { get; }
 
     public bool TakesModifiers { get; }
 

@@ -21,7 +21,7 @@ key Enter
 wait until 2 ui.OTH.ModSettings/Content/Settings/Row1/Value.text Appuie sur une touche
 screenshot r6-e7-wait
 key F9
-wait until 2 ui.OTH.ModSettings/Content/Settings/Row1/Value.text F9
+wait until 2 ui.OTH.ModSettings/Content/Settings/Row1/Value.text F9  (!)
 wait seconds 0.3
 ui OTH.ModSettings/Content/Description
 screenshot r6-e7-conflict
@@ -47,12 +47,12 @@ wait seconds 0.2
 key Enter
 wait seconds 0.3
 key DownArrow
-wait until 2 ui.OTH.ModSettings/Content/Settings/Row7/Value.text Bas
+wait until 2 ui.OTH.ModSettings/Content/Settings/Row7/Value.text Bas  (!)
 key Enter
 wait seconds 0.3
 key Escape
 wait seconds 0.3
-wait until 1 ui.OTH.ModSettings/Content/Settings/Row7/Value.text Bas
+wait until 1 ui.OTH.ModSettings/Content/Settings/Row7/Value.text Bas  (!)
 key Enter
 wait seconds 0.3
 key G

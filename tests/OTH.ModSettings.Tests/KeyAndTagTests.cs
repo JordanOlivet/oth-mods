@@ -32,6 +32,7 @@ public class TagReaderTests
         public double Min = double.NaN;
         public double Max = double.NaN;
         public string[]? Choices;
+        public string[]? Where;
         public int Kind;
 #pragma warning restore CA1051, CS0649
     }
@@ -40,7 +41,7 @@ public class TagReaderTests
     public void ReadsTheFieldsByNameAndReportsAWrongType()
     {
         var warnings = new List<string>();
-        var tag = new ModSettingTag { NameFr = "Taille", Advanced = true, Max = 3, Choices = ["a"], Kind = 4 };
+        var tag = new ModSettingTag { NameFr = "Taille", Advanced = true, Max = 3, Choices = ["a"], Where = ["map"], Kind = 4 };
 
         SettingFacts facts = TagReader.Read(["other", null, tag], warnings.Add);
 
@@ -49,6 +50,7 @@ public class TagReaderTests
         Assert.Null(facts.Min);
         Assert.Equal(3, facts.Max);
         Assert.Equal(["a"], facts.Choices);
+        Assert.Equal(["map"], facts.Where);
         Assert.Null(facts.Kind);
         Assert.Null(facts.Hidden);
         Assert.Contains("Kind is a Int32", Assert.Single(warnings));
@@ -61,7 +63,7 @@ public class TagReaderTests
     public void LetsTheModWinOverTheCompletingFileWithItsTranslationsKeptTogether()
     {
         var mod = new SettingFacts { Name = "Size", Choices = ["a", "b"] };
-        var file = new SettingFacts { Name = "Taille?", NameFr = "Longueur", Choices = ["x"], ChoicesFr = ["y"], Min = 1 };
+        var file = new SettingFacts { Name = "Taille?", NameFr = "Longueur", Choices = ["x"], ChoicesFr = ["y"], Where = ["garage"], Min = 1 };
 
         SettingFacts facts = mod.CompletedBy(file);
 
@@ -70,5 +72,6 @@ public class TagReaderTests
         Assert.Equal(["a", "b"], facts.Choices);
         Assert.Null(facts.ChoicesFr);
         Assert.Equal(1, facts.Min);
+        Assert.Equal(["garage"], facts.Where);
     }
 }

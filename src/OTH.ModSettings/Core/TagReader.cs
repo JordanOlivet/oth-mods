@@ -26,6 +26,7 @@ internal static class TagReader
             DescriptionFr = Text("DescriptionFr"),
             SectionFr = Text("SectionFr"),
             Kind = Text("Kind"),
+            Where = Field("Where") is string[] places ? places : null,
             CanBeEmpty = Flag("CanBeEmpty"),
             Advanced = Flag("Advanced"),
             Hidden = Flag("Hidden"),

@@ -104,7 +104,6 @@ internal sealed class PanelView
         descriptionNote = Widgets.Label("Note", box, 28, DescriptionHeight - 36, PanelGeometry.SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
         descriptionNote.color = Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
         conflict = Widgets.Label("Conflict", box, 28, DescriptionHeight - 62, PanelGeometry.SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
-        conflict.color = PanelStyle.Selected;
         hints = new HintBar(area, PanelGeometry.SettingsX + PanelGeometry.SettingsWidth, PanelGeometry.Top + (PanelGeometry.ModSlots * PanelGeometry.RowPitch) + 16, style, warnings);
         modScroll = new ScrollMark(mods, PanelGeometry.ModsWidth + 4, (PanelGeometry.ModSlots * PanelGeometry.RowPitch) - 2);
         rowScroll = new ScrollMark(settings, PanelGeometry.SettingsWidth + 6, (PanelGeometry.SettingSlots * PanelGeometry.RowPitch) - 2);
@@ -165,7 +164,8 @@ internal sealed class PanelView
             if (index < state.Rows.Count)
             {
                 bool selected = index == state.RowIndex && state.Column == PanelColumn.Settings;
-                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null);
+                bool clashes = state.Rows[index].Setting is { IsKey: true } key && state.OtherUsesOf(key).Clashing.Count > 0;
+                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null, clashes);
             }
             else
             {
@@ -201,16 +201,24 @@ internal sealed class PanelView
         state.Typing?.Shown(TypedCharacters)
         ?? (state.Capturing is not { } waiting ? null : waiting.Kind == SettingKind.PadButton ? texts.PressAButton : texts.PressAKey);
 
+    private void ShowOtherUses(OtherUses uses, Texts texts)
+    {
+        bool clash = uses.Clashing.Count > 0;
+        IReadOnlyList<string> named = clash ? uses.Clashing : uses.Elsewhere;
+        conflict.color = clash ? PanelStyle.Clash : Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
+        conflict.text = named.Count == 0
+            ? ""
+            : $"{(clash ? texts.ClashesWith : texts.UsedElsewhere)}{(texts.French ? " : " : ": ")}{string.Join(", ", named.Take(UsesNamed))}"
+                + (named.Count > UsesNamed ? $" (+{named.Count - UsesNamed})" : "");
+    }
+
     private void Describe(PanelState state, Texts texts)
     {
         Row? row = state.Column == PanelColumn.Settings ? state.SelectedRow : null;
         Setting? setting = row?.Setting;
         descriptionName.text = row?.Text ?? "";
         description.text = setting?.Description ?? "";
-        IReadOnlyList<string> otherUses = setting is null ? [] : state.OtherUses(setting);
-        conflict.text = otherUses.Count == 0
-            ? ""
-            : Labelled(texts.AlsoUsedBy, string.Join(", ", otherUses.Take(UsesNamed)) + (otherUses.Count > UsesNamed ? $" (+{otherUses.Count - UsesNamed})" : ""));
+        ShowOtherUses(setting is null ? OtherUses.None : state.OtherUsesOf(setting), texts);
         if (state.Capturing is { } waiting)
         {
             descriptionNote.text = waiting.TakesModifiers ? texts.WithModifiers : "";

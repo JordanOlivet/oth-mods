@@ -6,7 +6,7 @@ The players' MelonLoader mods declare no bound, no choice and no key kind: these
 
 ## Decision
 
-- `src/OTH.ModSettings/Core/mods.json`, embedded in the DLL, completes the mods we play with: per mod its author and its categories, per setting its name, French name, kind, bounds, step, choices, and whether it is hidden, advanced, or needs a restart.
+- `src/OTH.ModSettings/Core/mods.json`, embedded in the DLL, completes the mods we play with: per mod its author and its categories, per setting its name, French name, kind, where its key works, bounds, step, choices, and whether it is hidden, advanced, or needs a restart.
 - It never holds a description of a third-party mod, translated or not: their pages ask before reuse. The menu shows the description the mod gives at run time.
 - When the mod declares something itself, the mod wins.
 - A category no mod claims is an entry of its own in the list.

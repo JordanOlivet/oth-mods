@@ -68,11 +68,14 @@ internal sealed record KeyCombination(bool Ctrl, bool Shift, bool Alt, string Ke
 
 /// <summary>
 /// A use of a key: by a mod's setting or by an action of the game. One that knows a single key only fires whatever the
-/// modifiers held with it.
+/// modifiers held with it. A pad button is named in <paramref name="Keys"/> as Unity's <c>Gamepad</c> names it: no key has such a name.
 /// </summary>
-internal sealed record KeyUse(string Owner, string Action, KeyCombination Keys, bool IgnoresModifiers)
+internal sealed record KeyUse(string Owner, string Action, KeyCombination Keys, bool IgnoresModifiers, KeyPlaces Places = KeyPlaces.Everywhere)
 {
-    /// <summary>Whether one press can fire both.</summary>
+    /// <summary>Whether they fire on the same screen.</summary>
+    public bool SharesAPlace(KeyUse other) => (Places & other.Places) != KeyPlaces.None;
+
+    /// <summary>Whether one press fires both, on whichever screens.</summary>
     public bool Meets(KeyUse other) =>
         Keys.Key == other.Keys.Key && (Keys == other.Keys || (IgnoresModifiers && !Keys.HasModifier) || (other.IgnoresModifiers && !other.Keys.HasModifier));
 }

@@ -20,6 +20,9 @@ internal sealed class ModSettingTag
     /// <summary>For a text: <c>key</c>, <c>keys</c> (a key that may hold modifiers) or <c>button</c>.</summary>
     public string? Kind;
 
+    /// <summary>For a key or a button, where it does something: <c>driving</c>, <c>map</c>, <c>garage</c> (the mechanic menu), <c>menus</c>, <c>photo</c>. Null: everywhere.</summary>
+    public string[]? Where;
+
     /// <summary>The mod understands an empty text as "no key".</summary>
     public bool CanBeEmpty;
     public bool Advanced;

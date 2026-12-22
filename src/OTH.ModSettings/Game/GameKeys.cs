@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.Controls;
 
 namespace OTH.ModSettings.Game;
 
-/// <summary>The keyboard keys the game's own actions use, as the player bound them, to name them in a conflict.</summary>
+/// <summary>The keys and pad buttons the game's own actions use, as the player bound them, to name them in a conflict.</summary>
 internal static class GameKeys
 {
     public static List<KeyUse> Read(Texts texts, WarnOnce warnings)
@@ -22,15 +22,7 @@ internal static class GameKeys
                 var actions = map.actions;
                 for (int index = 0; index < actions.Count; index++)
                 {
-                    InputAction action = actions[index];
-                    var controls = action.controls;
-                    for (int control = 0; control < controls.Count; control++)
-                    {
-                        if (controls[control].TryCast<KeyControl>() is { } key && ControlCapture.NameOf(key.keyCode) is { } name)
-                        {
-                            uses.Add(new KeyUse(texts.Game, $"{map.name}/{action.name}", new KeyCombination(false, false, false, name), true));
-                        }
-                    }
+                    Add(uses, texts.Game, map.name, actions[index]);
                 }
             }
         }
@@ -41,5 +33,40 @@ internal static class GameKeys
         }
 
         return [.. uses.Distinct()];
+    }
+
+    private static void Add(List<KeyUse> uses, string owner, string map, InputAction action)
+    {
+        bool ctrl = false, shift = false, alt = false;
+        var names = new List<string>();
+        var bindings = action.bindings;
+        for (int index = 0; index < bindings.Count; index++)
+        {
+            InputBinding binding = bindings[index];
+            string path = binding.effectivePath ?? "";
+            if (binding.isPartOfComposite && binding.name.StartsWith("modifier", StringComparison.OrdinalIgnoreCase))
+            {
+                ctrl |= path.Contains("ctrl", StringComparison.OrdinalIgnoreCase);
+                shift |= path.Contains("shift", StringComparison.OrdinalIgnoreCase);
+                alt |= path.Contains("alt", StringComparison.OrdinalIgnoreCase);
+            }
+
+            // By the path: the buttons are known without a pad connected.
+            names.AddRange(ControlLabels.ButtonsOfPath(path));
+        }
+
+        // By the controls: a path can name a key by what the player's layout prints on it.
+        var controls = action.controls;
+        for (int index = 0; index < controls.Count; index++)
+        {
+            if (controls[index].TryCast<KeyControl>() is { } key && InputTap.NameOf(key.keyCode) is { } name)
+            {
+                names.Add(name);
+            }
+        }
+
+        KeyPlaces places = KeyPlaceNames.OfGame(map, action.name);
+        uses.AddRange(names.Select(name => new KeyUse(
+            owner, $"{map}/{action.name}", new KeyCombination(ctrl, shift, alt, name), !(ctrl || shift || alt), places)));
     }
 }

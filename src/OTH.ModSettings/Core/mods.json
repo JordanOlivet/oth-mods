@@ -1,10 +1,16 @@
 [
   {"match": "oth.modsettings", "author": "JordanOlivet"},
   {"match": "oth.pebblemultiplier", "author": "JordanOlivet"},
-  {"match": "oth.garagestatistics", "author": "JordanOlivet", "categories": ["Pad"],
+  {"match": "oth.garagestatistics", "author": "JordanOlivet", "categories": ["Keys", "Pad"],
     "settings": {
-      "Pad/PadTab": {"kind": "button"},
-      "Pad/PadCompare": {"kind": "button"}
+      "Keys/KeyTabPerformance": {"where": ["garage"]},
+      "Keys/KeyTabDriving": {"where": ["garage"]},
+      "Keys/KeyCompare": {"where": ["garage"]},
+      "Keys/KeyComparePrev": {"where": ["garage"]},
+      "Keys/KeyCompareNext": {"where": ["garage"]},
+      "Keys/KeyCogMarker": {"where": ["garage"]},
+      "Pad/PadTab": {"kind": "button", "where": ["garage"]},
+      "Pad/PadCompare": {"kind": "button", "where": ["garage"]}
     }},
   {"match": "oth.codriver", "author": "JordanOlivet"},
   {"match": "melonbridge", "author": "JordanOlivet"},
@@ -48,7 +54,7 @@
     }},
   {"match": "Fast Travel", "author": "Winters", "categories": ["FastTravel"],
     "settings": {
-      "FastTravel/Key": {"kind": "key"},
+      "FastTravel/Key": {"kind": "key", "where": ["map"]},
       "FastTravel/RequiredCompletion": {"min": 0, "max": 100, "step": 5},
       "FastTravel/RequiredUncovered": {"min": 0, "max": 100, "step": 5},
       "FastTravel/DetailedLog": {"advanced": true}
