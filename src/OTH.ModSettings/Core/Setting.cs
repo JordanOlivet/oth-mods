@@ -32,6 +32,9 @@ internal sealed class Setting
     private readonly IEntry entry;
     private readonly Texts texts;
 
+    // A number may have one bound only: a distance starts at 0, whatever its mod accepts at most.
+    private readonly (double Min, double Max) limits;
+
     public Setting(IEntry entry, SettingFacts completing, Texts texts)
     {
         this.entry = entry;
@@ -52,7 +55,10 @@ internal sealed class Setting
         Before = entry.Value;
         if (Kind == SettingKind.Number)
         {
-            Range = entry.Range ?? (facts.Min is { } min && facts.Max is { } max && min < max ? (min, max) : null);
+            (double Min, double Max) said = (facts.Min ?? double.NegativeInfinity, facts.Max ?? double.PositiveInfinity);
+            // A tag is another author's: bounds the wrong way round bound nothing.
+            limits = entry.Range ?? (said.Min < said.Max ? said : (double.NegativeInfinity, double.PositiveInfinity));
+            Range = double.IsFinite(limits.Max - limits.Min) ? limits : null;
             Step = facts.Step ?? NumberSteps.For(IsWhole(entry.ValueType), Range, ToDouble(entry.DefaultValue));
         }
     }
@@ -84,6 +90,7 @@ internal sealed class Setting
 
     public IReadOnlyList<Choice> Choices { get; }
 
+    /// <summary>The bounds of a number that has both, for its bar.</summary>
     public (double Min, double Max)? Range { get; }
 
     public double Step { get; }
@@ -133,7 +140,7 @@ internal sealed class Setting
                 return entry.Value is true != direction > 0;
             case SettingKind.Number:
                 double value = ToDouble(entry.Value);
-                return Range is not { } range || (direction > 0 ? value < range.Max : value > range.Min);
+                return direction > 0 ? value < limits.Max : value > limits.Min;
             case SettingKind.Choice:
                 int index = ChoiceIndex(entry.Value);
                 return index < 0 || (direction > 0 ? index < Choices.Count - 1 : index > 0);
@@ -150,7 +157,7 @@ internal sealed class Setting
             case SettingKind.Toggle:
                 return Set(direction > 0);
             case SettingKind.Number:
-                return SetNumber(NumberSteps.Move(ToDouble(entry.Value), direction, Step, Range));
+                return SetNumber(NumberSteps.Move(ToDouble(entry.Value), direction, Step, limits));
             case SettingKind.Choice:
                 int current = ChoiceIndex(entry.Value);
                 // A value outside the list, written by hand in the file, goes to an end of it.
@@ -172,7 +179,7 @@ internal sealed class Setting
     /// <summary>Sets a number, kept in the bounds and in the entry's own type.</summary>
     public bool SetNumber(double value)
     {
-        double kept = NumberSteps.Clamp(value, Range);
+        double kept = NumberSteps.Clamp(value, limits);
         if (IsWhole(entry.ValueType))
         {
             kept = Math.Round(kept);

@@ -94,6 +94,7 @@ public class SettingTests
         Assert.Equal((1.0, 5.0), Make.Setting(new FakeEntry("M/Size", 2f) { Range = (1, 5) }, facts).Range);
         Assert.Equal((0.0, 100.0), Make.Setting(new FakeEntry("M/Size", 2f), facts).Range);
         Assert.Null(Make.Setting(new FakeEntry("M/Size", 2f)).Range);
+        Assert.Null(Make.Setting(new FakeEntry("M/Size", 2f), new SettingFacts { Min = 5, Max = 1 }).Range);
     }
 
     [Fact]
@@ -193,4 +194,30 @@ public class SettingTests
     [Fact]
     public void ShowsAnEmptyKeyAsNone() =>
         Assert.Equal("Aucune", Make.Setting(new FakeEntry("M/ToggleKey", "") { DefaultValue = "F2" }, texts: Make.French).ValueText);
+
+    [Fact]
+    public void StopsAtItsOnlyBoundAndHasNoBar()
+    {
+        var entry = new FakeEntry("M/Distance", 5f);
+        Setting distance = Make.Setting(entry, new SettingFacts { Min = 0, Step = 5 });
+
+        Assert.Null(distance.Range);
+        Assert.Null(distance.Fraction);
+        Assert.True(distance.Move(-1));
+        Assert.False(distance.CanMove(-1));
+        Assert.False(distance.Move(-1));
+        Assert.False(distance.SetNumber(-3));
+        Assert.Equal(0f, entry.Value);
+        Assert.True(distance.CanMove(1));
+        Assert.True(distance.SetNumber(100000));
+    }
+
+    [Fact]
+    public void IgnoresBoundsTheWrongWayRound()
+    {
+        Setting size = Make.Setting(new FakeEntry("M/Size", 2f), new SettingFacts { Min = 5, Max = 1, Step = 1 });
+
+        Assert.True(size.Move(1));
+        Assert.Equal(3f, size.Value);
+    }
 }
