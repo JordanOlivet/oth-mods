@@ -2,6 +2,8 @@ using System;
 using BepInEx.Logging;
 using FunCore.Managers;
 using OTH.GarageStatistics.Core;
+using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace OTH.GarageStatistics.Game;
 
@@ -23,6 +25,7 @@ internal sealed class CardController(
     private bool wasTop;
     private double topCheckBlockedUntil;
     private UIMerchantButtonSelector? highlighted;
+    private bool highlightLost;
     private IntPtr pendingMenu;
     private UIMerchantButtonSelector? pendingHighlight;
     private bool partChanged;
@@ -92,6 +95,7 @@ internal sealed class CardController(
         if (IsTracked(changed))
         {
             highlighted = button;
+            highlightLost = false;
             dirty = true;
         }
         else if (menu is null)
@@ -106,8 +110,8 @@ internal sealed class CardController(
     {
         if (IsTracked(changed) && highlighted is not null && highlighted.Pointer == button.Pointer)
         {
-            highlighted = null;
-            dirty = true;
+            // Where the selection goes is known once the event system is done: the next frame tells.
+            highlightLost = true;
         }
         else if (pendingMenu == changed.Pointer && pendingHighlight?.Pointer == button.Pointer)
         {
@@ -146,6 +150,13 @@ internal sealed class CardController(
         }
 
         contextSeen = true;
+        if (highlightLost && !SelectionIsOutside(context))
+        {
+            highlightLost = false;
+            highlighted = null;
+            dirty = true;
+        }
+
         bool top = IsTop(nowSeconds);
         if (top && !wasTop)
         {
@@ -226,11 +237,20 @@ internal sealed class CardController(
             // The visit is forgotten even when writing the settings throws: the guard then turns the mod off.
             menu = null;
             highlighted = null;
-            contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
+            highlightLost = contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
             partRefreshUntil = 0;
             retryAt = null;
             lastShown = "";
         }
+    }
+
+    // A panel drawn over the menu, such as OTH.ModSettings', takes the selection and gives it back when it closes: the card
+    // stays meanwhile on what the player had highlighted.
+    private static bool SelectionIsOutside(ContextUIMerchantMenu context)
+    {
+        EventSystem? events = EventSystem.current;
+        GameObject? selected = events == null ? null : events.currentSelectedGameObject;
+        return selected != null && !selected.transform.IsChildOf(context.transform);
     }
 
     private void Rebuild(ContextUIMerchantMenu context, double nowSeconds)
