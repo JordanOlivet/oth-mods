@@ -71,6 +71,9 @@ internal sealed class PanelState
     /// <summary>The selected row of the settings list, -1 when the mod has none.</summary>
     public int RowIndex { get; private set; } = -1;
 
+    /// <summary>The mod under the mouse, only lit until it is clicked; -1 when there is none.</summary>
+    public int HoveredMod { get; private set; } = -1;
+
     /// <summary>The value being typed: every other action waits until it is kept or dropped.</summary>
     public TypedText? Typing { get; private set; }
 
@@ -90,6 +93,7 @@ internal sealed class PanelState
         texts = panelTexts;
         Typing = null;
         ConfirmsReset = false;
+        HoveredMod = -1;
         Mods = mods;
         int known = mods.ToList().FindIndex(mod => mod.Id == modId);
         SelectMod(Math.Max(0, known));
@@ -105,13 +109,20 @@ internal sealed class PanelState
         : Column == PanelColumn.Mods ? InMods(action)
         : InSettings(action);
 
-    /// <summary>The mouse moved over a setting: it is selected. A mod waits for a click, or crossing the list would change it.</summary>
+    /// <summary>The mouse moved over a setting: it is selected. A mod is only lit until a click, or crossing the list would change it.</summary>
     public PanelEffect Point(PanelHit hit)
     {
-        if (Typing is not null || ConfirmsReset || hit.Zone is HitZone.None or HitZone.Mod || !CanSelect(hit.Index)
-            || (Column == PanelColumn.Settings && RowIndex == hit.Index))
+        if (Typing is not null || ConfirmsReset)
         {
             return default;
+        }
+
+        int hovered = hit.Zone == HitZone.Mod && hit.Index < Mods.Count ? hit.Index : -1;
+        bool lit = hovered != HoveredMod;
+        HoveredMod = hovered;
+        if (hit.Zone is HitZone.None or HitZone.Mod || !CanSelect(hit.Index) || (Column == PanelColumn.Settings && RowIndex == hit.Index))
+        {
+            return new PanelEffect(lit);
         }
 
         Column = PanelColumn.Settings;

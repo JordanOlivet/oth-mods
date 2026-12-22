@@ -76,7 +76,9 @@ internal sealed class GameProbe : IGameProbe
 
     public IReadOnlyDictionary<string, object?> TypeText(string text) => KeyPress.Type(text);
 
-    public IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across) => MousePress.Press(path, across);
+    public IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across) => MousePress.Press(path, across, 1f);
+
+    public IReadOnlyDictionary<string, object?> MoveMouse(UiPath path) => MousePress.Press(path, 0.5, 0f);
 
     public void ReleaseMouse() => MousePress.Release();
 
