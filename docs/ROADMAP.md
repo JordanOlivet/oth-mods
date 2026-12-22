@@ -4,8 +4,8 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.2.0
 
-- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; steps E.1 to E.9 of its plan written on the branch `r6-modsettings`, E.10 and E.11 remain
-- [ ] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); done with R-6's step E.10
+- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; steps E.1 to E.10 of its plan written on the branch `r6-modsettings`, E.11 remains
+- [~] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); written with R-6's step E.10 on its branch, the merge remains
 
 ## v0.2.1
 
