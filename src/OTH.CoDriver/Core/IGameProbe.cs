@@ -46,6 +46,12 @@ internal interface IGameProbe
     void ReleaseKey(string keyName);
 
     /// <summary>
+    /// Queues the characters in the game's input as text typed at the keyboard, and gives the fields of the
+    /// <c>type</c> reply: the count of <c>characters</c>. No key is pressed: only what listens to text hears it.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> TypeText(string text);
+
+    /// <summary>
     /// Adds a virtual pad of that Input System layout to the game's input, in place of the one added before, and
     /// gives the fields of the <c>pad device</c> reply: its <c>device</c> path, <c>layout</c> and <c>type</c>.
     /// </summary>

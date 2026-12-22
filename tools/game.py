@@ -10,10 +10,13 @@ focus (ADR-015). Steam must be running: the game still talks to it.
     uv run tools/game.py launch                       # back up the save, start the game, wait until OTH.CoDriver answers
     uv run tools/game.py stop                         # quit through OTH.CoDriver, kill the game if it does not end
     uv run tools/game.py run tests/e2e/<step>.cmd     # launch, send the file, stop, check its expected log lines
-    uv run tools/game.py backup                       # back up the save alone
+    uv run tools/game.py run <file> --keep-settings   # the same, and leave the mods' settings as the run set them
+    uv run tools/game.py backup                       # back up the save and the mods' settings alone
 
 A command file may hold `# expect-log: <regex>` lines: after the game closed, each regex must match a line of
-BepInEx/LogOutput.log, or the run fails. Before each launch the save and the settings are zipped to
+BepInEx/LogOutput.log, or the run fails. The mods' settings (BepInEx/config, UserData/*.cfg) are zipped to
+%LOCALAPPDATA%/oth-mods/settings-backups before each launch, and a run puts them back once the game closed.
+Before each launch the save and the game's settings are zipped to
 %LOCALAPPDATA%/oth-mods/save-backups; the 10 newest are kept. To roll back, close the game and unzip one over
 %USERPROFILE%/AppData/LocalLow/Funselektor/over the hill/Steam.
 
@@ -47,6 +50,7 @@ SAVE_ROOT = Path(os.environ["USERPROFILE"]) / "AppData" / "LocalLow" / "Funselek
 # Screenshots (hundreds of MB) is left out: a run cannot break it.
 SAVE_FOLDERS = ("Saves", "Settings")
 BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "save-backups"
+SETTINGS_BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "settings-backups"
 BACKUPS_KEPT = 10
 # BepInEx loads its plugins, then the game shows its menu: the mod reads its inbox from its load on.
 READY_SECONDS = 180
@@ -114,10 +118,45 @@ def backup() -> Path:
         target.unlink()
         raise SystemExit(f"game: nothing to back up under {SAVE_ROOT}")
     print(f"game: save backed up to {target} ({files} files, {target.stat().st_size / 1e6:.1f} MB)")
-    for old in sorted(BACKUP_FOLDER.glob("*.zip"))[:-BACKUPS_KEPT]:
+    prune(BACKUP_FOLDER)
+    return target
+
+
+def prune(folder: Path) -> None:
+    for old in sorted(folder.glob("*.zip"))[:-BACKUPS_KEPT]:
         old.unlink()
         print(f"game: removed the old backup {old.name}, {BACKUPS_KEPT} newest kept")
+
+
+def settings_files() -> list[Path]:
+    folder = game_folder()
+    found = [*(folder / "BepInEx" / "config").rglob("*"), *(folder / "UserData").glob("*.cfg")]
+    return sorted(path for path in found if path.is_file())
+
+
+def backup_settings() -> Path:
+    SETTINGS_BACKUP_FOLDER.mkdir(parents=True, exist_ok=True)
+    target = SETTINGS_BACKUP_FOLDER / (time.strftime("%Y%m%d-%H%M%S") + ".zip")
+    files = settings_files()
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            archive.write(path, path.relative_to(game_folder()).as_posix())
+    print(f"game: mods' settings backed up to {target} ({len(files)} files)")
+    prune(SETTINGS_BACKUP_FOLDER)
     return target
+
+
+def restore_settings(source: Path) -> None:
+    """Puts back the files the backup holds whose content changed. A file made since then stays."""
+    restored = []
+    with zipfile.ZipFile(source) as archive:
+        for name in archive.namelist():
+            path = game_folder() / name
+            before = archive.read(name)
+            if not path.is_file() or path.read_bytes() != before:
+                path.write_bytes(before)
+                restored.append(name)
+    print(f"game: mods' settings put back: {', '.join(restored) or 'none had changed'}")
 
 
 def launch() -> int:
@@ -210,7 +249,20 @@ def check_log(patterns: list[str]) -> int:
     return 1 if missing else 0
 
 
-def run(file: Path, timeout: float) -> int:
+def run(file: Path, timeout: float, keep_settings: bool) -> int:
+    settings = backup_settings()
+    try:
+        return play(file, timeout)
+    finally:
+        if keep_settings:
+            print("game: mods' settings left as the run set them")
+        elif running():
+            print(f"game: the game still runs: the mods' settings are not put back; they are in {settings}")
+        else:
+            restore_settings(settings)
+
+
+def play(file: Path, timeout: float) -> int:
     lines = file.read_text(encoding="utf-8").splitlines()
     code, game = start()
     if game is None:
@@ -239,18 +291,24 @@ def main() -> int:
     parser.add_argument("action", choices=["launch", "stop", "run", "backup"])
     parser.add_argument("file", nargs="?", type=Path, help="the command file of run")
     parser.add_argument("--timeout", type=float, default=300, help="seconds run waits for the file's replies")
+    parser.add_argument("--keep-settings", action="store_true",
+                        help="run does not put the mods' settings back: for a check over two starts")
     arguments = parser.parse_args()
     if arguments.action == "run":
         if arguments.file is None:
             parser.error("run takes a command file")
-        return run(arguments.file, arguments.timeout)
+        return run(arguments.file, arguments.timeout, arguments.keep_settings)
     if arguments.action == "backup":
         if running():
             print("game: the game is running and may be writing its save: stop it before a backup")
             return 2
         backup()
+        backup_settings()
         return 0
-    return launch() if arguments.action == "launch" else stop()
+    if arguments.action == "launch":
+        backup_settings()
+        return launch()
+    return stop()
 
 
 if __name__ == "__main__":

@@ -267,6 +267,26 @@ public class RunnerTests
     }
 
     [Fact]
+    public void TypesTheWholeTextAfterTheVerb()
+    {
+        Enqueue("type Hello 0.5");
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.Equal("Hello 0.5", probe.Typed);
+    }
+
+    [Fact]
+    public void FailsATypeWithoutText()
+    {
+        Enqueue("type");
+
+        Assert.Equal("unknown command or wrong use: type", runner.Tick(0).Single().Reply.Error);
+        Assert.Null(probe.Typed);
+    }
+
+    [Fact]
     public void FailsAKeyTheGameRefusesWithItsReasonAndReleasesNothing()
     {
         probe.KeyRefusal = "no key named Foo";
@@ -462,6 +482,14 @@ public class RunnerTests
         }
 
         public void ReleaseKey(string keyName) => ReleasedKey = keyName;
+
+        public string? Typed { get; private set; }
+
+        public IReadOnlyDictionary<string, object?> TypeText(string text)
+        {
+            Typed = text;
+            return new Dictionary<string, object?> { ["characters"] = text.Length };
+        }
 
         public List<string> AddedPads { get; } = [];
 
