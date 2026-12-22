@@ -1,6 +1,7 @@
 # v0.2.0: the panel in an English game: its own texts, and the mods' English names on the pages of the players' mods.
 # Run it alone with `uv run tools/game.py run tests/e2e/v020-english.cmd`. It needs the game in French, five steps after English in the
 # game's language list; the file puts French back at its end, and game.py the game's settings.
+# The names are read in the replies and the captures. It needs ModConfigurator on, which counts in the list's lines.
 wait until 120 topState StateMainMenu
 wait seconds 2
 click Button - Settings
