@@ -10,12 +10,13 @@ focus (ADR-015). Steam must be running: the game still talks to it.
     uv run tools/game.py launch                       # back up the save, start the game, wait until OTH.CoDriver answers
     uv run tools/game.py stop                         # quit through OTH.CoDriver, kill the game if it does not end
     uv run tools/game.py run tests/e2e/<step>.cmd     # launch, send the file, stop, check its expected log lines
-    uv run tools/game.py run <file> --keep-settings   # the same, and leave the mods' settings as the run set them
+    uv run tools/game.py run <file> <file>            # the same, one start of the game per file, on what the last one left
     uv run tools/game.py backup                       # back up the save and the mods' settings alone
 
 A command file may hold `# expect-log: <regex>` lines: after the game closed, each regex must match a line of
 BepInEx/LogOutput.log, or the run fails. The mods' settings (BepInEx/config, UserData/*.cfg) are zipped to
-%LOCALAPPDATA%/oth-mods/settings-backups before each launch, and a run puts them back once the game closed.
+%LOCALAPPDATA%/oth-mods/settings-backups before each launch, and a run puts them back once the game closed, as
+it does the names of the mods' DLLs, which OTH.ModSettings changes to turn a mod on or off.
 Before each launch the save and the game's settings are zipped to
 %LOCALAPPDATA%/oth-mods/save-backups; the 10 newest are kept. To roll back, close the game and unzip one over
 %USERPROFILE%/AppData/LocalLow/Funselektor/over the hill/Steam.
@@ -52,6 +53,8 @@ SAVE_FOLDERS = ("Saves", "Settings")
 BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "save-backups"
 SETTINGS_BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "settings-backups"
 BACKUPS_KEPT = 10
+# What turns a mod off: its loader passes over the DLL.
+DISABLED_SUFFIX = "_disabled"
 # BepInEx loads its plugins, then the game shows its menu: the mod reads its inbox from its load on.
 READY_SECONDS = 180
 QUIT_ANSWER_SECONDS = 15
@@ -159,6 +162,31 @@ def restore_settings(source: Path) -> None:
     print(f"game: mods' settings put back: {', '.join(restored) or 'none had changed'}")
 
 
+def mod_files() -> set[Path]:
+    """The mods' DLLs, on and off."""
+    folder = game_folder()
+    found = [*(folder / "BepInEx" / "plugins").rglob("*.dll*"), *(folder / "Mods").glob("*.dll*")]
+    return {path for path in found if path.name.lower().endswith((".dll", ".dll" + DISABLED_SUFFIX))}
+
+
+def other_name(path: Path) -> Path:
+    name = path.name
+    return path.with_name(name.removesuffix(DISABLED_SUFFIX) if name.endswith(DISABLED_SUFFIX) else name + DISABLED_SUFFIX)
+
+
+def restore_mod_names(before: set[Path]) -> bool:
+    """Gives the mods' DLLs their names of before the run back. False when they still differ."""
+    renamed = sorted(path for path in before - mod_files() if other_name(path).is_file())
+    for path in renamed:
+        other_name(path).rename(path)
+    after = mod_files()
+    if after != before:
+        print(f"game: WARNING: the mods' DLLs differ from before the run: {', '.join(str(path) for path in sorted(after ^ before))}")
+        return False
+    print(f"game: mods' DLLs named as before the run: {', '.join(path.name for path in renamed) or 'none had changed'}")
+    return True
+
+
 def launch() -> int:
     return start()[0]
 
@@ -249,17 +277,23 @@ def check_log(patterns: list[str]) -> int:
     return 1 if missing else 0
 
 
-def run(file: Path, timeout: float, keep_settings: bool) -> int:
+def run(files: list[Path], timeout: float) -> int:
     settings = backup_settings()
+    names = mod_files()
+    result = 0
+    named = False
     try:
-        return play(file, timeout)
+        for file in files:
+            result = play(file, timeout)
+            if result != 0:
+                break
     finally:
-        if keep_settings:
-            print("game: mods' settings left as the run set them")
-        elif running():
-            print(f"game: the game still runs: the mods' settings are not put back; they are in {settings}")
+        if running():
+            print(f"game: the game still runs: the mods' settings and DLL names are not put back; the settings are in {settings}")
         else:
             restore_settings(settings)
+            named = restore_mod_names(names)
+    return result or (0 if named else 1)
 
 
 def play(file: Path, timeout: float) -> int:
@@ -289,15 +323,13 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("action", choices=["launch", "stop", "run", "backup"])
-    parser.add_argument("file", nargs="?", type=Path, help="the command file of run")
+    parser.add_argument("files", nargs="*", type=Path, help="the command files of run, one start of the game each")
     parser.add_argument("--timeout", type=float, default=300, help="seconds run waits for the file's replies")
-    parser.add_argument("--keep-settings", action="store_true",
-                        help="run does not put the mods' settings back: for a check over two starts")
     arguments = parser.parse_args()
     if arguments.action == "run":
-        if arguments.file is None:
+        if not arguments.files:
             parser.error("run takes a command file")
-        return run(arguments.file, arguments.timeout, arguments.keep_settings)
+        return run(arguments.files, arguments.timeout)
     if arguments.action == "backup":
         if running():
             print("game: the game is running and may be writing its save: stop it before a backup")
