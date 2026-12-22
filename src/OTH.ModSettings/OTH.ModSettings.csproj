@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The panel that sets every mod in the game, reworked clean-room from docs/specs/ModConfigurator.md (ADR-010). -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OTH.ModSettings</AssemblyName>
+    <RootNamespace>OTH.ModSettings</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The installed game's interop assemblies Game/ uses (ADR-012). -->
+    <GameInterop Include="Assembly-CSharp" />
+    <GameInterop Include="Funselektor.FunCore.Runtime" />
+    <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="Unity.InputSystem" />
+    <GameInterop Include="Unity.Localization" />
+    <GameInterop Include="Unity.ResourceManager" />
+    <GameInterop Include="Unity.TextMeshPro" />
+    <GameInterop Include="UnityEngine.CoreModule" />
+    <GameInterop Include="UnityEngine.UI" />
+    <GameInterop Include="UnityEngine.UIModule" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The completing file (ADR-021). -->
+    <EmbeddedResource Include="Core/mods.json" LogicalName="mods.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OTH.ModSettings.Tests" />
+  </ItemGroup>
+
+</Project>
