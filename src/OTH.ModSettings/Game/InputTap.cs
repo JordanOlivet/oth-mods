@@ -35,6 +35,9 @@ internal sealed class InputTap
         onEvent = (Il2CppSystem.Action<InputEventPtr, InputDevice>)(Action<InputEventPtr, InputDevice>)OnEvent;
     }
 
+    /// <summary>The last try to keep the input failed: what waits for it must end.</summary>
+    public bool Failed { get; private set; }
+
     /// <summary>The name a setting gives a key; null for a key no setting can name.</summary>
     public static string? NameOf(Key key) => KeyNames.GetValueOrDefault(key);
 
@@ -45,6 +48,7 @@ internal sealed class InputTap
         {
             pressed.Clear();
             held.Clear();
+            Failed = false;
             Hold(Keyboard.current);
             Hold(Gamepad.current);
             if (!listening)
@@ -55,6 +59,15 @@ internal sealed class InputTap
         }
 
         wanted = keep;
+        if (listening && !wanted)
+        {
+            // A pad unplugged with a button down never says it is up.
+            foreach (int gone in held.Keys.Where(id => InputSystem.GetDeviceById(id) is null).ToList())
+            {
+                held.Remove(gone);
+            }
+        }
+
         if (listening && !wanted && held.Values.All(device => device.Released))
         {
             Stop();
@@ -120,6 +133,7 @@ internal sealed class InputTap
             // Left to throw it would go through the game's input update; the input goes back to the game.
             warnings.Warn($"The keyboard could not be kept for the panel, the other mods hear it: {exception}");
             wanted = false;
+            Failed = true;
             Stop();
         }
     }

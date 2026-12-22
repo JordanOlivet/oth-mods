@@ -136,6 +136,18 @@ public class SwitchTests
     }
 
     [Fact]
+    public void TurnsOnTwoNeededModsOfOneDll()
+    {
+        FakeModFile car = new(false), shared = new(false);
+        Open(With(Make.Page("Car"), car, true, "one", "two"), With(Make.Page("one"), shared, true), With(Make.Page("two"), shared, true));
+        Do(PanelAction.Accept, PanelAction.Accept);
+        Do(PanelAction.Accept);
+
+        Assert.False(state.SwitchFailed);
+        Assert.True(car.Enabled && shared.Enabled);
+    }
+
+    [Fact]
     public void AsksNothingWhenWhatAModNeedsIsOnOrInItsDll()
     {
         // An old copy that is off beside the one that runs.

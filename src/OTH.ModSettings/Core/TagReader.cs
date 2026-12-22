@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 
@@ -10,8 +11,11 @@ internal static class TagReader
 {
     public const string TagTypeName = "ModSettingTag";
 
-    /// <summary>The facts of the first tag of that name; <paramref name="warn"/> gets a field of another type.</summary>
-    public static SettingFacts Read(IEnumerable<object?> tags, Action<string> warn)
+    /// <summary>
+    /// The facts of the first tag of that name, for an entry of that type. The tag is another author's:
+    /// <paramref name="warn"/> gets a field of another type or a value the entry cannot take, which is ignored.
+    /// </summary>
+    public static SettingFacts Read(IEnumerable<object?> tags, Type valueType, Action<string> warn)
     {
         object? tag = tags.FirstOrDefault(candidate => candidate?.GetType().Name == TagTypeName);
         if (tag is null)
@@ -26,37 +30,77 @@ internal static class TagReader
             DescriptionFr = Text("DescriptionFr"),
             SectionFr = Text("SectionFr"),
             Kind = Text("Kind"),
-            Where = Field("Where") is string[] places ? places : null,
+            Where = Typed<string[]>("Where"),
             CanBeEmpty = Flag("CanBeEmpty"),
             Advanced = Flag("Advanced"),
             Hidden = Flag("Hidden"),
             Restart = Flag("Restart"),
-            Choices = Field("Choices") is string[] choices ? choices : null,
-            ChoicesFr = Field("ChoicesFr") is string[] choicesFr ? choicesFr : null,
+            Choices = Typed<string[]>("Choices") is { } choices && Fit(choices) ? choices : null,
+            ChoicesFr = Typed<string[]>("ChoicesFr"),
             Min = Number("Min"),
             Max = Number("Max"),
-            Step = Number("Step"),
+            Step = Step(),
         };
 
         object? Field(string name) =>
             tag.GetType().GetField(name, BindingFlags.Public | BindingFlags.Instance)?.GetValue(tag);
 
-        T? Typed<T>(string name)
-            where T : class
+        bool Is<T>(string name, out T? value)
         {
-            object? value = Field(name);
-            if (value is not null and not T)
+            object? given = Field(name);
+            value = given is T typed ? typed : default;
+            if (given is not null and not T)
             {
-                warn($"the tag's field {name} is a {value.GetType().Name}, not a {typeof(T).Name}: ignored");
+                warn($"the tag's field {name} is a {given.GetType().Name}, not a {typeof(T).Name}: ignored");
             }
 
-            return value as T;
+            return given is T;
         }
+
+        T? Typed<T>(string name)
+            where T : class => Is(name, out T? value) ? value : null;
 
         string? Text(string name) => Typed<string>(name);
 
-        bool? Flag(string name) => Typed<object>(name) is bool flag ? flag : null;
+        bool? Flag(string name) => Is(name, out bool flag) ? flag : null;
 
-        double? Number(string name) => Typed<object>(name) is double number && !double.IsNaN(number) ? number : null;
+        // Not a number is a field left unsaid.
+        double? Number(string name) => Is(name, out double number) && !double.IsNaN(number) ? number : null;
+
+        double? Step()
+        {
+            double? step = Number("Step");
+            if (step is null || (step > 0 && double.IsFinite(step.Value) && (!Setting.IsWhole(valueType) || step.Value % 1 == 0)))
+            {
+                return step;
+            }
+
+            warn($"the tag's step {step} does not suit a {valueType.Name}: ignored");
+            return null;
+        }
+
+        bool Fit(string[] choices)
+        {
+            int misfit = Array.FindIndex(choices, choice => choice is null || (Setting.IsNumber(valueType) && !Converts(choice)));
+            if (misfit < 0)
+            {
+                return true;
+            }
+
+            warn($"the tag's choice '{choices[misfit]}' is no {valueType.Name}: the choices are ignored");
+            return false;
+        }
+
+        bool Converts(string choice)
+        {
+            try
+            {
+                return Convert.ChangeType(choice, valueType, CultureInfo.InvariantCulture) is not null;
+            }
+            catch (Exception exception) when (exception is FormatException or OverflowException or InvalidCastException)
+            {
+                return false;
+            }
+        }
     }
 }

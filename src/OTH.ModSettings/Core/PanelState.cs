@@ -213,6 +213,10 @@ internal sealed class PanelState
         return done with { Redraw = done.Redraw || pointed.Redraw };
     }
 
+    /// <summary>Whether the click there took hold of a bar: the selected setting's own, not one selected elsewhere.</summary>
+    public bool HoldsBar(PanelHit hit) =>
+        !Busy && hit.Zone == HitZone.Value && Column == PanelColumn.Settings && hit.Index == RowIndex && SelectedRow?.Setting?.Fraction is not null;
+
     /// <summary>The selected number set to that place on its bar, while the mouse holds it.</summary>
     public PanelEffect Slide(double fraction)
     {
@@ -420,7 +424,8 @@ internal sealed class PanelState
     // Stops at the first that fails: a mod is not turned on without what it needs.
     private PanelEffect Turn(IReadOnlyList<ModPage> mods, bool on)
     {
-        SwitchFailed = !mods.All(mod => mod.File!.TrySetEnabled(on));
+        // Two mods of one DLL share its file: the second finds it renamed.
+        SwitchFailed = !mods.All(mod => mod.File!.Enabled == on || mod.File.TrySetEnabled(on));
         return new PanelEffect(true);
     }
 

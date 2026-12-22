@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OTH.ModSettings.Core;
@@ -34,6 +35,8 @@ public class TagReaderTests
         public string[]? Choices;
         public string[]? Where;
         public int Kind;
+        public string? Restart;
+        public double Step = double.NaN;
 #pragma warning restore CA1051, CS0649
     }
 
@@ -43,7 +46,7 @@ public class TagReaderTests
         var warnings = new List<string>();
         var tag = new ModSettingTag { NameFr = "Taille", Advanced = true, Max = 3, Choices = ["a"], Where = ["map"], Kind = 4 };
 
-        SettingFacts facts = TagReader.Read(["other", null, tag], warnings.Add);
+        SettingFacts facts = TagReader.Read(["other", null, tag], typeof(string), warnings.Add);
 
         Assert.Equal("Taille", facts.NameFr);
         Assert.True(facts.Advanced);
@@ -57,6 +60,52 @@ public class TagReaderTests
     }
 
     [Fact]
+    public void ReportsAFlagOfAnotherType()
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(TagReader.Read([new ModSettingTag { Restart = "yes" }], typeof(int), warnings.Add).Restart);
+        Assert.Contains(warnings, warning => warning.Contains("Restart is a String", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(typeof(decimal), "Low")]
+    [InlineData(typeof(string), null)]
+    public void IgnoresAChoiceThatIsNoneOrNoNumber(Type type, string? choice)
+    {
+        var warnings = new List<string>();
+
+        Assert.Null(TagReader.Read([new ModSettingTag { Choices = ["1", choice!] }], type, warnings.Add).Choices);
+        Assert.Contains(warnings, warning => warning.Contains("the choices are ignored", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Low", 0.5)]
+    [InlineData("Low", 0)]
+    [InlineData("99999999999", double.PositiveInfinity)]
+    [InlineData("1.5", -1)]
+    public void IgnoresChoicesAndAStepTheEntryCannotTake(string choice, double step)
+    {
+        var warnings = new List<string>();
+
+        SettingFacts facts = TagReader.Read([new ModSettingTag { Choices = ["1", choice], Step = step }], typeof(int), warnings.Add);
+
+        Assert.Null(facts.Choices);
+        Assert.Null(facts.Step);
+        Assert.Contains(warnings, warning => warning.Contains($"'{choice}'", StringComparison.Ordinal));
+        Assert.Contains(warnings, warning => warning.Contains("step", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void KeepsChoicesAndAStepTheEntryTakes()
+    {
+        SettingFacts facts = TagReader.Read([new ModSettingTag { Choices = ["1", "2.5"], Step = 0.5 }], typeof(decimal), _ => { });
+
+        Assert.Equal(["1", "2.5"], facts.Choices);
+        Assert.Equal(0.5, facts.Step);
+    }
+
+    [Fact]
     public void TheTagOurModsUseHasTheFieldsThePanelReads()
     {
         string[] fields = [.. typeof(OTH.Settings.ModSettingTag).GetFields().Select(field => field.Name).Order()];
@@ -65,7 +114,7 @@ public class TagReaderTests
     }
 
     [Fact]
-    public void FindsNothingWithoutATag() => Assert.Same(SettingFacts.None, TagReader.Read(["other"], _ => { }));
+    public void FindsNothingWithoutATag() => Assert.Same(SettingFacts.None, TagReader.Read(["other"], typeof(string), _ => { }));
 
     [Fact]
     public void LetsTheModWinOverTheCompletingFileWithItsTranslationsKeptTogether()
