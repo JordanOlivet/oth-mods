@@ -10,8 +10,8 @@ Rework an abandoned mod from its observed behavior: a reading session writes a s
 
 1. Reading session: decompile the original DLL in the scratchpad only. Write `docs/specs/NAME.md` with the behavior, the settings, the formulas and the game members the mod touches. The spec holds no code and no decompiled snippet.
    Before the spec is committed, the main session checks it itself, not on the reading agent's word: grep the spec for code-like patterns (`=>`, statement-ending `;`, `if (`, `var `, `new X`, braces alone on a line, fenced blocks), then list the scratchpad to confirm the decompiled tree is gone. Commit the spec alone, after the check passes.
-2. The user reads the spec and signs it off before anything is implemented.
-3. Implementing session: work from the spec only. Do not open the decompiled code or the scratchpad.
+2. The user reads the spec and signs it off before anything is implemented. Then challenge its design with them (features, interface, mechanics: kept, changed, dropped or added), and offer a grilling: a rework improves on the original, it does not copy it (ADR-018). Record the outcome in the journal; it wins over the spec.
+3. Implementing session: work from the spec and that outcome only. Do not open the decompiled code or the scratchpad.
 4. The original DLL and decompiled code never enter the repository.
 5. Rework even when the original is MIT: some authors' pages ask permission before a fork.
 6. Each rework has its own name. Its README credits the original as its inspiration, with a link.

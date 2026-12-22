@@ -19,7 +19,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | active |
 | [008](008-missing-members-tool.md) | Find what a game update broke with a C# tool reading the mods' metadata with Mono.Cecil | 2026-12-19 | active |
 | [009](009-one-release-per-rework.md) | No pack: one GitHub release per rework, with the DLLs built here and an install note linking the third-party mods still used | 2026-12-19 | active |
-| [010](010-clean-room-rework.md) | Rework a third-party mod in a clean room: a reading agent writes a spec from its code, a session that never saw the code implements it | 2026-12-19 | active |
+| [010](010-clean-room-rework.md) | Rework a third-party mod in a clean room: a reading agent writes a spec from its code, a session that never saw the code implements it | 2026-12-19 | active, amended by 018 |
 | [011](011-test-mod-file-channel.md) | A test mod of our own drives the game from command files, as Rehearsal does | 2026-12-19 | active, amended by 013 and 016 |
 | [012](012-compile-against-the-game-interop.md) | Compile a mod's game layer against the installed game's interop assemblies, and leave it out where they are absent | 2026-12-19 | active |
 | [013](013-test-mod-plays-the-ui-and-quits.md) | The test mod clicks the game's UI and quits the game, and a tool launches it, so a check runs without the user | 2026-12-19 | active, amended by 014, 015, 016 and 017 |
@@ -27,3 +27,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [015](015-game-runs-on-a-desktop-of-its-own.md) | The game the tool launches runs on a Win32 desktop of its own, invisible to the user | 2026-12-20 | active |
 | [016](016-failed-command-ends-its-file.md) | A failed command of the test mod ends its file, so a guard can stand before a key that writes to the save | 2026-12-20 | active |
 | [017](017-test-mod-plays-a-virtual-pad.md) | The test mod presses the buttons of a virtual pad, Xbox or PlayStation, it adds to Unity's Input System | 2026-12-20 | active |
+| [018](018-rework-improves-the-original.md) | A rework improves on the original: its design is challenged with the user between the spec and the code | 2026-12-22 | active |
