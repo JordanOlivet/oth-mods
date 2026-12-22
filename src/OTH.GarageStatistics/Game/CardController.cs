@@ -84,6 +84,9 @@ internal sealed class CardController(
         }
     }
 
+    /// <summary>A setting changed, in a settings panel that can stand over the menu: the card shows it at once.</summary>
+    public void SettingChanged() => dirty |= menu is not null;
+
     public void Highlighted(StateMerchantMenu changed, UIMerchantButtonSelector button)
     {
         if (IsTracked(changed))
