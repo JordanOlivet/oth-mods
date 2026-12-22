@@ -131,7 +131,7 @@
       "PerfFixVisual/FogGrid12px": {"name": "Coarser fog grid", "nameFr": "Brouillard moins fin"},
       "PerfFixVisual/HbaoHalfResolution": {"name": "Half resolution ambient occlusion", "nameFr": "Occlusion ambiante réduite"},
       "PerfFixVisual/RemoteHeadlightShadows": {"nameFr": "Moins d'ombres des autres phares"},
-      "PerfFixVisual/RemoteHeadlightShadowDistance": {"name": "Remote headlight shadow distance (m)", "nameFr": "Ombres des autres phares (m)", "min": 0, "step": 5},
+      "PerfFixVisual/RemoteHeadlightShadowDistance": {"name": "Remote headlight shadows (m)", "nameFr": "Ombres des autres phares (m)", "min": 0, "step": 5},
       "PerfFixVisual/DlssDynamicResolution": {"name": "Smaller upscaler input", "nameFr": "Upscaler : rendu réduit"},
       "PerfFixVisual/DlssMaxScale": {"name": "Upscaler max scale", "nameFr": "Upscaler : échelle maximale", "min": 0, "step": 0.01},
       "PerfFixVisual/DlssMinScale": {"name": "Upscaler min scale", "nameFr": "Upscaler : échelle minimale", "min": 0, "step": 0.01},
