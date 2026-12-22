@@ -23,7 +23,8 @@ internal sealed class PanelInput
         PlayerInputActions game = GameInput.PlayerInputActions;
         if (!armed)
         {
-            armed = !game.m_UI_Submit.IsPressed() && !game.m_UI_Cancel.IsPressed();
+            armed = !game.m_UI_Submit.IsPressed() && !game.m_UI_Cancel.IsPressed()
+                && game.m_UI_Navigate.ReadValue<Vector2>() == Vector2.zero;
             return actions;
         }
 

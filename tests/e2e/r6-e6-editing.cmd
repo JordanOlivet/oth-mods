@@ -1,6 +1,6 @@
 # R-6 E.6: values typed, slid with the mouse, reset and put back, on Dynamic Weather's "Odds clear" (row 4, from 0 to 5).
 # Run it with `uv run tools/game.py run tests/e2e/r6-e6-editing.cmd`: game.py puts the settings back.
-# It needs the game in French, and Dynamic Weather second in the list with its odds at their default, 1.
+# It needs the game in French, and Dynamic Weather third in the list, under the keys, with its odds at their default, 1.
 # expect-log: Changed Dynamic Weather: DynamicWeather/OddsClouds: 1 -> 3
 # expect-log: Panel closed, cursor visible True
 wait until 120 topState StateMainMenu
@@ -9,10 +9,10 @@ key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
 # The mouse: a mod, then the middle of a setting's bar, then its right arrow.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod2
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Dynamic Weather
 # Another mod is only lit under the mouse.
-mouse over OTH.ModSettings/Content/Mods/Mod4
+mouse over OTH.ModSettings/Content/Mods/Mod5
 wait seconds 0.2
 screenshot r6-e7-hover
 wait until 1 ui.OTH.ModSettings/Content/Mod.Name.text Dynamic Weather

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using BepInEx.Logging;
 using OTH.ModSettings.Core;
+using UnityEngine.InputSystem;
 using UnityEngine.Localization.Settings;
 
 namespace OTH.ModSettings.Game;
@@ -42,8 +43,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             return;
         }
 
-        // While a value is typed the opening key may be one of its characters.
-        if ((toggled && state.Typing is null) || game.Moved)
+        // While a value is typed or a key waited for, the opening key may be a part of it.
+        if ((toggled && state.Typing is null && state.Capturing is null) || game.Moved)
         {
             Close();
             return;
@@ -61,6 +62,12 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
                 // The press that ended the typing must not also act on the list.
                 input.Begin();
             }
+        }
+        else if (state.Capturing is not null)
+        {
+            Take(ControlCapture.Poll(state));
+            // The key captured must not also act on the list.
+            input.Begin();
         }
         else
         {
@@ -93,7 +100,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             redraw |= effect.Redraw;
             foreach (Setting setting in effect.Changed ?? [])
             {
-                changed[setting] = $"{state.Mod!.Name}: {setting.Id}";
+                changed[setting] = $"{state.OwnerOf(setting)}: {setting.Id}";
                 saves.Changed(setting.File, nowSeconds);
             }
         }
@@ -123,16 +130,21 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         }
 
         long viewMade = Stopwatch.GetTimestamp();
-        texts = new Texts(Texts.FromCode(LocalizationSettings.SelectedLocale?.Identifier.Code));
-        state.Open(reader.Read(texts), texts);
+        texts = new Texts(
+            Texts.FromCode(LocalizationSettings.SelectedLocale?.Identifier.Code),
+            new ControlLabels(ControlCapture.LayoutName, HintBar.IsPlayStation(Gamepad.current)));
+        List<ModPage> pages = reader.Read(texts);
         long modsRead = Stopwatch.GetTimestamp();
+        List<KeyUse> gameKeys = GameKeys.Read(texts, warnings);
+        state.Open(pages, texts, gameKeys);
+        long keysRead = Stopwatch.GetTimestamp();
         game.Take();
         IsOpen = true;
         input.Begin();
         mouse.Begin();
         view.SetVisible(true);
         Draw();
-        log.LogInfo($"Panel ready: objects {Milliseconds(start, viewMade)} ms, mods read {Milliseconds(viewMade, modsRead)} ms, drawn {Milliseconds(modsRead, Stopwatch.GetTimestamp())} ms");
+        log.LogInfo($"Panel ready: objects {Milliseconds(start, viewMade)} ms, mods read {Milliseconds(viewMade, modsRead)} ms, {gameKeys.Count} keys of the game read {Milliseconds(modsRead, keysRead)} ms, drawn {Milliseconds(keysRead, Stopwatch.GetTimestamp())} ms");
     }
 
     private static long Milliseconds(long from, long to) => (to - from) * 1000 / Stopwatch.Frequency;

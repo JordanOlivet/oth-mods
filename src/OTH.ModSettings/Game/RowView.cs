@@ -14,8 +14,6 @@ internal sealed class RowView
     private const float ArrowSize = PanelGeometry.ArrowSize;
     private const float BarInset = PanelGeometry.BarInset;
     private const float MarkSize = 8;
-    // What of a typed text fits in the value's place.
-    private const int TypedCharacters = 18;
 
     private readonly GameObject root;
     private readonly Image background;
@@ -47,10 +45,10 @@ internal sealed class RowView
     public void Hide() => root.SetActive(false);
 
     /// <summary>
-    /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="typed"/> the value
-    /// being typed there. A mark before the name says the value changed since the panel opened.
+    /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="edited"/> what
+    /// shows in place of the value while it is typed or a key waited for. A mark before the name says the value changed since the panel opened.
     /// </summary>
-    public void Show(Row row, bool selected, TypedText? typed)
+    public void Show(Row row, bool selected, string? edited)
     {
         root.SetActive(true);
         bool heading = row.Kind == RowKind.Heading;
@@ -64,17 +62,17 @@ internal sealed class RowView
         value.gameObject.SetActive(setting is not null);
         mark.gameObject.SetActive(setting?.IsChanged == true);
         mark.color = selected ? PanelStyle.Dark : PanelStyle.Selected;
-        bool moves = setting?.Moves == true && typed is null;
+        bool moves = setting?.Moves == true && edited is null;
         left.gameObject.SetActive(moves);
         right.gameObject.SetActive(moves);
-        double? fraction = setting?.Kind == SettingKind.Number && typed is null ? setting.Fraction : null;
+        double? fraction = setting?.Kind == SettingKind.Number && edited is null ? setting.Fraction : null;
         bar.gameObject.SetActive(fraction is not null);
         if (setting is null)
         {
             return;
         }
 
-        value.text = typed?.Shown(TypedCharacters) ?? setting.ValueText;
+        value.text = edited ?? setting.ValueText;
         // The mods' free texts and keys keep their case: it is what the mod reads.
         value.fontStyle = setting.Kind is SettingKind.Toggle or SettingKind.Choice ? FontStyles.UpperCase : FontStyles.Normal;
         value.color = Faded(ink, setting.Kind == SettingKind.ReadOnly ? PanelStyle.Dimmed : 1);

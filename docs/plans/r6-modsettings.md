@@ -26,7 +26,8 @@ OTH.ModSettings 0.1.0, a panel in the game that sets every mod of the two player
 - LB / RB, and Page Up / Page Down, go to the previous / next mod from the settings list only, and stay in the settings. In the mods list they do nothing (the user's word).
 - X or Delete resets a setting to its default, Y or Backspace puts back its value from before the panel opened. In the mods list X or Delete resets the whole mod but its keys, after a confirmation.
 - A or Enter on a number or a text starts typing at the keyboard; Enter or A keeps the value, Escape or B drops it.
-- The mouse selects the setting under it, clicks a mod, an arrow, a value or a hint, slides a bar while held, and its wheel moves the selection.
+- The mouse selects the setting under it, lights the mod under it, clicks a mod, an arrow, a value or a hint, slides a bar while held, and its wheel moves the selection.
+- The Keys view, first in the mods list, gathers every mod's keys. A or Enter on a key waits for the next one pressed; Escape or B keeps the old one, Delete or X clears it where the mod understands no key. Each mod with several keys has a line that resets them, after a confirmation.
 - The moves are blocked while a value is typed or a key captured.
 
 ## Steps
@@ -39,10 +40,10 @@ Each step is at least one commit that passes the check; the test level is after 
 - [x] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
 - [~] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. The user accepted the look on 2026-12-22. Remains: a game prompt behind the panel against the pad's A.
 - [x] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
-- [ ] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end.
+- [x] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end. Two uses of one pad button are not compared.
 - [ ] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end.
 - [ ] E.9 The completing file's content for the installed mods - unit for its form, end-to-end for its matching.
-- [ ] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` removed - unit and end-to-end.
+- [ ] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` and OTH.GarageStatistics' entry of the completing file (its pad buttons) removed - unit and end-to-end.
 - [ ] E.11 Docs, review, PR. The release v0.2.0 waits on the user's word.
 
 ## Risks

@@ -10,8 +10,10 @@ internal enum Language
 }
 
 /// <summary>The panel's own texts.</summary>
-internal sealed class Texts(Language language)
+internal sealed class Texts(Language language, ControlLabels? controls = null)
 {
+    public ControlLabels Controls { get; } = controls ?? new ControlLabels();
+
     public Language Language { get; } = language;
 
     public bool French => Language == Language.French;
@@ -65,6 +67,30 @@ internal sealed class Texts(Language language)
     public string TypeAtKeyboard => Pick("Type the value at the keyboard", "Saisis la valeur au clavier");
 
     public string NotANumber => Pick("This is not a number", "Ce n'est pas un nombre");
+
+    public string Keys => Pick("Keys", "Touches");
+
+    public string KeysOfEveryMod => Pick("The keys of every mod", "Les touches de tous les mods");
+
+    public string ResetKeys => Pick("Reset these keys", "Réinitialiser ces touches");
+
+    public string PressAKey => Pick("Press a key", "Appuie sur une touche");
+
+    public string PressAButton => Pick("Press a button", "Appuie sur un bouton");
+
+    public string WithModifiers => Pick("Ctrl, Shift or Alt can be held with it", "Tu peux y ajouter Ctrl, Maj ou Alt");
+
+    public string NoKey => Pick("No key", "Aucune touche");
+
+    public string Game => Pick("the game", "le jeu");
+
+    public string AlsoUsedBy => Pick("Also used by", "Aussi utilisée par");
+
+    public string ConfirmKeysReset(string mod) => Pick($"Reset the keys of {mod}?", $"Réinitialiser les touches de {mod} ?");
+
+    public string KeysResetScope(int count) => Pick(
+        count == 1 ? "1 key goes back to its default." : $"{count} keys go back to their defaults.",
+        count == 1 ? "1 touche revient à sa valeur par défaut." : $"{count} touches reviennent à leur valeur par défaut.");
 
     public string ConfirmReset(string mod) => Pick($"Reset {mod}?", $"Réinitialiser {mod} ?");
 
