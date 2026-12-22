@@ -1,9 +1,9 @@
 # R-6 E.5: the panel of OTH.ModSettings over the main menu and over the game's settings menu, on the virtual pad and the keyboard.
 # Run it with `uv run tools/game.py run tests/e2e/r6-e5-panel.cmd`. It changes no setting.
 # Evidence: the replies, the captures in BepInEx/codriver/shots/, and these log lines.
-# expect-log: OTH.ModSettings 0.1.0 loaded in game
+# expect-log: Mod Settings 0.1.0 loaded in game
 # expect-log: Panel opened over StateMainMenu
-# expect-log: Settings read: Better Shadows \d+, .*OTH.PebbleMultiplier 1
+# expect-log: Settings read: Better Shadows \d+, .*Pebble Multiplier 1
 # expect-log: Mods button added to the settings menu after
 # expect-log: Panel opened over StateSettingsMenu
 # expect-log: Update cost with the panel open

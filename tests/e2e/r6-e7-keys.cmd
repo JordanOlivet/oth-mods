@@ -4,7 +4,7 @@
 # Better Shadows (1 key), Dynamic Weather (2), Fast Travel (1), OTH.GarageStatistics, OTH.ModSettings and Winters' menu.
 # expect-log: Changed Better Shadows: BetterShadows/ToggleKey: Shift\+F2 -> F9
 # expect-log: Changed Fast Travel: FastTravel/Key: X -> G
-# expect-log: Changed OTH.GarageStatistics: Pad/PadTab: rightStickButton -> buttonNorth
+# expect-log: Changed Garage Statistics: Pad/PadTab: rightStickButton -> buttonNorth
 wait until 120 topState StateMainMenu
 wait seconds 2
 pad device xbox

@@ -10,7 +10,7 @@ namespace OTH.GarageStatistics.Game;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "oth.garagestatistics";
-    public const string Name = "OTH.GarageStatistics";
+    public const string Name = "Garage Statistics";
     public const string Version = "0.2.0";
 
     public override void Load()

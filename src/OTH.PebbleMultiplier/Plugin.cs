@@ -10,7 +10,7 @@ namespace OTH.PebbleMultiplier;
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "oth.pebblemultiplier";
-    public const string Name = "OTH.PebbleMultiplier";
+    public const string Name = "Pebble Multiplier";
     public const string Version = "0.2.0";
 
     private ConfigEntry<int>? multiplierEntry;
