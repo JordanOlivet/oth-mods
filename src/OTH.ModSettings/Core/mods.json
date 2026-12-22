@@ -1,7 +1,11 @@
 [
   {"match": "oth.modsettings", "author": "JordanOlivet"},
   {"match": "oth.pebblemultiplier", "author": "JordanOlivet"},
-  {"match": "oth.garagestatistics", "author": "JordanOlivet"},
+  {"match": "oth.garagestatistics", "author": "JordanOlivet", "categories": ["Pad"],
+    "settings": {
+      "Pad/PadTab": {"kind": "button"},
+      "Pad/PadCompare": {"kind": "button"}
+    }},
   {"match": "oth.codriver", "author": "JordanOlivet"},
   {"match": "melonbridge", "author": "JordanOlivet"},
   {"match": "com.oth.core", "author": "Salochi"},

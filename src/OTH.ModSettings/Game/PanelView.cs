@@ -18,6 +18,9 @@ internal sealed class PanelView
 
     private const float DescriptionY = PanelGeometry.Top + (PanelGeometry.SettingSlots * PanelGeometry.RowPitch) + 8;
     private const float DescriptionHeight = ((PanelGeometry.ModSlots - PanelGeometry.SettingSlots) * PanelGeometry.RowPitch) - 10;
+    // What of a typed text fits in the value's place.
+    private const int TypedCharacters = 18;
+    private const int UsesNamed = 3;
     // Above the game's own canvases: its settings pages are at 31 and 32.
     private const int SortingOrder = 5000;
 
@@ -33,6 +36,7 @@ internal sealed class PanelView
     private readonly TextMeshProUGUI descriptionName;
     private readonly TextMeshProUGUI description;
     private readonly TextMeshProUGUI descriptionNote;
+    private readonly TextMeshProUGUI conflict;
     private readonly HintBar hints;
     private readonly ScrollMark modScroll;
     private readonly ScrollMark rowScroll;
@@ -91,7 +95,7 @@ internal sealed class PanelView
         Transform box = Widgets.Box("Description", area, PanelGeometry.SettingsX, DescriptionY, PanelGeometry.SettingsWidth, DescriptionHeight, style.Rounded, PanelStyle.Row).transform;
         descriptionName = Widgets.Label("Name", box, 28, 10, PanelGeometry.SettingsWidth - 56, 34, style.Text, 22, TextAlignmentOptions.Left);
         descriptionName.color = PanelStyle.Selected;
-        description = Widgets.Label("Text", box, 28, 46, PanelGeometry.SettingsWidth - 56, DescriptionHeight - 84, style.Text, 19, TextAlignmentOptions.TopLeft);
+        description = Widgets.Label("Text", box, 28, 46, PanelGeometry.SettingsWidth - 56, DescriptionHeight - 110, style.Text, 19, TextAlignmentOptions.TopLeft);
         description.textWrappingMode = TextWrappingModes.Normal;
         // The longest descriptions of the players' mods take six lines at the full size.
         description.enableAutoSizing = true;
@@ -99,6 +103,8 @@ internal sealed class PanelView
         description.fontSizeMax = 19;
         descriptionNote = Widgets.Label("Note", box, 28, DescriptionHeight - 36, PanelGeometry.SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
         descriptionNote.color = Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
+        conflict = Widgets.Label("Conflict", box, 28, DescriptionHeight - 62, PanelGeometry.SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
+        conflict.color = PanelStyle.Selected;
         hints = new HintBar(area, PanelGeometry.SettingsX + PanelGeometry.SettingsWidth, PanelGeometry.Top + (PanelGeometry.ModSlots * PanelGeometry.RowPitch) + 16, style, warnings);
         modScroll = new ScrollMark(mods, PanelGeometry.ModsWidth + 4, (PanelGeometry.ModSlots * PanelGeometry.RowPitch) - 2);
         rowScroll = new ScrollMark(settings, PanelGeometry.SettingsWidth + 6, (PanelGeometry.SettingSlots * PanelGeometry.RowPitch) - 2);
@@ -141,7 +147,7 @@ internal sealed class PanelView
 
         ModPage? mod = state.Mod;
         modName.text = mod?.Name ?? "";
-        modOrigin.text = mod is null ? "" : Origin(mod, texts);
+        modOrigin.text = mod is null ? "" : mod.KeyOwners is not null ? texts.KeysOfEveryMod : Origin(mod, texts);
         empty.gameObject.SetActive(state.Rows.Count == 0);
         empty.text = texts.NoSettings;
         if (shownMod != mod?.Id)
@@ -159,7 +165,7 @@ internal sealed class PanelView
             if (index < state.Rows.Count)
             {
                 bool selected = index == state.RowIndex && state.Column == PanelColumn.Settings;
-                rows[slot].Show(state.Rows[index], selected, selected ? state.Typing : null);
+                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null);
             }
             else
             {
@@ -167,15 +173,16 @@ internal sealed class PanelView
             }
         }
 
-        if (state.ConfirmsReset)
+        if (state.Question is { } question)
         {
-            descriptionName.text = texts.ConfirmReset(mod!.Name);
-            description.text = texts.ResetScope(state.ResetByMod.Count);
+            descriptionName.text = question.Title;
+            description.text = question.Detail;
             descriptionNote.text = "";
+            conflict.text = "";
         }
         else
         {
-            Describe(state.Column == PanelColumn.Settings ? state.SelectedRow : null, state.Typing, texts);
+            Describe(state, texts);
         }
     }
 
@@ -190,12 +197,27 @@ internal sealed class PanelView
         return mod.Disabled ? $"{origin} ({texts.Disabled})" : origin;
     }
 
-    private void Describe(Row? row, TypedText? typed, Texts texts)
+    private static string? Edited(PanelState state, Texts texts) =>
+        state.Typing?.Shown(TypedCharacters)
+        ?? (state.Capturing is not { } waiting ? null : waiting.Kind == SettingKind.PadButton ? texts.PressAButton : texts.PressAKey);
+
+    private void Describe(PanelState state, Texts texts)
     {
+        Row? row = state.Column == PanelColumn.Settings ? state.SelectedRow : null;
         Setting? setting = row?.Setting;
         descriptionName.text = row?.Text ?? "";
         description.text = setting?.Description ?? "";
-        if (typed is not null)
+        IReadOnlyList<string> otherUses = setting is null ? [] : state.OtherUses(setting);
+        conflict.text = otherUses.Count == 0
+            ? ""
+            : Labelled(texts.AlsoUsedBy, string.Join(", ", otherUses.Take(UsesNamed)) + (otherUses.Count > UsesNamed ? $" (+{otherUses.Count - UsesNamed})" : ""));
+        if (state.Capturing is { } waiting)
+        {
+            descriptionNote.text = waiting.TakesModifiers ? texts.WithModifiers : "";
+            return;
+        }
+
+        if (state.Typing is { } typed)
         {
             descriptionNote.text = typed.Refused ? texts.NotANumber : texts.TypeAtKeyboard;
             return;

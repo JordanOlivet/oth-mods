@@ -127,7 +127,7 @@ public class EditingTests
     public void ResetsTheWholeModWithoutItsKeysOnceConfirmed()
     {
         Do(PanelAction.Reset);
-        Assert.True(state.ConfirmsReset);
+        Assert.NotNull(state.Question);
         Assert.Equal(2, state.ResetByMod.Count);
         Assert.False(Do(PanelAction.Down).Redraw);
         Do(PanelAction.Back);
@@ -140,7 +140,7 @@ public class EditingTests
 
         // Nothing is left to reset.
         Assert.False(Do(PanelAction.Reset).Redraw);
-        Assert.False(state.ConfirmsReset);
+        Assert.Null(state.Question);
     }
 
     [Fact]
@@ -154,18 +154,19 @@ public class EditingTests
     [Fact]
     public void SelectsTheSettingUnderTheMouseAndAModOnAClickOnly()
     {
-        Assert.True(state.Point(new PanelHit(HitZone.Mod, 1)).Redraw);
-        Assert.False(state.Point(new PanelHit(HitZone.Mod, 1)).Redraw);
-        Assert.Equal((1, "A"), (state.HoveredMod, state.Mod!.Id));
+        // The Keys view is above the two mods.
+        Assert.True(state.Point(new PanelHit(HitZone.Mod, 2)).Redraw);
+        Assert.False(state.Point(new PanelHit(HitZone.Mod, 2)).Redraw);
+        Assert.Equal((2, "A"), (state.HoveredMod, state.Mod!.Id));
         Assert.True(state.Point(new PanelHit(HitZone.Label, 2)).Redraw);
         Assert.Equal((PanelColumn.Settings, 2, -1), (state.Column, state.RowIndex, state.HoveredMod));
         Assert.False(state.Point(new PanelHit(HitZone.Label, 2)).Redraw);
         Assert.False(state.Point(new PanelHit(HitZone.Label, 9)).Redraw);
 
         // From its settings, a click on the mod already shown goes back to the list.
-        Assert.True(state.Click(new PanelHit(HitZone.Mod, 0)).Redraw);
-        Assert.Equal(("A", PanelColumn.Mods), (state.Mod!.Id, state.Column));
         Assert.True(state.Click(new PanelHit(HitZone.Mod, 1)).Redraw);
+        Assert.Equal(("A", PanelColumn.Mods), (state.Mod!.Id, state.Column));
+        Assert.True(state.Click(new PanelHit(HitZone.Mod, 2)).Redraw);
         Assert.Equal(("B", PanelColumn.Mods), (state.Mod!.Id, state.Column));
         Assert.False(state.Click(new PanelHit(HitZone.Mod, 7)).Redraw);
     }

@@ -37,13 +37,19 @@ internal enum RowKind
 
     /// <summary>Folds or unfolds the advanced settings.</summary>
     AdvancedFold,
+
+    /// <summary>In the Keys view, resets the keys of the mod above.</summary>
+    KeysReset,
 }
 
 /// <summary>One line of the settings list.</summary>
-internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null)
+internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null, ModPage? Owner = null)
 {
     public bool Selectable => Kind != RowKind.Heading;
 }
+
+/// <summary>What the panel asks before it resets several settings.</summary>
+internal sealed record ResetQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings);
 
 /// <summary>What an action did, for the caller to act on.</summary>
 internal readonly record struct PanelEffect(bool Redraw, bool Close = false, IReadOnlyList<Setting>? Changed = null);
@@ -57,6 +63,7 @@ internal sealed class PanelState
     // The selected row of each mod visited, by the mod's id.
     private readonly Dictionary<string, string> selectedRows = [];
     private readonly HashSet<string> unfolded = [];
+    private IReadOnlyList<KeyUse> gameKeys = [];
     private string? modId;
     private Texts texts = new(Language.English);
 
@@ -77,8 +84,14 @@ internal sealed class PanelState
     /// <summary>The value being typed: every other action waits until it is kept or dropped.</summary>
     public TypedText? Typing { get; private set; }
 
-    /// <summary>The panel asks whether to reset the whole mod.</summary>
-    public bool ConfirmsReset { get; private set; }
+    /// <summary>The key or pad button waited for: the next one pressed becomes its value.</summary>
+    public Setting? Capturing { get; private set; }
+
+    /// <summary>What the panel asks before a reset.</summary>
+    public ResetQuestion? Question { get; private set; }
+
+    // The list does not move while the panel waits for one thing.
+    private bool Busy => Typing is not null || Capturing is not null || Question is not null;
 
     /// <summary>The settings a reset of the whole mod changes.</summary>
     public IReadOnlyList<Setting> ResetByMod => Mod?.Settings.Where(setting => setting.ResetWithMod).ToList() ?? [];
@@ -88,15 +101,18 @@ internal sealed class PanelState
     public Row? SelectedRow => RowIndex >= 0 ? Rows[RowIndex] : null;
 
     /// <summary>The panel opens on this list, where the player left it when that mod and setting are still there.</summary>
-    public void Open(IReadOnlyList<ModPage> mods, Texts panelTexts)
+    public void Open(IReadOnlyList<ModPage> pages, Texts panelTexts, IReadOnlyList<KeyUse>? keysOfTheGame = null)
     {
         texts = panelTexts;
         Typing = null;
-        ConfirmsReset = false;
+        Capturing = null;
+        Question = null;
         HoveredMod = -1;
-        Mods = mods;
-        int known = mods.ToList().FindIndex(mod => mod.Id == modId);
-        SelectMod(Math.Max(0, known));
+        gameKeys = keysOfTheGame ?? [];
+        Mods = ModCatalog.KeysView(pages, texts) is { } keys ? [keys, .. pages] : pages;
+        int known = Mods.ToList().FindIndex(mod => mod.Id == modId);
+        // The first time, on the first mod rather than on the Keys view above it.
+        SelectMod(known >= 0 ? known : Mods.Count - pages.Count);
         if (known < 0 || RowIndex < 0)
         {
             Column = PanelColumn.Mods;
@@ -105,14 +121,15 @@ internal sealed class PanelState
 
     public PanelEffect Apply(PanelAction action) =>
         Typing is not null ? InTyping(Typing, action)
-        : ConfirmsReset ? InConfirmation(action)
+        : Capturing is not null ? InCapture(Capturing, action)
+        : Question is not null ? InQuestion(Question, action)
         : Column == PanelColumn.Mods ? InMods(action)
         : InSettings(action);
 
     /// <summary>The mouse moved over a setting: it is selected. A mod is only lit until a click, or crossing the list would change it.</summary>
     public PanelEffect Point(PanelHit hit)
     {
-        if (Typing is not null || ConfirmsReset)
+        if (Busy)
         {
             return default;
         }
@@ -133,7 +150,7 @@ internal sealed class PanelState
     /// <summary>The mouse's left button went down there.</summary>
     public PanelEffect Click(PanelHit hit)
     {
-        if (Typing is not null || ConfirmsReset)
+        if (Busy)
         {
             return default;
         }
@@ -157,10 +174,10 @@ internal sealed class PanelState
 
         PanelEffect done = hit.Zone switch
         {
-            _ when SelectedRow!.Kind == RowKind.AdvancedFold => InSettings(PanelAction.Accept),
-            HitZone.LeftArrow when SelectedRow.Setting!.Moves => InSettings(PanelAction.Left),
-            HitZone.RightArrow when SelectedRow.Setting!.Moves => InSettings(PanelAction.Right),
-            HitZone.Value when SelectedRow.Setting!.Fraction is not null => Slide(hit.Fraction),
+            _ when SelectedRow!.Setting is null => InSettings(PanelAction.Accept),
+            HitZone.LeftArrow when SelectedRow.Setting.Moves => InSettings(PanelAction.Left),
+            HitZone.RightArrow when SelectedRow.Setting.Moves => InSettings(PanelAction.Right),
+            HitZone.Value when SelectedRow.Setting.Fraction is not null => Slide(hit.Fraction),
             HitZone.Value => InSettings(PanelAction.Accept),
             _ => default,
         };
@@ -173,6 +190,51 @@ internal sealed class PanelState
         Setting? setting = Column == PanelColumn.Settings ? SelectedRow?.Setting : null;
         return setting is { Range: { } range } && setting.SetNumber(NumberSteps.At(fraction, setting.Step, range)) ? Changed(setting) : default;
     }
+
+    /// <summary>The key pressed, for the setting that waits for it.</summary>
+    public PanelEffect Capture(KeyCombination keys) => EndCapture(setting => setting.SetKeys(keys));
+
+    /// <summary>The pad button pressed, by its name in Unity's <c>Gamepad</c>.</summary>
+    public PanelEffect CaptureButton(string name) => EndCapture(setting => setting.SetText(name));
+
+    /// <summary>The other uses of a setting's key, by the mods and by the game, each as "owner: action".</summary>
+    public IReadOnlyList<string> OtherUses(Setting setting)
+    {
+        if (UseOf(setting, "") is not { } own)
+        {
+            return [];
+        }
+
+        IEnumerable<KeyUse> mods =
+            from mod in Mods
+            where mod.KeyOwners is null
+            from other in mod.Settings
+            where !ReferenceEquals(other, setting)
+            let use = UseOf(other, mod.Name)
+            where use is not null
+            select use;
+        return [.. mods.Concat(gameKeys).Where(own.Meets).Select(use => $"{use.Owner} ({use.Action})").Distinct()];
+    }
+
+    /// <summary>The mod a setting is of, also when the Keys view shows it.</summary>
+    public string OwnerOf(Setting setting) => Mods.First(mod => mod.KeyOwners is null && mod.Settings.Contains(setting)).Name;
+
+    private static KeyUse? UseOf(Setting setting, string owner) =>
+        setting.Keys is { } keys ? new KeyUse(owner, setting.Name, keys, !setting.TakesModifiers) : null;
+
+    private PanelEffect EndCapture(Func<Setting, bool> set)
+    {
+        Setting? setting = Capturing;
+        Capturing = null;
+        return setting is null ? default : set(setting) ? Changed(setting) : new PanelEffect(true);
+    }
+
+    private PanelEffect InCapture(Setting setting, PanelAction action) => action switch
+    {
+        PanelAction.Back => EndCapture(_ => false),
+        PanelAction.Reset when setting.CanBeEmpty => EndCapture(waiting => waiting.SetKeys(null)),
+        _ => default,
+    };
 
     private static PanelEffect Changed(params Setting[] settings) => new(true, Changed: settings);
 
@@ -195,16 +257,16 @@ internal sealed class PanelState
         }
     }
 
-    private PanelEffect InConfirmation(PanelAction action)
+    private PanelEffect InQuestion(ResetQuestion question, PanelAction action)
     {
         switch (action)
         {
             case PanelAction.Back:
-                ConfirmsReset = false;
+                Question = null;
                 return new PanelEffect(true);
             case PanelAction.Accept:
-                ConfirmsReset = false;
-                return Changed([.. ResetByMod.Where(setting => setting.ResetToDefault())]);
+                Question = null;
+                return Changed([.. question.Settings.Where(setting => setting.ResetToDefault())]);
             default:
                 return default;
         }
@@ -221,8 +283,8 @@ internal sealed class PanelState
             case PanelAction.Right or PanelAction.Accept when RowIndex >= 0:
                 Column = PanelColumn.Settings;
                 return new PanelEffect(true);
-            case PanelAction.Reset when ResetByMod.Count > 0:
-                ConfirmsReset = true;
+            case PanelAction.Reset when ResetByMod is { Count: > 0 } settings:
+                Question = new ResetQuestion(texts.ConfirmReset(Mod!.Name), texts.ResetScope(settings.Count), settings);
                 return new PanelEffect(true);
             case PanelAction.Back:
                 return new PanelEffect(false, Close: true);
@@ -254,7 +316,18 @@ internal sealed class PanelState
             return new PanelEffect(Fold(action));
         }
 
+        if (row.Kind == RowKind.KeysReset)
+        {
+            return new PanelEffect(action == PanelAction.Accept && AskKeysReset(row.Owner!));
+        }
+
         Setting setting = row.Setting!;
+        if (action == PanelAction.Accept && setting.IsKey)
+        {
+            Capturing = setting;
+            return new PanelEffect(true);
+        }
+
         if (action == PanelAction.Accept && setting.Kind is (SettingKind.Number or SettingKind.Text))
         {
             Typing = new TypedText(setting);
@@ -271,6 +344,18 @@ internal sealed class PanelState
             _ => false,
         };
         return changed ? Changed(setting) : default;
+    }
+
+    private bool AskKeysReset(ModPage owner)
+    {
+        List<Setting> keys = [.. owner.Settings.Where(setting => setting.IsKey && !setting.IsDefault)];
+        if (keys.Count == 0)
+        {
+            return false;
+        }
+
+        Question = new ResetQuestion(texts.ConfirmKeysReset(owner.Name), texts.KeysResetScope(keys.Count), keys);
+        return true;
     }
 
     private bool SelectMod(int index)
@@ -351,6 +436,13 @@ internal sealed class PanelState
     {
         IReadOnlyList<Setting> settings = Mods[ModIndex].Settings;
         var rows = new List<Row>();
+        if (Mods[ModIndex].KeyOwners is { } owners)
+        {
+            AddKeys(rows, owners);
+            Show(rows);
+            return;
+        }
+
         AddSettings(rows, settings.Where(setting => !setting.Advanced), settings);
         List<Setting> advanced = [.. settings.Where(setting => setting.Advanced)];
         if (advanced.Count > 0)
@@ -363,10 +455,30 @@ internal sealed class PanelState
             }
         }
 
+        Show(rows);
+    }
+
+    private void Show(List<Row> rows)
+    {
         Rows = rows;
         string? last = selectedRows.GetValueOrDefault(modId!);
         int selected = rows.FindIndex(row => row.Selectable && IdOf(row) == last);
         RowIndex = selected >= 0 ? selected : rows.FindIndex(row => row.Selectable);
+    }
+
+    // The advanced keys too: a key is looked for here because it does something unexpected.
+    private void AddKeys(List<Row> rows, IReadOnlyList<ModPage> owners)
+    {
+        foreach (ModPage owner in owners)
+        {
+            List<Setting> keys = [.. owner.Settings.Where(setting => setting.IsKey)];
+            rows.Add(new Row(RowKind.Heading, owner.Name));
+            rows.AddRange(keys.Select(setting => new Row(RowKind.Setting, setting.Name, setting, owner)));
+            if (keys.Count > 1)
+            {
+                rows.Add(new Row(RowKind.KeysReset, texts.ResetKeys, null, owner));
+            }
+        }
     }
 
     // The sections get their titles when the mod has more than one, in the order the mod declared them.
@@ -385,5 +497,5 @@ internal sealed class PanelState
         }
     }
 
-    private static string IdOf(Row row) => row.Setting?.Id ?? row.Kind.ToString();
+    private static string IdOf(Row row) => row.Owner?.Id + "/" + (row.Setting?.Id ?? row.Kind.ToString());
 }

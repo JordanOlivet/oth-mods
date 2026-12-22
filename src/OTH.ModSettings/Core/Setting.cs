@@ -94,7 +94,9 @@ internal sealed class Setting
     public bool IsDefault => Equals(entry.Value, entry.DefaultValue);
 
     /// <summary>Whether resetting its whole mod resets it: the keys have a reset of their own.</summary>
-    public bool ResetWithMod => !IsDefault && Kind is not (SettingKind.Key or SettingKind.PadButton or SettingKind.ReadOnly);
+    public bool ResetWithMod => !IsDefault && !IsKey && Kind != SettingKind.ReadOnly;
+
+    public bool IsKey => Kind is SettingKind.Key or SettingKind.PadButton;
 
     public bool IsChanged => !Equals(entry.Value, Before);
 
@@ -183,6 +185,19 @@ internal sealed class Setting
         }
     }
 
+    /// <summary>Sets a key, without its modifiers where the mod knows none; null clears it: ask only where <see cref="CanBeEmpty"/>.</summary>
+    public bool SetKeys(KeyCombination? keys)
+    {
+        if (keys is null)
+        {
+            return Set(entry.ValueType.IsEnum ? Enum.Parse(entry.ValueType, "None") : "");
+        }
+
+        return entry.ValueType.IsEnum
+            ? Enum.TryParse(entry.ValueType, keys.Key, out object? key) && Set(key)
+            : Set(TakesModifiers ? keys.ToString() : keys.Key);
+    }
+
     public bool SetText(string text) => Set(text);
 
     /// <summary>Back to the mod's default. True when the value changed, as for every change here.</summary>
@@ -213,6 +228,10 @@ internal sealed class Setting
                 return NumberSteps.Format(ToDouble(value), texts.French);
             case SettingKind.Choice when ChoiceIndex(value) is >= 0 and int index:
                 return Choices[index].Label;
+            case SettingKind.Key when KeyCombination.Parse(value?.ToString()) is { } keys:
+                return texts.Controls.Of(keys, texts.French);
+            case SettingKind.PadButton when value is string { Length: > 0 } button:
+                return texts.Controls.OfButton(button);
             case SettingKind.Key or SettingKind.PadButton when string.IsNullOrWhiteSpace(value?.ToString()) || value.ToString() == "None":
                 return texts.None;
             default:

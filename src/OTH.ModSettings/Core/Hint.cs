@@ -13,7 +13,14 @@ internal static class Hints
 {
     public static IReadOnlyList<Hint> For(PanelState state, bool pad, Texts texts)
     {
-        if (state.Typing is not null || state.ConfirmsReset)
+        if (state.Capturing is { } waiting)
+        {
+            // A button of the pad is the value waited for: the keyboard alone cancels it.
+            pad = pad && waiting.Kind == SettingKind.Key;
+            return waiting.CanBeEmpty ? [Reset(texts.NoKey), Back(texts.Cancel)] : [Back(texts.Cancel)];
+        }
+
+        if (state.Typing is not null || state.Question is not null)
         {
             return [Accept(texts.Confirm), Back(texts.Cancel)];
         }
@@ -39,6 +46,11 @@ internal static class Hints
         if (setting?.Moves == true)
         {
             hints.Add(new Hint(pad ? [new("D-pad", "DpadLR")] : [new("<"), new(">")], texts.Change));
+        }
+
+        if (setting?.IsKey == true || state.SelectedRow?.Kind == RowKind.KeysReset)
+        {
+            hints.Add(Accept(texts.Choose));
         }
 
         // Typing needs the keyboard: the pad's player is not sent there.

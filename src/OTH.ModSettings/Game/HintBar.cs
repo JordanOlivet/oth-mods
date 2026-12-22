@@ -153,7 +153,7 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
         return sprite == null ? null : sprite;
     }
 
-    private static bool IsPlayStation(Gamepad? pad)
+    public static bool IsPlayStation(Gamepad? pad)
     {
         string type = pad?.GetIl2CppType().Name ?? "";
         return type.Contains("DualShock", StringComparison.Ordinal) || type.Contains("DualSense", StringComparison.Ordinal);

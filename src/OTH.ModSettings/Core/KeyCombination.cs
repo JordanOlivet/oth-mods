@@ -24,6 +24,9 @@ internal sealed record KeyCombination(bool Ctrl, bool Shift, bool Alt, string Ke
         ],
         StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The keys a setting can name.</summary>
+    public static IEnumerable<string> KeyNames => Names;
+
     public bool HasModifier => Ctrl || Shift || Alt;
 
     /// <summary>The combination a setting's text names; null for an empty text, "None" or a text that names no key.</summary>
@@ -63,5 +66,13 @@ internal sealed record KeyCombination(bool Ctrl, bool Shift, bool Alt, string Ke
         (Ctrl ? "Ctrl+" : "") + (Shift ? "Shift+" : "") + (Alt ? "Alt+" : "") + Key;
 }
 
-/// <summary>A use of a key: by a mod's setting or by an action of the game.</summary>
-internal sealed record KeyUse(string Owner, string Action, KeyCombination Keys);
+/// <summary>
+/// A use of a key: by a mod's setting or by an action of the game. One that knows a single key only fires whatever the
+/// modifiers held with it.
+/// </summary>
+internal sealed record KeyUse(string Owner, string Action, KeyCombination Keys, bool IgnoresModifiers)
+{
+    /// <summary>Whether one press can fire both.</summary>
+    public bool Meets(KeyUse other) =>
+        Keys.Key == other.Keys.Key && (Keys == other.Keys || (IgnoresModifiers && !Keys.HasModifier) || (other.IgnoresModifiers && !other.Keys.HasModifier));
+}
