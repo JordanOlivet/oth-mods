@@ -12,11 +12,14 @@ Every mod here is a BepInEx 6 plugin for the game's IL2CPP build.
 
 ## 2. The mods of this release
 
-1. Remove OTHCarStats if you have it, `Mods/OTHCarStats.dll`, or rename it `OTHCarStats.dll_disabled`: OTH.GarageStatistics reworks it, and both draw a card in the same place.
-2. Copy `OTH.GarageStatistics.dll` and `OTH.PebbleMultiplier.dll` from the release to `BepInEx/plugins/`.
-3. Launch the game. `BepInEx/LogOutput.log` shows `OTH.GarageStatistics 0.1.0 loaded in game ...` and `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2`.
+1. Remove the mods these replace, or rename their DLL with `_disabled` at the end (`OTHCarStats.dll_disabled`):
+   - `Mods/OTHCarStats.dll`: OTH.GarageStatistics reworks it, and both draw a card in the same place.
+   - `Mods/ModConfigurator.dll`: OTH.ModSettings reworks it, and its own Settings tab fails since the game's update of 2026-12-17.
+2. Copy `OTH.GarageStatistics.dll`, `OTH.ModSettings.dll` and `OTH.PebbleMultiplier.dll` from the release to `BepInEx/plugins/`. From v0.1.0, overwrite the two DLLs you have: your settings are kept.
+3. Launch the game. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, `Mod Settings 0.1.0 loaded in game ...` and `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, or the multiplier you set.
+4. Press F9 in the main menu: the panel lists every mod and its settings. The "Mods" button of the game's settings menu opens it too.
 
-Each mod's settings, controls and log lines are in the [README](../README.md). Optional: with [OTH Mod Manager](https://www.nexusmods.com/overthehill/mods/140) 1.5.3 installed, the pebble multiplier is also on its MODS page (F7). We run OTH Mod Manager with a local fix for its cars ([issue #1](https://github.com/Salochi/oth-cars/issues/1)); the version on its page is not tested on the game of 2026-12-17.
+Each mod's settings, controls and log lines are in the [README](../README.md). The pebble multiplier is set in that panel, or in `BepInEx/config/oth.pebblemultiplier.cfg`: since 0.2.0 it is no longer on OTH Mod Manager's MODS page (F7), which our mods do not need.
 
 ## 3. The other mods we play with
 
@@ -33,4 +36,4 @@ These are other authors' mods, on their pages; we only say which version runs wi
 
 Each one loads without an error on the game of 2026-12-17; none was played since that update.
 
-Broken by that update, and to be reworked here: ModConfigurator (its Settings tab fails), Wet World (two game members it uses are gone) and Performance Fixes (its remote headlight shadows patch does not install). We still run them, as they load, but leave them out if you want only what works; the order of their reworks is in [the roadmap](ROADMAP.md).
+Broken by that update, and to be reworked here: Wet World (two game members it uses are gone) and Performance Fixes (its remote headlight shadows patch does not install). We still run them, as they load, but leave them out if you want only what works; the order of their reworks is in [the roadmap](ROADMAP.md).
