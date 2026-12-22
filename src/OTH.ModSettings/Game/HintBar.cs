@@ -22,6 +22,7 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
 
     private readonly RectTransform root = Widgets.Area("Hints", parent, 0, y, right, Height);
     private InputIcons? icons;
+    private readonly List<(float Left, float Right, PanelAction Action)> places = [];
     private string? shown;
 
     /// <summary>Draws the hints when they differ from those on screen.</summary>
@@ -35,6 +36,7 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
         }
 
         shown = signature;
+        places.Clear();
         for (int index = root.childCount - 1; index >= 0; index--)
         {
             UnityEngine.Object.Destroy(root.GetChild(index).gameObject);
@@ -44,6 +46,7 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
         for (int index = hints.Count - 1; index >= 0; index--)
         {
             Hint hint = hints[index];
+            float hintRight = x;
             TextMeshProUGUI label = Widgets.Label($"Hint{index}", root, 0, 0, right, Height, style.Hint, 18, TextAlignmentOptions.Left);
             label.fontStyle = FontStyles.UpperCase;
             label.text = hint.Label;
@@ -53,8 +56,32 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
                 x = Cap(hint.Caps[cap], x, playStation) - CapGap;
             }
 
+            if (hint.Action is { } action)
+            {
+                places.Add((x + CapGap, hintRight, action));
+            }
+
             x -= HintGap - CapGap;
         }
+    }
+
+    /// <summary>The action of the hint at that point of the screen, in the panel's units.</summary>
+    public PanelAction? ActionAt(float x, float pointY)
+    {
+        if (pointY < y || pointY > y + Height)
+        {
+            return null;
+        }
+
+        foreach ((float left, float rightEdge, PanelAction action) in places)
+        {
+            if (x >= left && x <= rightEdge)
+            {
+                return action;
+            }
+        }
+
+        return null;
     }
 
     private static IEnumerable<string> FlatTexts(IReadOnlyList<Hint> hints)

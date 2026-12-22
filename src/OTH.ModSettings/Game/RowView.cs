@@ -8,12 +8,14 @@ namespace OTH.ModSettings.Game;
 /// <summary>One line of the settings list on screen, reused for whichever setting it shows.</summary>
 internal sealed class RowView
 {
-    public const float Height = 40;
-
     private const float LabelX = 28;
-    private const float ValueWidth = 330;
-    private const float ArrowSize = 18;
-    private const float BarInset = 40;
+    private const float Height = PanelGeometry.RowHeight;
+    private const float ValueWidth = PanelGeometry.ValueWidth;
+    private const float ArrowSize = PanelGeometry.ArrowSize;
+    private const float BarInset = PanelGeometry.BarInset;
+    private const float MarkSize = 8;
+    // What of a typed text fits in the value's place.
+    private const int TypedCharacters = 18;
 
     private readonly GameObject root;
     private readonly Image background;
@@ -23,13 +25,14 @@ internal sealed class RowView
     private readonly Image right;
     private readonly Image bar;
     private readonly Image fill;
+    private readonly Image mark;
 
     public RowView(string name, Transform parent, float y, float width, PanelStyle style)
     {
         background = Widgets.Box(name, parent, 0, y, width, Height, style.Rounded, PanelStyle.Row);
         root = background.gameObject;
         Transform row = root.transform;
-        float valueX = width - ValueWidth - 12;
+        const float valueX = PanelGeometry.ValueX;
         label = Widgets.Label("Label", row, LabelX, 0, valueX - LabelX - 8, Height, style.Text, 24, TextAlignmentOptions.Left);
         value = Widgets.Label("Value", row, valueX + ArrowSize + 4, 0, ValueWidth - (2 * ArrowSize) - 8, Height, style.Text, 24, TextAlignmentOptions.Center);
         left = Widgets.Box("Left", row, valueX + ArrowSize, (Height - ArrowSize) / 2, ArrowSize, ArrowSize, style.Arrow, PanelStyle.Light);
@@ -37,13 +40,17 @@ internal sealed class RowView
         left.rectTransform.localScale = new Vector3(-1, 1, 1);
         right = Widgets.Box("Right", row, valueX + ValueWidth - ArrowSize, (Height - ArrowSize) / 2, ArrowSize, ArrowSize, style.Arrow, PanelStyle.Light);
         bar = Widgets.Box("Bar", row, valueX + BarInset, Height - 7, ValueWidth - (2 * BarInset), 3, null, PanelStyle.Light);
+        mark = Widgets.Box("Mark", row, (LabelX - MarkSize) / 2, (Height - MarkSize) / 2, MarkSize, MarkSize, style.Rounded, PanelStyle.Selected);
         fill = Widgets.Box("Fill", bar.transform, 0, 0, 0, 3, null, PanelStyle.Light);
     }
 
     public void Hide() => root.SetActive(false);
 
-    /// <summary>Shows a line; <paramref name="selected"/> when it is the line the player is on.</summary>
-    public void Show(Row row, bool selected)
+    /// <summary>
+    /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="typed"/> the value
+    /// being typed there. A mark before the name says the value changed since the panel opened.
+    /// </summary>
+    public void Show(Row row, bool selected, TypedText? typed)
     {
         root.SetActive(true);
         bool heading = row.Kind == RowKind.Heading;
@@ -55,17 +62,19 @@ internal sealed class RowView
 
         Setting? setting = row.Setting;
         value.gameObject.SetActive(setting is not null);
-        bool moves = setting?.Moves == true;
+        mark.gameObject.SetActive(setting?.IsChanged == true);
+        mark.color = selected ? PanelStyle.Dark : PanelStyle.Selected;
+        bool moves = setting?.Moves == true && typed is null;
         left.gameObject.SetActive(moves);
         right.gameObject.SetActive(moves);
-        double? fraction = setting?.Kind == SettingKind.Number ? setting.Fraction : null;
+        double? fraction = setting?.Kind == SettingKind.Number && typed is null ? setting.Fraction : null;
         bar.gameObject.SetActive(fraction is not null);
         if (setting is null)
         {
             return;
         }
 
-        value.text = setting.ValueText;
+        value.text = typed?.Shown(TypedCharacters) ?? setting.ValueText;
         // The mods' free texts and keys keep their case: it is what the mod reads.
         value.fontStyle = setting.Kind is SettingKind.Toggle or SettingKind.Choice ? FontStyles.UpperCase : FontStyles.Normal;
         value.color = Faded(ink, setting.Kind == SettingKind.ReadOnly ? PanelStyle.Dimmed : 1);

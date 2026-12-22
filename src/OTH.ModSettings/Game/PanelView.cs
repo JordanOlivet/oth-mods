@@ -16,26 +16,16 @@ internal sealed class PanelView
 {
     public const string RootName = "OTH.ModSettings";
 
-    // The game's settings pages: 1080 units high whatever the screen, the rows 42 apart from 141 down.
-    private const float ScreenHeight = 1080;
-    private const float Top = 141;
-    private const float RowPitch = RowView.Height + 2;
-    private const float ModsX = 78;
-    private const float ModsWidth = 352;
-    private const float SettingsX = 446;
-    private const float SettingsWidth = 820;
-    private const int ModSlots = 19;
-    private const int SettingSlots = 14;
-    private const float DescriptionY = Top + (SettingSlots * RowPitch) + 8;
-    private const float DescriptionHeight = ((ModSlots - SettingSlots) * RowPitch) - 10;
+    private const float DescriptionY = PanelGeometry.Top + (PanelGeometry.SettingSlots * PanelGeometry.RowPitch) + 8;
+    private const float DescriptionHeight = ((PanelGeometry.ModSlots - PanelGeometry.SettingSlots) * PanelGeometry.RowPitch) - 10;
     // Above the game's own canvases: its settings pages are at 31 and 32.
     private const int SortingOrder = 5000;
 
     private readonly GameObject root;
     private readonly List<ModLine> modLines = [];
     private readonly List<RowView> rows = [];
-    private readonly ListWindow modWindow = new(ModSlots);
-    private readonly ListWindow rowWindow = new(SettingSlots);
+    private readonly ListWindow modWindow = new(PanelGeometry.ModSlots);
+    private readonly ListWindow rowWindow = new(PanelGeometry.SettingSlots);
     private readonly TextMeshProUGUI title;
     private readonly TextMeshProUGUI modName;
     private readonly TextMeshProUGUI modOrigin;
@@ -57,7 +47,7 @@ internal sealed class PanelView
         canvas.sortingOrder = SortingOrder;
         CanvasScaler scaler = root.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, ScreenHeight);
+        scaler.referenceResolution = new Vector2(1920, PanelGeometry.ScreenHeight);
         scaler.matchWidthOrHeight = 1;
         root.AddComponent<GraphicRaycaster>();
 
@@ -76,42 +66,42 @@ internal sealed class PanelView
         Sink = sink;
 
         Widgets.Box(
-            "Panel", root.transform, ModsX - 28, 36, SettingsX + SettingsWidth - ModsX + 56, ScreenHeight - 72, style.Rounded, PanelStyle.Panel);
-        Transform area = Widgets.Area("Content", root.transform, 0, 0, 1920, ScreenHeight);
-        title = Widgets.Label("Title", area, ModsX, 62, ModsWidth, 70, style.Text, 48, TextAlignmentOptions.Left);
+            "Panel", root.transform, PanelGeometry.ModsX - 28, 36, PanelGeometry.SettingsX + PanelGeometry.SettingsWidth - PanelGeometry.ModsX + 56, PanelGeometry.ScreenHeight - 72, style.Rounded, PanelStyle.Panel);
+        Transform area = Widgets.Area("Content", root.transform, 0, 0, 1920, PanelGeometry.ScreenHeight);
+        title = Widgets.Label("Title", area, PanelGeometry.ModsX, 62, PanelGeometry.ModsWidth, 70, style.Text, 48, TextAlignmentOptions.Left);
         title.fontStyle = FontStyles.UpperCase;
-        modName = Widgets.Label("Mod.Name", area, SettingsX, 54, SettingsWidth, 48, style.Text, 30, TextAlignmentOptions.Left);
-        modOrigin = Widgets.Label("Mod.Origin", area, SettingsX, 100, SettingsWidth, 28, style.Text, 18, TextAlignmentOptions.Left);
+        modName = Widgets.Label("Mod.Name", area, PanelGeometry.SettingsX, 54, PanelGeometry.SettingsWidth, 48, style.Text, 30, TextAlignmentOptions.Left);
+        modOrigin = Widgets.Label("Mod.Origin", area, PanelGeometry.SettingsX, 100, PanelGeometry.SettingsWidth, 28, style.Text, 18, TextAlignmentOptions.Left);
         modOrigin.color = Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
 
-        Transform mods = Widgets.Area("Mods", area, ModsX, Top, ModsWidth, ModSlots * RowPitch);
-        for (int slot = 0; slot < ModSlots; slot++)
+        Transform mods = Widgets.Area("Mods", area, PanelGeometry.ModsX, PanelGeometry.Top, PanelGeometry.ModsWidth, PanelGeometry.ModSlots * PanelGeometry.RowPitch);
+        for (int slot = 0; slot < PanelGeometry.ModSlots; slot++)
         {
-            modLines.Add(new ModLine($"Mod{slot}", mods, slot * RowPitch, ModsWidth, style));
+            modLines.Add(new ModLine($"Mod{slot}", mods, slot * PanelGeometry.RowPitch, PanelGeometry.ModsWidth, style));
         }
 
-        Transform settings = Widgets.Area("Settings", area, SettingsX, Top, SettingsWidth, SettingSlots * RowPitch);
-        for (int slot = 0; slot < SettingSlots; slot++)
+        Transform settings = Widgets.Area("Settings", area, PanelGeometry.SettingsX, PanelGeometry.Top, PanelGeometry.SettingsWidth, PanelGeometry.SettingSlots * PanelGeometry.RowPitch);
+        for (int slot = 0; slot < PanelGeometry.SettingSlots; slot++)
         {
-            rows.Add(new RowView($"Row{slot}", settings, slot * RowPitch, SettingsWidth, style));
+            rows.Add(new RowView($"Row{slot}", settings, slot * PanelGeometry.RowPitch, PanelGeometry.SettingsWidth, style));
         }
 
-        empty = Widgets.Label("Empty", settings, 28, 0, SettingsWidth - 28, RowView.Height, style.Text, 24, TextAlignmentOptions.Left);
+        empty = Widgets.Label("Empty", settings, 28, 0, PanelGeometry.SettingsWidth - 28, PanelGeometry.RowHeight, style.Text, 24, TextAlignmentOptions.Left);
         empty.color = Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
-        Transform box = Widgets.Box("Description", area, SettingsX, DescriptionY, SettingsWidth, DescriptionHeight, style.Rounded, PanelStyle.Row).transform;
-        descriptionName = Widgets.Label("Name", box, 28, 10, SettingsWidth - 56, 34, style.Text, 22, TextAlignmentOptions.Left);
+        Transform box = Widgets.Box("Description", area, PanelGeometry.SettingsX, DescriptionY, PanelGeometry.SettingsWidth, DescriptionHeight, style.Rounded, PanelStyle.Row).transform;
+        descriptionName = Widgets.Label("Name", box, 28, 10, PanelGeometry.SettingsWidth - 56, 34, style.Text, 22, TextAlignmentOptions.Left);
         descriptionName.color = PanelStyle.Selected;
-        description = Widgets.Label("Text", box, 28, 46, SettingsWidth - 56, DescriptionHeight - 84, style.Text, 19, TextAlignmentOptions.TopLeft);
+        description = Widgets.Label("Text", box, 28, 46, PanelGeometry.SettingsWidth - 56, DescriptionHeight - 84, style.Text, 19, TextAlignmentOptions.TopLeft);
         description.textWrappingMode = TextWrappingModes.Normal;
         // The longest descriptions of the players' mods take six lines at the full size.
         description.enableAutoSizing = true;
         description.fontSizeMin = 14;
         description.fontSizeMax = 19;
-        descriptionNote = Widgets.Label("Note", box, 28, DescriptionHeight - 36, SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
+        descriptionNote = Widgets.Label("Note", box, 28, DescriptionHeight - 36, PanelGeometry.SettingsWidth - 56, 28, style.Text, 18, TextAlignmentOptions.Left);
         descriptionNote.color = Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
-        hints = new HintBar(area, SettingsX + SettingsWidth, Top + (ModSlots * RowPitch) + 16, style, warnings);
-        modScroll = new ScrollMark(mods, ModsWidth + 4, (ModSlots * RowPitch) - 2);
-        rowScroll = new ScrollMark(settings, SettingsWidth + 6, (SettingSlots * RowPitch) - 2);
+        hints = new HintBar(area, PanelGeometry.SettingsX + PanelGeometry.SettingsWidth, PanelGeometry.Top + (PanelGeometry.ModSlots * PanelGeometry.RowPitch) + 16, style, warnings);
+        modScroll = new ScrollMark(mods, PanelGeometry.ModsWidth + 4, (PanelGeometry.ModSlots * PanelGeometry.RowPitch) - 2);
+        rowScroll = new ScrollMark(settings, PanelGeometry.SettingsWidth + 6, (PanelGeometry.SettingSlots * PanelGeometry.RowPitch) - 2);
         root.SetActive(false);
     }
 
@@ -168,7 +158,8 @@ internal sealed class PanelView
             int index = rowWindow.First + slot;
             if (index < state.Rows.Count)
             {
-                rows[slot].Show(state.Rows[index], index == state.RowIndex && state.Column == PanelColumn.Settings);
+                bool selected = index == state.RowIndex && state.Column == PanelColumn.Settings;
+                rows[slot].Show(state.Rows[index], selected, selected ? state.Typing : null);
             }
             else
             {
@@ -176,8 +167,22 @@ internal sealed class PanelView
             }
         }
 
-        Describe(state.Column == PanelColumn.Settings ? state.SelectedRow : null, texts);
+        if (state.ConfirmsReset)
+        {
+            descriptionName.text = texts.ConfirmReset(mod!.Name);
+            description.text = texts.ResetScope(state.ResetByMod.Count);
+            descriptionNote.text = "";
+        }
+        else
+        {
+            Describe(state.Column == PanelColumn.Settings ? state.SelectedRow : null, state.Typing, texts);
+        }
     }
+
+    /// <summary>What a click there does, when it is on one of the footer's hints.</summary>
+    public PanelAction? HintAt(float x, float y) => hints.ActionAt(x, y);
+
+    public PanelHit HitAt(float x, float y) => PanelGeometry.At(x, y, modWindow.First, rowWindow.First);
 
     private static string Origin(ModPage mod, Texts texts)
     {
@@ -185,13 +190,35 @@ internal sealed class PanelView
         return mod.Disabled ? $"{origin} ({texts.Disabled})" : origin;
     }
 
-    private void Describe(Row? row, Texts texts)
+    private void Describe(Row? row, TypedText? typed, Texts texts)
     {
         Setting? setting = row?.Setting;
         descriptionName.text = row?.Text ?? "";
         description.text = setting?.Description ?? "";
-        string note = setting is null || setting.Kind == SettingKind.ReadOnly ? "" : $"{texts.Default}{(texts.French ? " : " : ": ")}{setting.DefaultText}";
-        descriptionNote.text = setting?.Restart == true ? $"{note}   -   {texts.NeedsRestart}" : note;
+        if (typed is not null)
+        {
+            descriptionNote.text = typed.Refused ? texts.NotANumber : texts.TypeAtKeyboard;
+            return;
+        }
+
+        var notes = new List<string>();
+        if (setting is not null && setting.Kind != SettingKind.ReadOnly)
+        {
+            notes.Add(Labelled(texts.Default, setting.DefaultText));
+            if (setting.IsChanged)
+            {
+                notes.Add(Labelled(texts.Before, setting.BeforeText));
+            }
+
+            if (setting.Restart)
+            {
+                notes.Add(texts.NeedsRestart);
+            }
+        }
+
+        descriptionNote.text = string.Join("   -   ", notes);
+
+        string Labelled(string label, string value) => $"{label}{(texts.French ? " : " : ": ")}{value}";
     }
 
     /// <summary>One line of the mods list.</summary>
@@ -202,8 +229,8 @@ internal sealed class PanelView
 
         public ModLine(string name, Transform parent, float y, float width, PanelStyle style)
         {
-            background = Widgets.Box(name, parent, 0, y, width, RowView.Height, style.Rounded, PanelStyle.Row);
-            label = Widgets.Label("Label", background.transform, 28, 0, width - 40, RowView.Height, style.Text, 24, TextAlignmentOptions.Left);
+            background = Widgets.Box(name, parent, 0, y, width, PanelGeometry.RowHeight, style.Rounded, PanelStyle.Row);
+            label = Widgets.Label("Label", background.transform, 28, 0, width - 40, PanelGeometry.RowHeight, style.Text, 24, TextAlignmentOptions.Left);
         }
 
         public void Hide() => background.gameObject.SetActive(false);

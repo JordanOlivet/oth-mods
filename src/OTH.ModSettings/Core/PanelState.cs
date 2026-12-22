@@ -15,6 +15,12 @@ internal enum PanelAction
     Back,
     PreviousMod,
     NextMod,
+
+    /// <summary>The setting back to its default, or the whole mod from the mods list.</summary>
+    Reset,
+
+    /// <summary>The setting back to its value from before the panel opened.</summary>
+    Restore,
 }
 
 internal enum PanelColumn
@@ -40,7 +46,7 @@ internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null)
 }
 
 /// <summary>What an action did, for the caller to act on.</summary>
-internal readonly record struct PanelEffect(bool Redraw, bool Close = false, Setting? Changed = null);
+internal readonly record struct PanelEffect(bool Redraw, bool Close = false, IReadOnlyList<Setting>? Changed = null);
 
 /// <summary>
 /// Where the player is in the panel and what each action does there (the plan's "Controls"). It outlives the panel's
@@ -65,6 +71,15 @@ internal sealed class PanelState
     /// <summary>The selected row of the settings list, -1 when the mod has none.</summary>
     public int RowIndex { get; private set; } = -1;
 
+    /// <summary>The value being typed: every other action waits until it is kept or dropped.</summary>
+    public TypedText? Typing { get; private set; }
+
+    /// <summary>The panel asks whether to reset the whole mod.</summary>
+    public bool ConfirmsReset { get; private set; }
+
+    /// <summary>The settings a reset of the whole mod changes.</summary>
+    public IReadOnlyList<Setting> ResetByMod => Mod?.Settings.Where(setting => setting.ResetWithMod).ToList() ?? [];
+
     public ModPage? Mod => ModIndex < Mods.Count ? Mods[ModIndex] : null;
 
     public Row? SelectedRow => RowIndex >= 0 ? Rows[RowIndex] : null;
@@ -73,6 +88,8 @@ internal sealed class PanelState
     public void Open(IReadOnlyList<ModPage> mods, Texts panelTexts)
     {
         texts = panelTexts;
+        Typing = null;
+        ConfirmsReset = false;
         Mods = mods;
         int known = mods.ToList().FindIndex(mod => mod.Id == modId);
         SelectMod(Math.Max(0, known));
@@ -82,7 +99,105 @@ internal sealed class PanelState
         }
     }
 
-    public PanelEffect Apply(PanelAction action) => Column == PanelColumn.Mods ? InMods(action) : InSettings(action);
+    public PanelEffect Apply(PanelAction action) =>
+        Typing is not null ? InTyping(Typing, action)
+        : ConfirmsReset ? InConfirmation(action)
+        : Column == PanelColumn.Mods ? InMods(action)
+        : InSettings(action);
+
+    /// <summary>The mouse moved over a setting: it is selected. A mod waits for a click, or crossing the list would change it.</summary>
+    public PanelEffect Point(PanelHit hit)
+    {
+        if (Typing is not null || ConfirmsReset || hit.Zone is HitZone.None or HitZone.Mod || !CanSelect(hit.Index)
+            || (Column == PanelColumn.Settings && RowIndex == hit.Index))
+        {
+            return default;
+        }
+
+        Column = PanelColumn.Settings;
+        SelectRow(hit.Index);
+        return new PanelEffect(true);
+    }
+
+    /// <summary>The mouse's left button went down there.</summary>
+    public PanelEffect Click(PanelHit hit)
+    {
+        if (Typing is not null || ConfirmsReset)
+        {
+            return default;
+        }
+
+        if (hit.Zone == HitZone.Mod)
+        {
+            if (!SelectMod(hit.Index))
+            {
+                return default;
+            }
+
+            Column = PanelColumn.Mods;
+            return new PanelEffect(true);
+        }
+
+        PanelEffect pointed = Point(hit);
+        if (hit.Zone == HitZone.None || !CanSelect(hit.Index))
+        {
+            return default;
+        }
+
+        PanelEffect done = hit.Zone switch
+        {
+            _ when SelectedRow!.Kind == RowKind.AdvancedFold => InSettings(PanelAction.Accept),
+            HitZone.LeftArrow when SelectedRow.Setting!.Moves => InSettings(PanelAction.Left),
+            HitZone.RightArrow when SelectedRow.Setting!.Moves => InSettings(PanelAction.Right),
+            HitZone.Value when SelectedRow.Setting!.Fraction is not null => Slide(hit.Fraction),
+            HitZone.Value => InSettings(PanelAction.Accept),
+            _ => default,
+        };
+        return done with { Redraw = done.Redraw || pointed.Redraw };
+    }
+
+    /// <summary>The selected number set to that place on its bar, while the mouse holds it.</summary>
+    public PanelEffect Slide(double fraction)
+    {
+        Setting? setting = Column == PanelColumn.Settings ? SelectedRow?.Setting : null;
+        return setting is { Range: { } range } && setting.SetNumber(NumberSteps.At(fraction, setting.Step, range)) ? Changed(setting) : default;
+    }
+
+    private static PanelEffect Changed(params Setting[] settings) => new(true, Changed: settings);
+
+    private bool CanSelect(int row) => row >= 0 && row < Rows.Count && Rows[row].Selectable;
+
+    private PanelEffect InTyping(TypedText typed, PanelAction action)
+    {
+        switch (action)
+        {
+            case PanelAction.Back:
+                Typing = null;
+                return new PanelEffect(true);
+            case PanelAction.Accept when typed.Keep(out bool changed):
+                Typing = null;
+                return changed ? Changed(typed.Setting) : new PanelEffect(true);
+            case PanelAction.Accept:
+                return new PanelEffect(true);
+            default:
+                return default;
+        }
+    }
+
+    private PanelEffect InConfirmation(PanelAction action)
+    {
+        switch (action)
+        {
+            case PanelAction.Back:
+                ConfirmsReset = false;
+                return new PanelEffect(true);
+            case PanelAction.Accept:
+                ConfirmsReset = false;
+                return Changed([.. ResetByMod.Where(setting => setting.ResetToDefault())]);
+            default:
+                return default;
+        }
+    }
 
     private PanelEffect InMods(PanelAction action)
     {
@@ -94,6 +209,9 @@ internal sealed class PanelState
                 return new PanelEffect(SelectMod(ModIndex + 1));
             case PanelAction.Right or PanelAction.Accept when RowIndex >= 0:
                 Column = PanelColumn.Settings;
+                return new PanelEffect(true);
+            case PanelAction.Reset when ResetByMod.Count > 0:
+                ConfirmsReset = true;
                 return new PanelEffect(true);
             case PanelAction.Back:
                 return new PanelEffect(false, Close: true);
@@ -126,14 +244,22 @@ internal sealed class PanelState
         }
 
         Setting setting = row.Setting!;
+        if (action == PanelAction.Accept && setting.Kind is (SettingKind.Number or SettingKind.Text))
+        {
+            Typing = new TypedText(setting);
+            return new PanelEffect(true);
+        }
+
         bool changed = action switch
         {
             PanelAction.Left => setting.Move(-1),
             PanelAction.Right => setting.Move(1),
             PanelAction.Accept => setting.Press(),
+            PanelAction.Reset => setting.ResetToDefault(),
+            PanelAction.Restore => setting.RestoreBefore(),
             _ => false,
         };
-        return changed ? new PanelEffect(true, Changed: setting) : default;
+        return changed ? Changed(setting) : default;
     }
 
     private bool SelectMod(int index)
