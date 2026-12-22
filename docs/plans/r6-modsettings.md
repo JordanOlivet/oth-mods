@@ -34,8 +34,8 @@ Each step is at least one commit that passes the check; the test level is after 
 - [x] E.1 This plan and the ADRs: the panel (019), the tags (020), the completing file (021), OTH Mod Manager's row leaves (022, supersedes 007).
 - [ ] E.2 The test tools: `tools/game.py` backs up the mods' settings; OTH.CoDriver gets `type <text>` - unit, then end-to-end.
 - [ ] E.3 The core: kinds of settings, bounds and steps, keys and conflicts, values from before, languages, the completing file - unit.
-- [ ] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
-- [ ] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end.
+- [x] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
+- [~] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. Remains: the user's judgment, a game prompt behind the panel against the pad's A, the mouse.
 - [ ] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
 - [ ] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end.
 - [ ] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end.

@@ -109,6 +109,24 @@ internal sealed class Setting
 
     public string DefaultText => TextOf(entry.DefaultValue);
 
+    /// <summary>Whether a step that way leads anywhere, for the arrows.</summary>
+    public bool CanMove(int direction)
+    {
+        switch (Kind)
+        {
+            case SettingKind.Toggle:
+                return entry.Value is true != direction > 0;
+            case SettingKind.Number:
+                double value = ToDouble(entry.Value);
+                return Range is not { } range || (direction > 0 ? value < range.Max : value > range.Min);
+            case SettingKind.Choice:
+                int index = ChoiceIndex(entry.Value);
+                return index < 0 || (direction > 0 ? index < Choices.Count - 1 : index > 0);
+            default:
+                return false;
+        }
+    }
+
     /// <summary>One step up or down; a toggle and a list stop at their ends. True when the value changed.</summary>
     public bool Move(int direction)
     {
