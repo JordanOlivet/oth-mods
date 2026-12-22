@@ -18,7 +18,7 @@ dotnet build oth-mods.slnx -c Release         # build every mod: src/<Mod>/bin/R
 dotnet build oth-mods.slnx -c Release -p:OthGameFolder=<folder>   # build against another game folder (or set OTH_GAME_FOLDER); a missing folder leaves every Game/ out, as in CI
 dotnet run --project tools/MissingMembers -c Release -- "<game folder>"   # what each installed mod uses that the game no longer has (ADR-008)
 uv run tools/codriver.py tests/e2e/<step>.cmd   # send a command file to OTH.CoDriver in the running game, print its replies (ADR-011); -c <command> for one line
-uv run tools/game.py launch|stop|run <file>|backup   # back up the save, launch the game on a desktop of its own, invisible to the user (Steam running), quit it, or run a command file between the two and check its '# expect-log:' lines (ADR-013, ADR-015)
+uv run tools/game.py launch|stop|run <file>...|backup   # back up the save, launch the game on a desktop of its own, invisible to the user (Steam running), quit it, or run a command file between the two and check its '# expect-log:' lines (ADR-013, ADR-015)
 uv run tools/desktop_observer.py <command...>   # run a command (a game.py run) and record what it puts on the user's desktop: foreground changes, windows of the game; exit 1 when the run was not clean (ADR-015)
 ```
 
