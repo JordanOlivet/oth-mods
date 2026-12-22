@@ -114,7 +114,7 @@ E.8, mods on and off (2026-12-22), commits `0995f9f` game.py, `c423d36` the swit
 - Turning on a mod whose dependency is off would make it fail at the next start (the user's word): the panel asks, then turns on what it needs first, through every level, then the mod; it stops at the first DLL it cannot rename. Seen in the game with OTH Mod Manager off and the 4Runner turned on (`r6-e8-1-off.cmd`).
 - Not verified: a rename that fails, in the game. A dependency that is not installed at all is not reported: a MelonLoader mod's references do not tell a mod from a library.
 
-E.9, the completing file's content (2026-12-22):
+E.9, the completing file's content (2026-12-22), commits `feat(mod-settings): stop a number at its only bound` and `feat(mod-settings): French names, bounds and steps for the installed mods`:
 
 - Every shown setting of the other authors' mods has a French name, and its choices too; the mods' own descriptions stay in English (ADR-021). Improved Engine Sounds gives display names of its own, the other mods none: the file also gives English names where the identifier reads badly ("Dlss target fps", "Fog grid12px").
 - A number can have one bound only (`Setting.limits`): before, a lower bound without an upper one was ignored, and the left arrow took a distance or a duration below 0. It has no bar. Bounds the wrong way round, in another author's tag, are ignored.
@@ -125,7 +125,7 @@ E.9, the completing file's content (2026-12-22):
 - Verified in the game, in French: `r6-e9-1-on.cmd` and `r6-e9-2-names.cmd` (eleven pages read, a distance stopped at 0), then `r6-e6-editing.cmd` and `r6-e7-keys.cmd` again; two key names changed after that, and `r6-e7-keys.cmd` passed once more. The DLLs were compared by name and hash before and after: only OTH.ModSettings, redeployed, differs. Four new tests, seen failing on seven planted bugs.
 - Not verified: the names in an English game; the advanced settings' names unfolded, but for Dynamic Weather's; the effect in play of each step and of the lower bounds at 0.
 
-E.10, our own mods, with R-23 (2026-12-22):
+E.10, our own mods, with R-23 (2026-12-22), the six commits from `feat(pebble-multiplier)!` to `fix(garage-statistics): keep the card on the highlighted car`:
 
 - OTH.PebbleMultiplier no longer knows OTH Mod Manager (ADR-022): `OthCoreMenu`, `stubs/OTH.Core` and the menu's part of `PebbleMath` are gone. Its multiplier has a lower bound of 1 and no upper one, so no bar.
 - OTH.GarageStatistics tags its fourteen entries; the two it writes itself (`Remembered`) are hidden. Its entry of the completing file keeps the author only. The French texts keep "Performance" and "Driving", the card's tabs, whose texts are in English.
@@ -137,4 +137,16 @@ E.10, our own mods, with R-23 (2026-12-22):
 - Verified in the game, in French: `r6-e10-own-mods.cmd` (names, sections, the multiplier stopped at 1 and applied at once), `r6-e10-live.cmd` (the weight of the highlighted car goes from 1600 kg to 3527 lb with the panel open; without the first fix the units stay metric, without the second the card shows the car driven, 2800 kg), and again `r6-e4` to `r6-e9` but `r6-e5-play.cmd`, and `e10a-pad.cmd`. The tag's new test was seen failing on a renamed field.
 - Not verified: the English names in an English game, a pebble gain with 0.2.0 in play, the hold time changed in the panel.
 
-Not verified: a game prompt behind the panel against the pad's A, a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.
+E.11, the docs and the review (2026-12-22):
+
+- The branch was rebased on `main`: the hashes above are those of before the rebase, the commits' subjects are the same.
+- The skill of OTH Mod Manager's menu is gone with `OthCoreMenu` (ADR-022). What it held that still binds: our mods do not call OTH.Core's `Advantage.MarkUsed`, so Steam achievements trigger normally (the user's word, 2026-12-04).
+- `docs/INSTALL.md` still describes v0.1.0, the release one can download: it changes with v0.2.0.
+- The review, by two agents without the author's context, found no blocker in the panel and six defects, fixed with a test where a unit test reaches: a bar moved by a press elsewhere, a tag of another author that kept the panel from opening, the input not given back after a pad unplugged or an error, a disabled copy that showed the running plugin's settings, a locked file never written again, two needed mods in one DLL. Its findings on the save tool are in the journal of R-20.
+- Left as they are: a whole number above 2^53 typed in the panel is rounded, since every number goes through a `double` and no mod has such a setting.
+- Found by the last point of E.5, `r6-e11-prompts.cmd`: in the lobby, the pad's A pressed in the panel opened the game's map behind it, since that screen listens to the same UI map the panel pushes. Turning the game's menu actions off at each frame was not enough: F9 being on the keyboard, the first press on the pad changes the input device, and the game enables its actions again during that press. With the hook of ADR-024 the file passes; it failed before it, twice. In play, the prompt "A: go to camp" shown at the cabin does not hear the panel's A either.
+- A second review, of the fixes alone, found three more in the panel, fixed with a test: a locked file dropped when the panel closed at once, a tag's choice that is null or for a decimal, a step of 0.5 on a whole number; and a bar held by the mouse while the pad moves the selection, fixed by reading only.
+- Verified in the game on 2026-12-22 with the last build: every `r6-*.cmd` and `e10a-pad.cmd` pass; `e7-parts.cmd` and `e9-driving.cmd` passed earlier the same evening, before the panel's last fixes, which do not touch OTH.GarageStatistics. The panel open costs 0.400 ms per frame on average in `r6-e5-panel.cmd`, 0.397 before those fixes.
+- Not verified in the game: a pad unplugged while a value is typed, a save as the game quits with the panel open, a drag that starts beside a bar, the game changing screen by itself under the open panel (its menu actions could stay on where the new screen wants them off).
+
+Not verified: a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.

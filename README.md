@@ -18,6 +18,33 @@ With OTH.ModSettings installed, the multiplier is also in its panel (F9); the ch
 
 To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the panel changes it.
 
+## OTH.ModSettings
+
+One panel in the game for the settings of every mod: F9, or the "Mods" button of the game's settings menu. It opens over the main menu, the garage and the drive, where the car's controls are off while it is open; the game is not paused. The mods are on the left, the settings of the chosen one on the right, with the description the mod gives. Everything but typing works with a pad.
+
+It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/62) by Probastian, whose Settings tab fails since the 2026-12-17 game update, written here from a description of its behavior and none of its code (`docs/specs/ModConfigurator.md`). Setting the mods from inside the game is Probastian's idea; thanks to them. Remove or disable ModConfigurator before installing it.
+
+- It sets the BepInEx mods and, when [MelonBridge](https://github.com/JordanOlivet/MelonBridge) runs them, the MelonLoader ones. A change applies at once when the mod follows its settings while it runs; some read theirs only at the game's start.
+- A number with known bounds gets a bar, another one arrows, and any value can be typed at the keyboard. Each setting can go back to its default, or to its value from before the panel opened.
+- The Keys view, first in the list, gathers every mod's keys, changes them, and warns when the game or another mod uses the same one.
+- "Mod enabled" turns a mod off or on at the next start, by renaming its DLL `*_disabled` or back. It warns when another mod needs the one turned off, and offers to turn on what a mod needs.
+- It is in French when the game is, else in English; the other authors' descriptions stay as they wrote them.
+
+| Action | Keyboard | Pad |
+|--------|----------|-----|
+| Move, change a value | arrows | d-pad or left stick |
+| Enter a mod's settings, toggle, type a value | Enter | A |
+| Back, then close | Escape | B |
+| Previous or next mod, from the settings | Page Up, Page Down | LB, RB |
+| Reset to the default (in the list: the whole mod but its keys, after a confirmation) | Delete | X |
+| Put back the value from before | Backspace | Y |
+
+The mouse works too. To install it, copy `OTH.ModSettings.dll` to `BepInEx/plugins/`. The opening key is one of its own settings, also in `BepInEx/config/oth.modsettings.cfg`.
+
+To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.1.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Not tested in multiplayer, nor with a real pad.
+
+A mod of your own can describe its settings to the panel, without a reference to it: copy `build/ModSettingTag.cs` and attach one to each BepInEx entry (`docs/adr/020-setting-tags.md`).
+
 ## OTH.GarageStatistics
 
 A performance card in the mechanic menu: the car's class (D to S) and performance index, five bars on one scale shared by every car (Top Speed, Acceleration, Climbing, Handling, Off-road), its power, torque, weight, drivetrain, gears and tires, and on a second tab its driving data: a side view with the center of gravity, the tip-over angles, the ground clearance, the top speed of each gear, the turning radius and the winch. A highlighted part previews the car after its purchase, the car selection screen shows the highlighted car, any stock car can be compared in blue, and a marker can show the center of gravity on the car itself. The values are computed from the game's physics data; the mod changes nothing in the game, the save or the network.
@@ -52,7 +79,7 @@ Lists, for every DLL of `BepInEx/plugins` and `Mods` (not the `*_disabled` ones)
 dotnet build oth-mods.slnx -c Release
 ```
 
-Each mod is `src/<Mod>/bin/Release/net6.0/<Mod>.dll`. OTH.GarageStatistics and OTH.CoDriver compile their game layer against the interop assemblies of the installed game, which BepInEx writes to `BepInEx/interop` at the first launch; the game folder is the Steam one unless `-p:OthGameFolder=<folder>` or `OTH_GAME_FOLDER` names another. Without it, as in CI, their game layer is left out and only their core is built and tested. Nothing from the game enters the repository.
+Each mod is `src/<Mod>/bin/Release/net6.0/<Mod>.dll`. OTH.GarageStatistics, OTH.ModSettings and OTH.CoDriver compile their game layer against the interop assemblies of the installed game, which BepInEx writes to `BepInEx/interop` at the first launch; the game folder is the Steam one unless `-p:OthGameFolder=<folder>` or `OTH_GAME_FOLDER` names another. Without it, as in CI, their game layer is left out and only their core is built and tested. Nothing from the game enters the repository.
 
 `OTH.CoDriver` is the test mod: it drives the game from command files (`tests/e2e/`, `tools/codriver.py`, `tools/game.py`). It is for development only and no release ships it.
 

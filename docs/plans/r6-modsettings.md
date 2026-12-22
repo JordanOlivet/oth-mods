@@ -38,18 +38,18 @@ Each step is at least one commit that passes the check; the test level is after 
 - [x] E.2 The test tools: `tools/game.py` backs up the mods' settings; OTH.CoDriver gets `type <text>` - unit, then end-to-end.
 - [x] E.3 The core: kinds of settings, bounds and steps, keys and conflicts, values from before, languages, the completing file - unit.
 - [x] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
-- [~] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. The user accepted the look on 2026-12-22. Remains: a game prompt behind the panel against the pad's A.
+- [x] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. The user accepted the look on 2026-12-22. A game prompt behind the panel against the pad's A: seen at E.11, the lobby's A opened the map behind the panel; fixed (ADR-024), `r6-e11-prompts.cmd`.
 - [x] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
 - [x] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end. Pad buttons are compared as well. A conflict is told from a use on another screen: a mod says where its key works (`Where`, ADR-020), the game's actions are placed by their map and name (`KeyPlaceNames.OfGame`), and what says nothing counts as everywhere. While a key is waited for or a value typed, `InputTap` keeps the keyboard's and the pads' events from the game and the other mods. Not seen: a key a mod fixes in its code (OTH Mod Manager's F7, Upgrade Refund's F8), which is no setting. Not verified: the kept input with a real pad.
 - [x] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end. "Mod enabled" is the first line of a mod's settings, the selection starts below it; the resets leave it alone. The warning counts the mods the next start runs, a declared hard dependency (BepInEx) or a referenced assembly (MelonLoader). Turning on a mod whose dependency is off asks, then turns both on (the user's word). Not seen in the game: a rename that fails.
 - [x] E.9 The completing file's content for the installed mods, QuickShift and Over the Hill Unlimited included (the user's word) - unit for its form, end-to-end for its matching. Left out: Salochi's cars and fixes, Gunther's Performance Plus, OTHCarStats. A bound is given only where the mod's description says it or where it goes without saying (a distance starts at 0). No setting has the restart mark: no description of these mods asks for one.
-- [x] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` and OTH.GarageStatistics' entry of the completing file (its pad buttons) removed. With it R-23: the display names lose their "OTH." prefix ("Garage Statistics", "Pebble Multiplier", "Mod Settings"); the plugin ids, the DLLs and the settings files keep theirs - unit and end-to-end. OTH.CoDriver, never shipped, keeps its name. `docs/INSTALL.md` still describes v0.1.0: it changes at E.11, with the release.
-- [ ] E.11 Docs, review, PR. The release v0.2.0 waits on the user's word.
+- [x] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` and OTH.GarageStatistics' entry of the completing file (its pad buttons) removed. With it R-23: the display names lose their "OTH." prefix ("Garage Statistics", "Pebble Multiplier", "Mod Settings"); the plugin ids, the DLLs and the settings files keep theirs - unit and end-to-end. OTH.CoDriver, never shipped, keeps its name. `docs/INSTALL.md` still describes v0.1.0: it changes with the release.
+- [x] E.11 Docs, review, PR, with R-20 in the same PR at the user's word. The release v0.2.0 waits on the user's word, and `docs/INSTALL.md` changes with it.
 
 ## Risks
 
 - The other mods read the keyboard directly: their shortcuts can fire while a value is typed or a key captured.
-- A game prompt left on screen behind the panel may react to the pad's A: tested at E.5.
+- A game prompt left on screen behind the panel may react to the pad's A: it did in the lobby; fixed at E.11 (ADR-024).
 - A conflict with the game names its action by its internal name, in English.
 - A mod that reads its settings only at its start does not follow a change: it gets the restart mark once seen.
 
