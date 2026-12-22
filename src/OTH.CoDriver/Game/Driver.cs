@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using BepInEx.Logging;
 using OTH.CoDriver.Core;
+using OTH.Shared;
 using UnityEngine;
 
 namespace OTH.CoDriver.Game;

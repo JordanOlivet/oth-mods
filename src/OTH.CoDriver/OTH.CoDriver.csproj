@@ -27,6 +27,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Source shared by the mods that time their frame. -->
+    <Compile Include="../../build/UpdateCost.cs" Link="Core/UpdateCost.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="OTH.CoDriver.Tests" />
   </ItemGroup>
 

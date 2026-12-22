@@ -1,10 +1,10 @@
 using System.Globalization;
 
-namespace OTH.GarageStatistics.Core;
+namespace OTH.Shared;
 
 /// <summary>
-/// The time the mod's per-frame <c>Update</c> takes over a window of frames, its mean and its worst: the measure of
-/// the hot path in <c>CLAUDE.md</c>.
+/// The time a mod's per-frame <c>Update</c> takes, over a window of frames: its mean and its worst, the
+/// measure of the hot path in <c>CLAUDE.md</c>.
 /// </summary>
 internal sealed class UpdateCost
 {
@@ -30,7 +30,11 @@ internal sealed class UpdateCost
     public string Summarize()
     {
         string summary = string.Format(
-            CultureInfo.InvariantCulture, "{0} frames, mean {1:0.000} ms, worst {2:0.000} ms", Frames, MeanMilliseconds, WorstMilliseconds);
+            CultureInfo.InvariantCulture,
+            "{0} frames, mean {1:0.000} ms, worst {2:0.000} ms",
+            Frames,
+            MeanMilliseconds,
+            WorstMilliseconds);
         Frames = 0;
         totalMilliseconds = 0;
         WorstMilliseconds = 0;
