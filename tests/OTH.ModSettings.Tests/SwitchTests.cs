@@ -113,6 +113,43 @@ public class SwitchTests
     }
 
     [Fact]
+    public void AsksThenTurnsOnWhatAModNeedsFirst()
+    {
+        FakeModFile[] files = [new(false), new(false), new(false)];
+        Open(
+            With(Make.Page("Car"), files[0], true, "mscorlib", "wheels", "core.Dll"), With(Make.Page("wheels"), files[1], true, "core"),
+            With(Make.Page("core"), files[2], true, "Car"));
+        Do(PanelAction.Accept, PanelAction.Accept);
+        Assert.Equal("Turn on Car?", state.Question!.Title);
+        Assert.Equal("It needs core, wheels, which are off: confirming turns them all on.", state.Question.Detail);
+        Assert.All(files, other => Assert.False(other.Enabled));
+
+        // What it needs cannot be turned on: neither is the mod.
+        files[1].Locked = true;
+        Do(PanelAction.Accept);
+        Assert.True(state.SwitchFailed);
+        Assert.Equal([false, false, true], files.Select(other => other.Enabled));
+
+        files[1].Locked = false;
+        Do(PanelAction.Accept, PanelAction.Accept);
+        Assert.All(files, other => Assert.True(other.Enabled));
+    }
+
+    [Fact]
+    public void AsksNothingWhenWhatAModNeedsIsOnOrInItsDll()
+    {
+        // An old copy that is off beside the one that runs.
+        car.TrySetEnabled(false);
+        Open(
+            With(Make.Page("Car"), car, true, "core", "twin", "unknown"), With(Make.Page("core"), new FakeModFile(false), true),
+            With(Make.Page("core"), file), With(Make.Page("twin"), car, true));
+        Do(PanelAction.Accept, PanelAction.Accept);
+
+        Assert.Null(state.Question);
+        Assert.True(car.Enabled);
+    }
+
+    [Fact]
     public void SaysThatTheFileCouldNotBeRenamedUntilTheNextAction()
     {
         file.Locked = true;

@@ -37,8 +37,8 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
         "Turns the whole mod on or off, at the next start of the game.", "Active ou désactive le mod entier, au prochain démarrage du jeu.");
 
     public string SwitchFailed => Pick(
-        "The mod's file could not be renamed: nothing changed, the game's log says why",
-        "Le fichier du mod n'a pas pu être renommé : rien n'a changé, le journal du jeu dit pourquoi");
+        "A mod's file could not be renamed: the game's log says why",
+        "Le fichier d'un mod n'a pas pu être renommé : le journal du jeu dit pourquoi");
 
     public string By => Pick("by", "par");
 
@@ -108,6 +108,12 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
     };
 
     public string ConfirmTurnOff(string mod) => Pick($"Turn off {mod}?", $"Désactiver {mod} ?");
+
+    public string ConfirmTurnOn(string mod) => Pick($"Turn on {mod}?", $"Activer {mod} ?");
+
+    public string Needs(IReadOnlyList<string> mods) => Pick(
+        $"It needs {string.Join(", ", mods)}, which {(mods.Count == 1 ? "is" : "are")} off: confirming turns {(mods.Count == 1 ? "both" : "them all")} on.",
+        $"Il lui faut {string.Join(", ", mods)}, qui {(mods.Count == 1 ? "est désactivé" : "sont désactivés")} : valider {(mods.Count == 1 ? "active les deux" : "les active tous")}.");
 
     public string NeededBy(IReadOnlyList<string> mods) => Pick(
         $"{string.Join(", ", mods)} {(mods.Count == 1 ? "needs" : "need")} it and will not work without it.",

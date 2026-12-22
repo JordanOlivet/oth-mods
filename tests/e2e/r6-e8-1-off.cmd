@@ -38,7 +38,23 @@ wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text MelonBridge
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row0.active false
 wait until 1 ui.OTH.ModSettings/Content/Settings/Empty.active true
 screenshot r6-e8-none
-# A mod that is off, turned on: it needs OTH Mod Manager, so turning that one off asks first.
+# OTH Mod Manager off, then the 4Runner on, which needs it: the panel asks, then turns both on.
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH Mod Manager
+mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
+wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod17
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text 4Runner (4th gen)
+mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
+wait until 3 ui.OTH.ModSettings/Content/Description/Name.text Activer 4Runner (4th gen) ?
+ui OTH.ModSettings/Content/Description
+screenshot r6-e8-needs
+key Enter
+wait until 3 ui.OTH.ModSettings/Content/Mods/Mod17/State.text activé au prochain démarrage
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod8/State.active false
+mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
+wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
+# Then the other way: with the 4Runner on, turning OTH Mod Manager off asks first.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod17
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text 4Runner (4th gen)
 screenshot r6-e8-disabled
