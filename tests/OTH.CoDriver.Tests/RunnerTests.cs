@@ -278,6 +278,31 @@ public class RunnerTests
     }
 
     [Fact]
+    public void HoldsTheMouseButtonAtThePlaceAcrossTheObject()
+    {
+        Enqueue("mouse 0.25 Main Panel/Row0");
+
+        Assert.Empty(runner.Tick(0));
+        Assert.Equal("0.25 at Main Panel/Row0", probe.MousePressed);
+        Assert.False(probe.MouseReleased);
+
+        Assert.Empty(runner.Tick(Runner.KeyHoldSeconds));
+        Assert.True(probe.MouseReleased);
+        Assert.True(runner.Tick(Runner.KeyHoldSeconds + 0.02).Single().Reply.Ok);
+    }
+
+    [Theory]
+    [InlineData("mouse Row0 Row1")]
+    [InlineData("mouse 1.5 Row0")]
+    public void FailsAMouseWithoutAPlaceAcross(string line)
+    {
+        Enqueue(line);
+
+        Assert.StartsWith("mouse takes a place", runner.Tick(0).Single().Reply.Error);
+        Assert.Null(probe.MousePressed);
+    }
+
+    [Fact]
     public void FailsATypeWithoutText()
     {
         Enqueue("type");
@@ -490,6 +515,18 @@ public class RunnerTests
             Typed = text;
             return new Dictionary<string, object?> { ["characters"] = text.Length };
         }
+
+        public string? MousePressed { get; private set; }
+
+        public bool MouseReleased { get; private set; }
+
+        public IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across)
+        {
+            MousePressed = $"{across.ToString(System.Globalization.CultureInfo.InvariantCulture)} at {path.Text}";
+            return new Dictionary<string, object?> { ["path"] = path.Text };
+        }
+
+        public void ReleaseMouse() => MouseReleased = true;
 
         public List<string> AddedPads { get; } = [];
 
