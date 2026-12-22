@@ -93,6 +93,9 @@ internal sealed class Setting
 
     public bool IsDefault => Equals(entry.Value, entry.DefaultValue);
 
+    /// <summary>Whether resetting its whole mod resets it: the keys have a reset of their own.</summary>
+    public bool ResetWithMod => !IsDefault && Kind is not (SettingKind.Key or SettingKind.PadButton or SettingKind.ReadOnly);
+
     public bool IsChanged => !Equals(entry.Value, Before);
 
     /// <summary>Whether left and right change it.</summary>
@@ -106,6 +109,12 @@ internal sealed class Setting
     public KeyCombination? Keys => Kind == SettingKind.Key ? KeyCombination.Parse(entry.Value?.ToString()) : null;
 
     public string ValueText => TextOf(entry.Value);
+
+    /// <summary>The value from before the panel opened.</summary>
+    public string BeforeText => TextOf(Before);
+
+    /// <summary>What typing starts from.</summary>
+    public string EditText => Kind == SettingKind.Number ? ValueText : entry.Value as string ?? "";
 
     public string DefaultText => TextOf(entry.DefaultValue);
 
@@ -174,7 +183,10 @@ internal sealed class Setting
         }
     }
 
-    public bool ResetToDefault() => Set(entry.DefaultValue);
+    public bool SetText(string text) => Set(text);
+
+    /// <summary>Back to the mod's default. True when the value changed, as for every change here.</summary>
+    public bool ResetToDefault() => Kind != SettingKind.ReadOnly && Set(entry.DefaultValue);
 
     public bool RestoreBefore() => Set(Before);
 

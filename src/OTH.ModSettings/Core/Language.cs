@@ -48,6 +48,30 @@ internal sealed class Texts(Language language)
 
     public string OtherMod => Pick("Other mod", "Autre mod");
 
+    public string TypeValue => Pick("Type", "Saisir");
+
+    public string Confirm => Pick("Confirm", "Valider");
+
+    public string Cancel => Pick("Cancel", "Annuler");
+
+    public string Reset => Pick("Default", "Par défaut");
+
+    public string ResetMod => Pick("Reset the mod", "Réinitialiser le mod");
+
+    public string Restore => Pick("Undo", "Valeur d'avant");
+
+    public string Before => Pick("Before", "Avant");
+
+    public string TypeAtKeyboard => Pick("Type the value at the keyboard", "Saisis la valeur au clavier");
+
+    public string NotANumber => Pick("This is not a number", "Ce n'est pas un nombre");
+
+    public string ConfirmReset(string mod) => Pick($"Reset {mod}?", $"Réinitialiser {mod} ?");
+
+    public string ResetScope(int count) => Pick(
+        count == 1 ? "1 setting goes back to its default. The keys do not change." : $"{count} settings go back to their defaults. The keys do not change.",
+        count == 1 ? "1 réglage revient à sa valeur par défaut. Les touches ne changent pas." : $"{count} réglages reviennent à leur valeur par défaut. Les touches ne changent pas.");
+
     public static Language FromCode(string? localeCode) =>
         localeCode is not null && localeCode.StartsWith("fr", StringComparison.OrdinalIgnoreCase) ? Language.French : Language.English;
 

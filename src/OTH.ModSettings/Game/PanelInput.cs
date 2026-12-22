@@ -7,7 +7,7 @@ namespace OTH.ModSettings.Game;
 
 /// <summary>
 /// What the player asks of the open panel: the game's own menu actions, so its keys and pad buttons, and LB, RB, Page Up
-/// and Page Down to change mod.
+/// and Page Down to change mod, X and Delete to reset, Y and Backspace to go back to the value from before.
 /// </summary>
 internal sealed class PanelInput
 {
@@ -53,6 +53,16 @@ internal sealed class PanelInput
         if (pad?.rightShoulder.wasPressedThisFrame == true || keyboard?[Key.PageDown].wasPressedThisFrame == true)
         {
             actions.Add(PanelAction.NextMod);
+        }
+
+        if (pad?.buttonWest.wasPressedThisFrame == true || keyboard?[Key.Delete].wasPressedThisFrame == true)
+        {
+            actions.Add(PanelAction.Reset);
+        }
+
+        if (pad?.buttonNorth.wasPressedThisFrame == true || keyboard?[Key.Backspace].wasPressedThisFrame == true)
+        {
+            actions.Add(PanelAction.Restore);
         }
 
         return actions;

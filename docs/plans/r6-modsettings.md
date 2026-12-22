@@ -24,7 +24,9 @@ OTH.ModSettings 0.1.0, a panel in the game that sets every mod of the two player
 
 - The d-pad, the left stick and the arrow keys do the same; held, they repeat. The highlighted mod's settings show at once on the right.
 - LB / RB, and Page Up / Page Down, go to the previous / next mod from the settings list only, and stay in the settings. In the mods list they do nothing (the user's word).
-- X resets a setting to its default, Y puts back its value from before the panel opened.
+- X or Delete resets a setting to its default, Y or Backspace puts back its value from before the panel opened. In the mods list X or Delete resets the whole mod but its keys, after a confirmation.
+- A or Enter on a number or a text starts typing at the keyboard; Enter or A keeps the value, Escape or B drops it.
+- The mouse selects the setting under it, clicks a mod, an arrow, a value or a hint, slides a bar while held, and its wheel moves the selection.
 - The moves are blocked while a value is typed or a key captured.
 
 ## Steps
@@ -32,11 +34,11 @@ OTH.ModSettings 0.1.0, a panel in the game that sets every mod of the two player
 Each step is at least one commit that passes the check; the test level is after the dash.
 
 - [x] E.1 This plan and the ADRs: the panel (019), the tags (020), the completing file (021), OTH Mod Manager's row leaves (022, supersedes 007).
-- [ ] E.2 The test tools: `tools/game.py` backs up the mods' settings; OTH.CoDriver gets `type <text>` - unit, then end-to-end.
-- [ ] E.3 The core: kinds of settings, bounds and steps, keys and conflicts, values from before, languages, the completing file - unit.
+- [x] E.2 The test tools: `tools/game.py` backs up the mods' settings; OTH.CoDriver gets `type <text>` - unit, then end-to-end.
+- [x] E.3 The core: kinds of settings, bounds and steps, keys and conflicts, values from before, languages, the completing file - unit.
 - [x] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
-- [~] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. Remains: the user's judgment, a game prompt behind the panel against the pad's A, the mouse.
-- [ ] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
+- [~] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end. The user accepted the look on 2026-12-22. Remains: a game prompt behind the panel against the pad's A.
+- [x] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
 - [ ] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end.
 - [ ] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end.
 - [ ] E.9 The completing file's content for the installed mods - unit for its form, end-to-end for its matching.

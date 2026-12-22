@@ -64,8 +64,8 @@ public class PanelStateTests
         PanelEffect effect = Do(PanelAction.Down, PanelAction.Right);
 
         Assert.Equal(2, size.Value);
-        Assert.Equal("Keys/Size", effect.Changed!.Id);
-        Assert.Equal(1, Do(PanelAction.Left).Changed!.Value);
+        Assert.Equal("Keys/Size", effect.Changed!.Single().Id);
+        Assert.Equal(1, Do(PanelAction.Left).Changed!.Single().Value);
     }
 
     [Fact]

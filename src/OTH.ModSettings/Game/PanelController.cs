@@ -13,6 +13,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
 {
     private readonly PanelState state = new();
     private readonly PanelInput input = new();
+    private readonly PanelMouse mouse = new();
+    private readonly TextKeys textKeys = new();
     private readonly GameHold game = new(log);
     private readonly PendingSaves saves = new((file, exception) => log.LogWarning($"{file} could not be saved, the change is lost when the game quits: {exception.Message}"));
     private readonly Dictionary<Setting, string> changed = [];
@@ -40,7 +42,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             return;
         }
 
-        if (toggled || game.Moved)
+        // While a value is typed the opening key may be one of its characters.
+        if ((toggled && state.Typing is null) || game.Moved)
         {
             Close();
             return;
@@ -48,27 +51,51 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
 
         view!.HoldSelection();
         bool redraw = false;
-        foreach (PanelAction action in input.Poll(nowSeconds))
+        bool close = false;
+        if (state.Typing is { } typed)
         {
-            PanelEffect effect = state.Apply(action);
-            if (effect.Close)
+            redraw = textKeys.Edit(typed);
+            if (TextKeys.End() is { } end)
             {
-                Close();
-                return;
+                Take(state.Apply(end));
+                // The press that ended the typing must not also act on the list.
+                input.Begin();
             }
+        }
+        else
+        {
+            foreach (PanelAction action in input.Poll(nowSeconds))
+            {
+                Take(state.Apply(action));
+            }
+        }
 
-            if (effect.Changed is { } setting)
+        if (!close)
+        {
+            mouse.Poll(state, view, Take);
+        }
+
+        if (close)
+        {
+            Close();
+            return;
+        }
+
+        textKeys.Listen(state.Typing is not null);
+        if (redraw || PanelInput.PadUsed != padHints)
+        {
+            Draw();
+        }
+
+        void Take(PanelEffect effect)
+        {
+            close |= effect.Close;
+            redraw |= effect.Redraw;
+            foreach (Setting setting in effect.Changed ?? [])
             {
                 changed[setting] = $"{state.Mod!.Name}: {setting.Id}";
                 saves.Changed(setting.File, nowSeconds);
             }
-
-            redraw |= effect.Redraw;
-        }
-
-        if (redraw || PanelInput.PadUsed != padHints)
-        {
-            Draw();
         }
     }
 
@@ -102,6 +129,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         game.Take();
         IsOpen = true;
         input.Begin();
+        mouse.Begin();
         view.SetVisible(true);
         Draw();
         log.LogInfo($"Panel ready: objects {Milliseconds(start, viewMade)} ms, mods read {Milliseconds(viewMade, modsRead)} ms, drawn {Milliseconds(modsRead, Stopwatch.GetTimestamp())} ms");
@@ -112,6 +140,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
     private void Close()
     {
         IsOpen = false;
+        textKeys.Listen(false);
         view!.SetVisible(false);
         game.GiveBack();
         saves.Flush();
@@ -121,7 +150,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         }
 
         changed.Clear();
-        log.LogInfo("Panel closed");
+        log.LogInfo($"Panel closed, cursor visible {UnityEngine.Cursor.visible}");
     }
 
     private void Draw()
