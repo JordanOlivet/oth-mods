@@ -10,6 +10,59 @@ The second clean-room rework (ADR-010). ModConfigurator 0.9.0 (Probastian, Nexus
 - D.3: OTH.PebbleMultiplier's row leaves OTH Mod Manager's page, and the `OTH.Core` stub goes with it; an ADR will supersede ADR-007 when the code does it.
 - D.4: the rework's name is OTH.ModSettings.
 
+## Design (ADR-018), settled with the user in a grilling on 2026-12-22
+
+Where it differs from the spec, this section wins.
+
+Role and access:
+
+- The one menu for every mod's settings, designed for and tested on the two players' mods; other mods work through their standard declarations, with no promise.
+- It opens in the main menu and in play, the game visible behind it. Two ways in: a "Mods" button in the game's settings, and a keyboard key that can be changed. No pad shortcut.
+- Everything can be done with a pad, except typing. While the menu is open the car's controls are blocked; the game is not paused.
+
+Panel:
+
+- A panel of our own in the game's style, not a transformed game page. Two columns on the left of the screen: the mods, then the chosen mod's settings in a scrolling list, the description below.
+- Every loaded mod is listed, those without settings too, with version and author; BepInEx's own settings are not. Disabled mods stay in the list, greyed.
+- It opens again on the last mod and setting. Internal settings are never shown; test and detail settings are folded under "Advanced".
+
+Values:
+
+- Numbers: a slider when the bounds are known, round steps with a pad, the value typed at the keyboard; without bounds, arrows and typing. Texts with known choices get a list.
+- A change applies at once. Each setting changed since the menu opened can go back to its value from before.
+- Reset to default: per setting without confirmation; for the whole mod, keys left out, with confirmation; a separate action resets the mod's keys.
+- A mark on the settings known to need a restart, from the descriptions first, then as we find them.
+
+Keys:
+
+- A "Keys" view in our list gathers every mod's keys; nothing is added to the game's Controls page.
+- A key used twice (by the game or another mod) is accepted with a warning that names the other use.
+- A combination (Shift+F2) is always shown as it is, and can be set only where the mod is known to understand one.
+
+Mods on and off:
+
+- A switch per mod, applied at the next start. None for OTH.ModSettings nor MelonBridge; a warning when a loaded mod depends on the one turned off.
+
+What describes a setting:
+
+- An API without a reference: a mod attaches tags to its BepInEx entries, which the menu reads by name, so the mod runs the same without the menu. It holds a description only: names, texts per language, choices, bounds, key or button, advanced, hidden, restart. OTH.PebbleMultiplier and OTH.GarageStatistics use it. No action button, live value or linked setting until a mod needs one.
+- For a mod that does not use it, a file of ours shipped with the menu completes its declarations: bounds, choices, names, settings to hide. It never holds a third-party mod's description, which is read from the mod at run time: their pages ask before reuse.
+- French or English for the menu and our mods, after the game's language (English for any other); the others' mods stay in English.
+
+Delivery:
+
+- v0.2.0: all of the above. v0.2.1: search, favorites, and a view of the settings that differ from their default. Sharing settings between the two players: not scheduled.
+- The original ModConfigurator is disabled on the players' machines; OTH Mod Manager's menu (F7) and Winters' (Shift+F10) stay, unused.
+
+Assumed, listed to the user and accepted:
+
+- The opening key is chosen once the keys already taken are checked.
+- When a mod and our file disagree, the mod wins.
+- Resetting a mod's keys asks for a confirmation too.
+- OTH.PebbleMultiplier and OTH.GarageStatistics get a new version with their tags and French texts.
+
+Before the implementation plan, a throwaway mod tries three points in the game: a panel of ours driven with a pad, the car's controls blocked, a loaded DLL renamed.
+
 ## Steps
 
 1. The spec, `docs/specs/ModConfigurator.md`, by a reading agent; the orchestrating session reads the spec only.
