@@ -3,6 +3,7 @@
   <Project Path="src/OTH.GarageStatistics/OTH.GarageStatistics.csproj" />
   <Project Path="src/OTH.ModSettings/OTH.ModSettings.csproj" />
   <Project Path="src/OTH.PebbleMultiplier/OTH.PebbleMultiplier.csproj" />
+  <Project Path="stubs/MelonLoader/MelonLoader.csproj" />
   <Project Path="stubs/OTH.Core/OTH.Core.csproj" />
   <Project Path="tests/MissingMembers.Tests/MissingMembers.Tests.csproj" />
   <Project Path="tests/OTH.CoDriver.Tests/OTH.CoDriver.Tests.csproj" />

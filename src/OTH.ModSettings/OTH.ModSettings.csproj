@@ -28,8 +28,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Compile-time only: MelonBridge provides the real MelonLoader.dll at run time, when installed. -->
+    <ProjectReference Include="../../stubs/MelonLoader/MelonLoader.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tag our mods describe their settings with (ADR-020). -->
+    <Compile Include="../../build/ModSettingTag.cs" Link="Core/ModSettingTag.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The completing file (ADR-021). -->
     <EmbeddedResource Include="Core/mods.json" LogicalName="mods.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Source shared by the mods that time their frame. -->
+    <Compile Include="../../build/UpdateCost.cs" Link="Core/UpdateCost.cs" />
   </ItemGroup>
 
   <ItemGroup>

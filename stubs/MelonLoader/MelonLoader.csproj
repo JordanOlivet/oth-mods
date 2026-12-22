@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A compile-time stand-in for the MelonLoader.dll of MelonBridge, declaring only the members OTH.ModSettings reads
+       (docs/plans/r6-modsettings.md, D.7). Never shipped: MelonBridge's is loaded at run time, when installed. Its version
+       stays 0.0.0.0, so the runtime accepts whichever one is there. -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>MelonLoader</AssemblyName>
+    <RootNamespace>MelonLoader</RootNamespace>
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <!-- The shape mirrors MelonLoader's API (public fields, underscores): it is not ours to fix. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+</Project>
