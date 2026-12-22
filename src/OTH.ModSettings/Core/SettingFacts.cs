@@ -21,6 +21,9 @@ internal sealed record SettingFacts
     /// <summary><c>key</c>, <c>keys</c> (a key that may hold modifiers) or <c>button</c>.</summary>
     public string? Kind { get; init; }
 
+    /// <summary>For a key, where it does something: <c>driving</c>, <c>map</c>, <c>garage</c>, <c>menus</c>, <c>photo</c>; not said is everywhere.</summary>
+    public IReadOnlyList<string>? Where { get; init; }
+
     public bool? CanBeEmpty { get; init; }
 
     public bool? Advanced { get; init; }
@@ -48,6 +51,7 @@ internal sealed record SettingFacts
         DescriptionFr = DescriptionFr ?? other.DescriptionFr,
         SectionFr = SectionFr ?? other.SectionFr,
         Kind = Kind ?? other.Kind,
+        Where = Where ?? other.Where,
         CanBeEmpty = CanBeEmpty ?? other.CanBeEmpty,
         Advanced = Advanced ?? other.Advanced,
         Hidden = Hidden ?? other.Hidden,

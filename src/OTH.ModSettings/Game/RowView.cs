@@ -46,9 +46,9 @@ internal sealed class RowView
 
     /// <summary>
     /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="edited"/> what
-    /// shows in place of the value while it is typed or a key waited for. A mark before the name says the value changed since the panel opened.
+    /// shows in place of the value while it is typed or a key waited for, <paramref name="clashes"/> when its key has another use on the same screen. A mark before the name says the value changed since the panel opened.
     /// </summary>
-    public void Show(Row row, bool selected, string? edited)
+    public void Show(Row row, bool selected, string? edited, bool clashes)
     {
         root.SetActive(true);
         bool heading = row.Kind == RowKind.Heading;
@@ -72,10 +72,10 @@ internal sealed class RowView
             return;
         }
 
-        value.text = edited ?? setting.ValueText;
+        value.text = edited ?? (clashes ? setting.ValueText + "  (!)" : setting.ValueText);
         // The mods' free texts and keys keep their case: it is what the mod reads.
         value.fontStyle = setting.Kind is SettingKind.Toggle or SettingKind.Choice ? FontStyles.UpperCase : FontStyles.Normal;
-        value.color = Faded(ink, setting.Kind == SettingKind.ReadOnly ? PanelStyle.Dimmed : 1);
+        value.color = clashes && !selected ? PanelStyle.Clash : Faded(ink, setting.Kind == SettingKind.ReadOnly ? PanelStyle.Dimmed : 1);
         left.color = Faded(ink, setting.CanMove(-1) ? 1 : PanelStyle.Dimmed);
         right.color = Faded(ink, setting.CanMove(1) ? 1 : PanelStyle.Dimmed);
         if (fraction is { } share)

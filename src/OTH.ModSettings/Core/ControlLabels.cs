@@ -55,15 +55,44 @@ internal sealed class ControlLabels(Func<string, string?>? layoutName = null, bo
     /// <summary>The pad buttons a setting can name: the properties of Unity's <c>Gamepad</c>.</summary>
     public static IEnumerable<string> PadButtons => Buttons.Select(button => button.Name);
 
+    /// <summary>The name in Unity's <c>Gamepad</c> of the button a setting names, by that name or by a pad's; null when none.</summary>
+    public static string? ButtonNamed(string? text) => Buttons
+        .Where(button => string.Equals(text, button.Name, StringComparison.OrdinalIgnoreCase) || string.Equals(text, button.Alias, StringComparison.OrdinalIgnoreCase))
+        .Select(button => button.Name)
+        .FirstOrDefault();
+
+    /// <summary>The buttons a binding path of the game names: "&lt;Gamepad&gt;/leftStickPress", "&lt;Gamepad&gt;/dpad".</summary>
+    public static IEnumerable<string> ButtonsOfPath(string? path)
+    {
+        const string Pad = "<Gamepad>/";
+        if (path is null || !path.StartsWith(Pad, StringComparison.OrdinalIgnoreCase))
+        {
+            return [];
+        }
+
+        string control = path[Pad.Length..];
+        // The layout's own names of a few controls differ from Gamepad's properties.
+        return control switch
+        {
+            "start" => ["startButton"],
+            "select" => ["selectButton"],
+            "leftStickPress" => ["leftStickButton"],
+            "rightStickPress" => ["rightStickButton"],
+            "dpad" => ["dpadUp", "dpadDown", "dpadLeft", "dpadRight"],
+            _ => ButtonNamed(control.Replace("/", "", StringComparison.Ordinal)) is { } name ? [name] : [],
+        };
+    }
+
     public string Of(KeyCombination keys, bool french) =>
         (keys.Ctrl ? "Ctrl+" : "") + (keys.Shift ? (french ? "Maj+" : "Shift+") : "") + (keys.Alt ? "Alt+" : "") + KeyLabel(keys.Key, french);
 
     /// <summary>A pad button's name on the player's pad; a text that names none stays as it is.</summary>
     public string OfButton(string text)
     {
-        foreach ((string name, string alias, string xbox, string onPlayStation) in Buttons)
+        string? named = ButtonNamed(text);
+        foreach ((string name, _, string xbox, string onPlayStation) in Buttons)
         {
-            if (string.Equals(text, name, StringComparison.OrdinalIgnoreCase) || string.Equals(text, alias, StringComparison.OrdinalIgnoreCase))
+            if (name == named)
             {
                 return playStation ? onPlayStation : xbox;
             }

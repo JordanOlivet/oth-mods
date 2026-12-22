@@ -7,8 +7,7 @@ using UnityEngine.InputSystem;
 namespace OTH.ModSettings.Game;
 
 /// <summary>
-/// The keyboard while a value is typed: the characters as the player's layout gives them, and the keys that edit. The
-/// game's menu actions are not read then, since Space or a letter may be one of them.
+/// What is typed at the keyboard while a value is: the characters as the player's layout gives them.
 /// </summary>
 internal sealed class TextKeys
 {
@@ -46,8 +45,8 @@ internal sealed class TextKeys
         }
     }
 
-    /// <summary>Gives this frame's characters to the text; true when it changed.</summary>
-    public bool Edit(TypedText text)
+    /// <summary>Gives this frame's characters to the text, and Backspace while it is held; true when it changed.</summary>
+    public bool Edit(TypedText text, bool erasePressed, bool eraseHeld)
     {
         bool changed = false;
         foreach (char character in typed)
@@ -56,32 +55,12 @@ internal sealed class TextKeys
         }
 
         typed.Clear();
-        if (heard is null)
+        if (erasePressed || (eraseHeld && Time.unscaledTime >= nextErase))
         {
-            return changed;
-        }
-
-        var backspace = heard[Key.Backspace];
-        if (backspace.wasPressedThisFrame || (backspace.isPressed && Time.unscaledTime >= nextErase))
-        {
-            nextErase = Time.unscaledTime + (backspace.wasPressedThisFrame ? FirstRepeatSeconds : RepeatSeconds);
+            nextErase = Time.unscaledTime + (erasePressed ? FirstRepeatSeconds : RepeatSeconds);
             changed |= text.Erase();
         }
 
         return changed;
-    }
-
-    /// <summary>Enter or the pad's A keeps the value, Escape or B drops it.</summary>
-    public static PanelAction? End()
-    {
-        Keyboard? keyboard = Keyboard.current;
-        Gamepad? pad = Gamepad.current;
-        if (keyboard?[Key.Enter].wasPressedThisFrame == true || keyboard?[Key.NumpadEnter].wasPressedThisFrame == true
-            || pad?.buttonSouth.wasPressedThisFrame == true)
-        {
-            return PanelAction.Accept;
-        }
-
-        return keyboard?[Key.Escape].wasPressedThisFrame == true || pad?.buttonEast.wasPressedThisFrame == true ? PanelAction.Back : null;
     }
 }

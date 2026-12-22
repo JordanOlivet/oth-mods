@@ -12,10 +12,13 @@ namespace OTH.ModSettings.Game;
 /// <summary>Opens and closes the panel, plays the player's actions on it, and saves what they change.</summary>
 internal sealed class PanelController(ModReader reader, MenuSettings settings, SettingsMenuButton button, ManualLogSource log, WarnOnce warnings)
 {
+    private const string EraseKey = "Backspace";
+
     private readonly PanelState state = new();
     private readonly PanelInput input = new();
     private readonly PanelMouse mouse = new();
     private readonly TextKeys textKeys = new();
+    private readonly InputTap tap = new(warnings);
     private readonly GameHold game = new(log);
     private readonly PendingSaves saves = new((file, exception) => log.LogWarning($"{file} could not be saved, the change is lost when the game quits: {exception.Message}"));
     private readonly Dictionary<Setting, string> changed = [];
@@ -33,6 +36,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         if (!IsOpen)
         {
             game.Tick();
+            // What was held when the panel closed is still to come up.
+            tap.Keep(false);
             button.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
             if (pressedInMenu || (toggled && GameHold.CanOpen))
             {
@@ -55,19 +60,19 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         bool close = false;
         if (state.Typing is { } typed)
         {
-            redraw = textKeys.Edit(typed);
-            if (TextKeys.End() is { } end)
+            List<string> pressed = tap.TakePressed();
+            redraw = textKeys.Edit(typed, pressed.Contains(EraseKey), tap.IsHeld(EraseKey));
+            foreach (PanelAction end in pressed.Select(ControlCapture.EndOfTyping).OfType<PanelAction>().Take(1))
             {
                 Take(state.Apply(end));
-                // The press that ended the typing must not also act on the list.
-                input.Begin();
             }
         }
         else if (state.Capturing is not null)
         {
-            Take(ControlCapture.Poll(state));
-            // The key captured must not also act on the list.
-            input.Begin();
+            foreach (string control in tap.TakePressed().TakeWhile(_ => state.Capturing is not null))
+            {
+                Take(ControlCapture.Capture(state, control, tap.IsHeld));
+            }
         }
         else
         {
@@ -89,6 +94,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         }
 
         textKeys.Listen(state.Typing is not null);
+        KeepInput(state.Typing is not null || state.Capturing is not null);
         if (redraw || PanelInput.PadUsed != padHints)
         {
             Draw();
@@ -132,7 +138,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         long viewMade = Stopwatch.GetTimestamp();
         texts = new Texts(
             Texts.FromCode(LocalizationSettings.SelectedLocale?.Identifier.Code),
-            new ControlLabels(ControlCapture.LayoutName, HintBar.IsPlayStation(Gamepad.current)));
+            new ControlLabels(LayoutName, HintBar.IsPlayStation(Gamepad.current)));
         List<ModPage> pages = reader.Read(texts);
         long modsRead = Stopwatch.GetTimestamp();
         List<KeyUse> gameKeys = GameKeys.Read(texts, warnings);
@@ -147,12 +153,17 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         log.LogInfo($"Panel ready: objects {Milliseconds(start, viewMade)} ms, mods read {Milliseconds(viewMade, modsRead)} ms, {gameKeys.Count} keys of the game read {Milliseconds(modsRead, keysRead)} ms, drawn {Milliseconds(keysRead, Stopwatch.GetTimestamp())} ms");
     }
 
+    // The character the player's layout gives a key; null when there is no keyboard.
+    private static string? LayoutName(string key) =>
+        Keyboard.current is { } keyboard && Enum.TryParse(key, out Key code) ? keyboard[code].displayName : null;
+
     private static long Milliseconds(long from, long to) => (to - from) * 1000 / Stopwatch.Frequency;
 
     private void Close()
     {
         IsOpen = false;
         textKeys.Listen(false);
+        KeepInput(false);
         view!.SetVisible(false);
         game.GiveBack();
         saves.Flush();
@@ -163,6 +174,16 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
 
         changed.Clear();
         log.LogInfo($"Panel closed, cursor visible {UnityEngine.Cursor.visible}");
+    }
+
+    private void KeepInput(bool keep)
+    {
+        tap.Keep(keep);
+        if (keep)
+        {
+            // The press that ends the wait must not also act on the list.
+            input.Begin();
+        }
     }
 
     private void Draw()

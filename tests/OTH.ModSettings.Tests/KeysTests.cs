@@ -135,11 +135,79 @@ public class KeysTests
     {
         EnterKeys();
         // F2 alone in B fires with Shift held too.
-        Assert.Equal(["B (Old key)"], state.OtherUses(Selected));
+        Assert.Equal(["B (Old key)"], state.OtherUsesOf(Selected).Clashing);
         Do(PanelAction.Down);
-        Assert.Equal(["the game (Driving/Horn)"], state.OtherUses(Selected));
+        Assert.Equal(["the game (Driving/Horn)"], state.OtherUsesOf(Selected).Clashing);
         Do(PanelAction.Down, PanelAction.Down);
-        Assert.Empty(state.OtherUses(Selected));
+        Assert.Same(OtherUses.None, new PanelState().OtherUsesOf(Make.Setting(new FakeEntry("A/Key", ""), Combination)));
+    }
+
+    [Fact]
+    public void TellsAConflictFromAUseOnAnotherScreen()
+    {
+        var map = new SettingFacts { Where = ["map"], Kind = "button" };
+        var garage = new SettingFacts { Where = ["garage"], Kind = "button" };
+        KeyUse handbrake = new("the game", "Driving/Handbrake", new KeyCombination(false, false, false, "buttonWest"), true, KeyPlaces.Driving | KeyPlaces.Map);
+        ModPage page = Make.Page(
+            "A", new FakeEntry("A/One", "X") { Tag = map }, new FakeEntry("A/Two", "buttonWest") { Tag = garage }, new FakeEntry("A/Three", "Y") { Tag = map });
+        state.Open([page], Make.English, [handbrake]);
+
+        // The pad's X is no keyboard key, whatever a mod calls it.
+        OtherUses first = state.OtherUsesOf(page.Settings[0]);
+        Assert.Equal(["the game (Driving/Handbrake)"], first.Clashing);
+        Assert.Equal(["A (Two)"], first.Elsewhere);
+        Assert.Empty(state.OtherUsesOf(page.Settings[2]).Clashing);
+    }
+
+    [Theory]
+    [InlineData(null, KeyPlaces.Everywhere)]
+    [InlineData("Map", KeyPlaces.Map)]
+    [InlineData("driving,menus", KeyPlaces.Driving | KeyPlaces.Menus)]
+    [InlineData("map,orbit", KeyPlaces.Everywhere)]
+    public void ReadsWhereAKeyWorks(string? names, object expected) =>
+        Assert.Equal(expected, KeyPlaceNames.Parse(names?.Split(',')));
+
+    [Theory]
+    [InlineData("Driving", "HonkHorn", KeyPlaces.Driving)]
+    [InlineData("UI", "CloseMap", KeyPlaces.Map)]
+    [InlineData("UI", "ServerListSortBy", KeyPlaces.Menus)]
+    [InlineData("UI", "MerchantModsShowLocal", KeyPlaces.Garage)]
+    [InlineData("UI", "Submit", KeyPlaces.Map | KeyPlaces.Garage | KeyPlaces.Menus)]
+    [InlineData("AddedByAnUpdate", "Any", KeyPlaces.Everywhere)]
+    public void KnowsWhereAnActionOfTheGameWorks(string map, string action, object expected) =>
+        Assert.Equal(expected, KeyPlaceNames.OfGame(map, action));
+
+    [Theory]
+    [InlineData("<Gamepad>/buttonSouth", "buttonSouth")]
+    [InlineData("<Gamepad>/leftStickPress", "leftStickButton")]
+    [InlineData("<Gamepad>/start", "startButton")]
+    [InlineData("<Gamepad>/dpad/up", "dpadUp")]
+    [InlineData("<Gamepad>/dpad", "dpadUp dpadDown dpadLeft dpadRight")]
+    [InlineData("<Gamepad>/leftStick/x", "")]
+    [InlineData("<Keyboard>/start", "")]
+    [InlineData(null, "")]
+    public void FindsTheButtonsOfABindingPath(string? path, string expected) =>
+        Assert.Equal(expected, string.Join(' ', ControlLabels.ButtonsOfPath(path)));
+
+    [Fact]
+    public void KeepsADevicesReportsUntilEverythingIsUp()
+    {
+        // Enter opened the wait and is still held.
+        var held = new HeldControls(["Enter"]);
+        Assert.False(held.Released);
+
+        (var pressed, bool keep) = held.Report(["Enter", "LeftShift"]);
+        Assert.Equal(["LeftShift"], pressed);
+        Assert.True(keep);
+        Assert.Equal(["F2"], held.Report(["LeftShift", "F2"]).Pressed);
+        Assert.True(held.IsHeld("LeftShift"));
+        // A keyboard repeats its report while a key is held.
+        Assert.Empty(held.Report(["LeftShift", "F2"]).Pressed);
+
+        (pressed, keep) = held.Report([]);
+        Assert.Empty(pressed);
+        Assert.False(keep);
+        Assert.True(held.Released);
     }
 
     [Theory]
@@ -165,6 +233,60 @@ public class KeysTests
 
         Assert.Equal(expected, labels.Of(KeyCombination.Parse(keys)!, french: true));
     }
+
+    private void Press(string control, params string[] held) =>
+        ControlCapture.Capture(state, control, controls => controls.Any(name => held.Contains(name)));
+
+    [Fact]
+    public void BuildsTheCombinationFromWhatIsHeld()
+    {
+        EnterKeys();
+        Do(PanelAction.Accept);
+        Press("LeftShift", "LeftShift");
+        Assert.NotNull(state.Capturing);
+        Press("F4", "RightCtrl", "F4");
+        Assert.Equal("Ctrl+F4", toggle.Value);
+
+        // A mod of single keys takes a modifier as a key.
+        Do(PanelAction.Down, PanelAction.Accept);
+        Press("LeftShift", "LeftShift", "LeftCtrl");
+        Assert.Equal("LeftShift", travel.Value);
+    }
+
+    [Fact]
+    public void EndsTheWaitWithTheKeyboardOrThePad()
+    {
+        EnterKeys();
+        Do(PanelAction.Accept);
+        Press("buttonSouth");
+        Assert.NotNull(state.Capturing);
+        Press("buttonEast");
+        Assert.Equal((null, "Shift+F2"), (state.Capturing, toggle.Value));
+        Do(PanelAction.Accept);
+        Press("Delete");
+        Assert.Equal("", toggle.Value);
+
+        // Delete is a key like another where the mod understands no empty key.
+        Do(PanelAction.Down, PanelAction.Accept);
+        Press("Delete");
+        Assert.Equal("Delete", travel.Value);
+
+        Do(PanelAction.Down, PanelAction.Down, PanelAction.Accept);
+        Press("F3");
+        Assert.NotNull(state.Capturing);
+        Press("buttonEast");
+        Assert.Equal("buttonEast", tab.Value);
+        Do(PanelAction.Accept);
+        Press("Escape");
+        Assert.Equal((null, "buttonEast"), (state.Capturing, tab.Value));
+    }
+
+    [Theory]
+    [InlineData("NumpadEnter", "Accept")]
+    [InlineData("buttonSouth", "Accept")]
+    [InlineData("Escape", "Back")]
+    [InlineData("Space", null)]
+    public void EndsTheTyping(string control, string? expected) => Assert.Equal(expected, ControlCapture.EndOfTyping(control)?.ToString());
 
     [Fact]
     public void HintsAtWhatEndsTheWait()
