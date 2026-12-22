@@ -10,7 +10,7 @@ namespace OTH.ModSettings.Game;
 [BepInPlugin(Id, Name, Version)]
 public sealed class Plugin : BasePlugin
 {
-    public const string Id = "oth.modsettings";
+    public const string Id = ModCatalog.OwnId;
     public const string Name = "OTH.ModSettings";
     public const string Version = "0.1.0";
 

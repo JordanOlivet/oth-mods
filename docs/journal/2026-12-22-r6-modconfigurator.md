@@ -104,4 +104,13 @@ Found:
 
 Verified on 2026-12-22, in the game driven by OTH.CoDriver, after `a0db92f`'s last code change: `r6-e5-panel.cmd`, `r6-e6-editing.cmd`, `r6-e7-keys.cmd`, `r6-e7-kept-input.cmd` pass; the check passes. The user accepted the look and said the editing works, mouse wheel included. `r6-e4-settings.cmd` last passed at `cdbccc6`, `r6-e5-play.cmd` at `1780b31`. The panel open costs 0.14 to 1.23 ms per frame on average, 70 ms at worst, when it opens.
 
+E.8, mods on and off (2026-12-22):
+
+- MelonBridge loads the MelonLoader mods from memory, so a loaded mod does not know its file: `ModFiles` finds it by the assembly name each DLL of `Mods` holds.
+- Cecil cannot read a `BepInDependency` with its flags unless it can open `BepInEx.Core`: OTH.PebbleMultiplier had no switch and the Tacoma was missing from the list (since E.4) until the reader got BepInEx's folder. Found by the first run in the game.
+- A TextMeshPro label lower than its font's line, with the ellipsis overflow, draws nothing while its `text` reads right: the line of a mod whose change waits was blank, seen on a capture only.
+- `tools/game.py run` gives the mods' DLLs their names back, and takes several files, one start of the game each; `--keep-settings`, which nothing used any more, is gone.
+- Verified over three starts (`r6-e8-1-off.cmd`, `r6-e8-2-on.cmd`, `r6-e8-3-back.cmd`): Elevation and OTH.PebbleMultiplier turned off are not loaded by the next start, QuickShift turned on is, Elevation turned on again runs at the third; turning OTH Mod Manager off asks first when the 4Runner needs it; neither OTH.ModSettings nor MelonBridge has a switch. The DLLs were compared by name and hash before and after: only OTH.ModSettings, redeployed, differs. `r6-e4-settings.cmd`, `r6-e5-panel.cmd`, `r6-e6-editing.cmd`, `r6-e7-keys.cmd` and `r6-e7-kept-input.cmd` pass again. 22 bugs planted, 22 caught; each of the ten new tests was seen failing.
+- Not verified: a rename that fails, in the game; turning on a mod whose dependency is off, which warns of nothing.
+
 Not verified: a game prompt behind the panel against the pad's A, a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.

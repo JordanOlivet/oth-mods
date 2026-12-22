@@ -12,6 +12,8 @@ namespace OTH.ModSettings.Game;
 /// <summary>Reads every mod of the game and its settings, each time the panel opens.</summary>
 internal sealed class ModReader(CompletingFile completing, ManualLogSource log, WarnOnce warnings)
 {
+    private readonly ModFiles modFiles = new(log, warnings);
+
     // One object per file through the session: a save pending on it is found again.
     private readonly Dictionary<ConfigFile, PluginFile> files = [];
     private bool logged;
@@ -19,11 +21,13 @@ internal sealed class ModReader(CompletingFile completing, ManualLogSource log, 
     public List<ModPage> Read(Texts texts)
     {
         var mods = new List<LoadedMod>();
+        var locations = new Dictionary<string, string>();
         var pluginEntries = new Dictionary<string, IReadOnlyList<IEntry>>();
         foreach (PluginInfo plugin in IL2CPPChainloader.Instance.Plugins.Values)
         {
             BepInPlugin metadata = plugin.Metadata;
             mods.Add(new LoadedMod(metadata.GUID, metadata.Name, metadata.Version.ToString(), null));
+            locations[metadata.GUID] = plugin.Location;
             if (plugin.Instance is BasePlugin instance)
             {
                 pluginEntries[metadata.GUID] = Entries(instance.Config);
@@ -31,7 +35,7 @@ internal sealed class ModReader(CompletingFile completing, ManualLogSource log, 
         }
 
         List<IEntry> categories = [];
-        if (IL2CPPChainloader.Instance.Plugins.ContainsKey(MelonMods.BridgeId))
+        if (IL2CPPChainloader.Instance.Plugins.ContainsKey(ModCatalog.BridgeId))
         {
             try
             {
@@ -44,7 +48,7 @@ internal sealed class ModReader(CompletingFile completing, ManualLogSource log, 
             }
         }
 
-        mods.AddRange(DisabledMods.Read(warnings.Warn));
+        mods = modFiles.Complete(mods, locations);
         List<ModPage> pages = ModCatalog.Build(mods, pluginEntries, categories, completing, texts);
         if (!logged)
         {

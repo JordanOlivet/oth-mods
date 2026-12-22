@@ -33,6 +33,9 @@ internal enum RowKind
 {
     /// <summary>A section's title, never selected.</summary>
     Heading,
+
+    /// <summary>Turns the mod on or off at the next start.</summary>
+    Switch,
     Setting,
 
     /// <summary>Folds or unfolds the advanced settings.</summary>
@@ -46,10 +49,13 @@ internal enum RowKind
 internal sealed record Row(RowKind Kind, string Text, Setting? Setting = null, ModPage? Owner = null)
 {
     public bool Selectable => Kind != RowKind.Heading;
+
+    /// <summary>Whether left and right change it.</summary>
+    public bool Moves => Kind == RowKind.Switch || Setting?.Moves == true;
 }
 
-/// <summary>What the panel asks before it resets several settings.</summary>
-internal sealed record ResetQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings);
+/// <summary>What the panel asks before it resets several settings, or turns off a mod others need.</summary>
+internal sealed record PanelQuestion(string Title, string Detail, IReadOnlyList<Setting> Settings, ModPage? TurnedOff = null);
 
 /// <summary>
 /// The other uses of a setting's key, each as "owner (action)": those that fire on a screen where it does too, and those
@@ -96,8 +102,11 @@ internal sealed class PanelState
     /// <summary>The key or pad button waited for: the next one pressed becomes its value.</summary>
     public Setting? Capturing { get; private set; }
 
-    /// <summary>What the panel asks before a reset.</summary>
-    public ResetQuestion? Question { get; private set; }
+    /// <summary>What the panel waits an answer to.</summary>
+    public PanelQuestion? Question { get; private set; }
+
+    /// <summary>Whether the last action could not rename the mod's DLL.</summary>
+    public bool SwitchFailed { get; private set; }
 
     // The list does not move while the panel waits for one thing.
     private bool Busy => Typing is not null || Capturing is not null || Question is not null;
@@ -116,6 +125,7 @@ internal sealed class PanelState
         Typing = null;
         Capturing = null;
         Question = null;
+        SwitchFailed = false;
         HoveredMod = -1;
         gameKeys = keysOfTheGame ?? [];
         Mods = ModCatalog.KeysView(pages, texts) is { } keys ? [keys, .. pages] : pages;
@@ -128,12 +138,15 @@ internal sealed class PanelState
         }
     }
 
-    public PanelEffect Apply(PanelAction action) =>
-        Typing is not null ? InTyping(Typing, action)
-        : Capturing is not null ? InCapture(Capturing, action)
-        : Question is not null ? InQuestion(Question, action)
-        : Column == PanelColumn.Mods ? InMods(action)
-        : InSettings(action);
+    public PanelEffect Apply(PanelAction action)
+    {
+        SwitchFailed = false;
+        return Typing is not null ? InTyping(Typing, action)
+            : Capturing is not null ? InCapture(Capturing, action)
+            : Question is not null ? InQuestion(Question, action)
+            : Column == PanelColumn.Mods ? InMods(action)
+            : InSettings(action);
+    }
 
     /// <summary>The mouse moved over a setting: it is selected. A mod is only lit until a click, or crossing the list would change it.</summary>
     public PanelEffect Point(PanelHit hit)
@@ -181,13 +194,14 @@ internal sealed class PanelState
             return default;
         }
 
+        Row row = SelectedRow!;
         PanelEffect done = hit.Zone switch
         {
-            _ when SelectedRow!.Setting is null => InSettings(PanelAction.Accept),
-            HitZone.LeftArrow when SelectedRow.Setting.Moves => InSettings(PanelAction.Left),
-            HitZone.RightArrow when SelectedRow.Setting.Moves => InSettings(PanelAction.Right),
-            HitZone.Value when SelectedRow.Setting.Fraction is not null => Slide(hit.Fraction),
-            HitZone.Value => InSettings(PanelAction.Accept),
+            _ when row.Kind is RowKind.AdvancedFold or RowKind.KeysReset => Apply(PanelAction.Accept),
+            HitZone.LeftArrow when row.Moves => Apply(PanelAction.Left),
+            HitZone.RightArrow when row.Moves => Apply(PanelAction.Right),
+            HitZone.Value when row.Setting?.Fraction is not null => Slide(hit.Fraction),
+            HitZone.Value => Apply(PanelAction.Accept),
             _ => default,
         };
         return done with { Redraw = done.Redraw || pointed.Redraw };
@@ -270,13 +284,16 @@ internal sealed class PanelState
         }
     }
 
-    private PanelEffect InQuestion(ResetQuestion question, PanelAction action)
+    private PanelEffect InQuestion(PanelQuestion question, PanelAction action)
     {
         switch (action)
         {
             case PanelAction.Back:
                 Question = null;
                 return new PanelEffect(true);
+            case PanelAction.Accept when question.TurnedOff is { } mod:
+                Question = null;
+                return Turn(mod, false);
             case PanelAction.Accept:
                 Question = null;
                 return Changed([.. question.Settings.Where(setting => setting.ResetToDefault())]);
@@ -297,7 +314,7 @@ internal sealed class PanelState
                 Column = PanelColumn.Settings;
                 return new PanelEffect(true);
             case PanelAction.Reset when ResetByMod is { Count: > 0 } settings:
-                Question = new ResetQuestion(texts.ConfirmReset(Mod!.Name), texts.ResetScope(settings.Count), settings);
+                Question = new PanelQuestion(texts.ConfirmReset(Mod!.Name), texts.ResetScope(settings.Count), settings);
                 return new PanelEffect(true);
             case PanelAction.Back:
                 return new PanelEffect(false, Close: true);
@@ -334,6 +351,11 @@ internal sealed class PanelState
             return new PanelEffect(action == PanelAction.Accept && AskKeysReset(row.Owner!));
         }
 
+        if (row.Kind == RowKind.Switch)
+        {
+            return Switch(row.Owner!, action);
+        }
+
         Setting setting = row.Setting!;
         if (action == PanelAction.Accept && setting.IsKey)
         {
@@ -359,6 +381,36 @@ internal sealed class PanelState
         return changed ? Changed(setting) : default;
     }
 
+    private PanelEffect Switch(ModPage mod, PanelAction action)
+    {
+        bool on = mod.StartsNext;
+        bool wanted = action switch
+        {
+            PanelAction.Left => false,
+            PanelAction.Right => true,
+            PanelAction.Accept => !on,
+            _ => on,
+        };
+        if (wanted == on)
+        {
+            return default;
+        }
+
+        if (!wanted && mod.DependentsIn(Mods) is { Count: > 0 } dependents)
+        {
+            Question = new PanelQuestion(texts.ConfirmTurnOff(mod.Name), texts.NeededBy([.. dependents.Select(other => other.Name)]), [], mod);
+            return new PanelEffect(true);
+        }
+
+        return Turn(mod, wanted);
+    }
+
+    private PanelEffect Turn(ModPage mod, bool on)
+    {
+        SwitchFailed = !mod.File!.TrySetEnabled(on);
+        return new PanelEffect(true);
+    }
+
     private bool AskKeysReset(ModPage owner)
     {
         List<Setting> keys = [.. owner.Settings.Where(setting => setting.IsKey && !setting.IsDefault)];
@@ -367,7 +419,7 @@ internal sealed class PanelState
             return false;
         }
 
-        Question = new ResetQuestion(texts.ConfirmKeysReset(owner.Name), texts.KeysResetScope(keys.Count), keys);
+        Question = new PanelQuestion(texts.ConfirmKeysReset(owner.Name), texts.KeysResetScope(keys.Count), keys);
         return true;
     }
 
@@ -456,6 +508,11 @@ internal sealed class PanelState
             return;
         }
 
+        if (Mods[ModIndex].File is not null)
+        {
+            rows.Add(new Row(RowKind.Switch, texts.ModEnabled, null, Mods[ModIndex]));
+        }
+
         AddSettings(rows, settings.Where(setting => !setting.Advanced), settings);
         List<Setting> advanced = [.. settings.Where(setting => setting.Advanced)];
         if (advanced.Count > 0)
@@ -476,6 +533,12 @@ internal sealed class PanelState
         Rows = rows;
         string? last = selectedRows.GetValueOrDefault(modId!);
         int selected = rows.FindIndex(row => row.Selectable && IdOf(row) == last);
+        if (selected < 0)
+        {
+            // Not on the switch when there is a setting: a press too many would turn the mod off.
+            selected = rows.FindIndex(row => row.Selectable && row.Kind != RowKind.Switch);
+        }
+
         RowIndex = selected >= 0 ? selected : rows.FindIndex(row => row.Selectable);
     }
 

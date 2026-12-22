@@ -136,7 +136,7 @@ internal sealed class PanelView
             int index = modWindow.First + slot;
             if (index < state.Mods.Count)
             {
-                modLines[slot].Show(state.Mods[index], index == state.ModIndex, state.Column == PanelColumn.Mods, index == state.HoveredMod);
+                modLines[slot].Show(state.Mods[index], texts, index == state.ModIndex, state.Column == PanelColumn.Mods, index == state.HoveredMod);
             }
             else
             {
@@ -147,8 +147,9 @@ internal sealed class PanelView
         ModPage? mod = state.Mod;
         modName.text = mod?.Name ?? "";
         modOrigin.text = mod is null ? "" : mod.KeyOwners is not null ? texts.KeysOfEveryMod : Origin(mod, texts);
-        empty.gameObject.SetActive(state.Rows.Count == 0);
-        empty.text = texts.NoSettings;
+        empty.gameObject.SetActive(state.Rows.All(row => row.Kind == RowKind.Switch));
+        empty.rectTransform.anchoredPosition = new Vector2(empty.rectTransform.anchoredPosition.x, -state.Rows.Count * PanelGeometry.RowPitch);
+        empty.text = mod?.Disabled == true ? texts.SettingsWhenOn : texts.NoSettings;
         if (shownMod != mod?.Id)
         {
             // Another mod's list starts from its top, then follows its own selection.
@@ -165,7 +166,7 @@ internal sealed class PanelView
             {
                 bool selected = index == state.RowIndex && state.Column == PanelColumn.Settings;
                 bool clashes = state.Rows[index].Setting is { IsKey: true } key && state.OtherUsesOf(key).Clashing.Count > 0;
-                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null, clashes);
+                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null, clashes, texts);
             }
             else
             {
@@ -194,7 +195,7 @@ internal sealed class PanelView
     private static string Origin(ModPage mod, Texts texts)
     {
         string origin = string.Join(' ', new[] { mod.Version, mod.Author is null ? null : $"{texts.By} {mod.Author}" }.Where(part => part is not null));
-        return mod.Disabled ? $"{origin} ({texts.Disabled})" : origin;
+        return texts.StateOf(mod) is { } changed ? $"{origin} ({changed})" : origin;
     }
 
     private static string? Edited(PanelState state, Texts texts) =>
@@ -217,7 +218,7 @@ internal sealed class PanelView
         Row? row = state.Column == PanelColumn.Settings ? state.SelectedRow : null;
         Setting? setting = row?.Setting;
         descriptionName.text = row?.Text ?? "";
-        description.text = setting?.Description ?? "";
+        description.text = row?.Kind == RowKind.Switch ? texts.SwitchDetail : setting?.Description ?? "";
         ShowOtherUses(setting is null ? OtherUses.None : state.OtherUsesOf(setting), texts);
         if (state.Capturing is { } waiting)
         {
@@ -228,6 +229,12 @@ internal sealed class PanelView
         if (state.Typing is { } typed)
         {
             descriptionNote.text = typed.Refused ? texts.NotANumber : texts.TypeAtKeyboard;
+            return;
+        }
+
+        if (row?.Kind == RowKind.Switch)
+        {
+            descriptionNote.text = state.SwitchFailed ? texts.SwitchFailed : texts.StateOf(row.Owner!) ?? "";
             return;
         }
 
@@ -254,24 +261,37 @@ internal sealed class PanelView
     /// <summary>One line of the mods list.</summary>
     private sealed class ModLine
     {
+        // The name's place above a second line, and that line's. A place lower than its font's line shows nothing.
+        private const float NameHeight = 28;
+        private const float StateHeight = 20;
+
         private readonly Image background;
         private readonly TextMeshProUGUI label;
+        private readonly TextMeshProUGUI state;
 
         public ModLine(string name, Transform parent, float y, float width, PanelStyle style)
         {
             background = Widgets.Box(name, parent, 0, y, width, PanelGeometry.RowHeight, style.Rounded, PanelStyle.Row);
             label = Widgets.Label("Label", background.transform, 28, 0, width - 40, PanelGeometry.RowHeight, style.Text, 24, TextAlignmentOptions.Left);
+            state = Widgets.Label("State", background.transform, 28, PanelGeometry.RowHeight - StateHeight, width - 40, StateHeight, style.Text, 13, TextAlignmentOptions.Left);
         }
 
         public void Hide() => background.gameObject.SetActive(false);
 
-        public void Show(ModPage mod, bool selected, bool active, bool hovered)
+        public void Show(ModPage mod, Texts texts, bool selected, bool active, bool hovered)
         {
             background.gameObject.SetActive(true);
             background.color = !selected ? (hovered ? PanelStyle.Hovered : PanelStyle.Row) : active ? PanelStyle.Selected : PanelStyle.SelectedElsewhere;
             Color ink = selected && active ? PanelStyle.Dark : PanelStyle.Light;
             label.color = mod.Disabled ? new Color(ink.r, ink.g, ink.b, PanelStyle.Dimmed) : ink;
             label.text = mod.Name;
+            // A change that waits is written under the name; a mod that is off is dimmed already.
+            bool waits = mod.StartsNext == mod.Disabled;
+            label.fontSize = waits ? 19 : 24;
+            label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, waits ? NameHeight : PanelGeometry.RowHeight);
+            state.gameObject.SetActive(waits);
+            state.color = ink;
+            state.text = texts.StateOf(mod) ?? "";
         }
     }
 }

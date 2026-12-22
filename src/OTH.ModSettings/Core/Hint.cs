@@ -43,7 +43,7 @@ internal static class Hints
         }
 
         Setting? setting = state.SelectedRow?.Setting;
-        if (setting?.Moves == true)
+        if (state.SelectedRow?.Moves == true)
         {
             hints.Add(new Hint(pad ? [new("D-pad", "DpadLR")] : [new("<"), new(">")], texts.Change));
         }
