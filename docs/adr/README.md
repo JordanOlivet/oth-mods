@@ -16,7 +16,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [004](004-rewrite-from-behavior.md) | Rewrite a third-party mod from its behavior, never from its code | 2026-12-19 | superseded by 010 |
 | [005](005-multiply-at-inventory-add.md) | OTH.PebbleMultiplier: multiply pebbles where the game adds them to the inventory, during play only | 2026-12-04 | active, amended by 006 |
 | [006](006-live-configuration.md) | OTH.PebbleMultiplier: apply a change of the multiplier while the game runs, by watching the configuration file | 2026-12-04 | active, amended by 007 |
-| [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | active |
+| [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | superseded by 022 |
 | [008](008-missing-members-tool.md) | Find what a game update broke with a C# tool reading the mods' metadata with Mono.Cecil | 2026-12-19 | active |
 | [009](009-one-release-per-rework.md) | No pack: one GitHub release per rework, with the DLLs built here and an install note linking the third-party mods still used | 2026-12-19 | active |
 | [010](010-clean-room-rework.md) | Rework a third-party mod in a clean room: a reading agent writes a spec from its code, a session that never saw the code implements it | 2026-12-19 | active, amended by 018 |
@@ -28,3 +28,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [016](016-failed-command-ends-its-file.md) | A failed command of the test mod ends its file, so a guard can stand before a key that writes to the save | 2026-12-20 | active |
 | [017](017-test-mod-plays-a-virtual-pad.md) | The test mod presses the buttons of a virtual pad, Xbox or PlayStation, it adds to Unity's Input System | 2026-12-20 | active |
 | [018](018-rework-improves-the-original.md) | A rework improves on the original: its design is challenged with the user between the spec and the code | 2026-12-22 | active |
+| [019](019-mod-settings-panel.md) | OTH.ModSettings: a panel of our own, pushed on the game's input map | 2026-12-22 | active |
+| [020](020-setting-tags.md) | A mod describes its settings with a tag read by name, without a reference to the menu | 2026-12-22 | active |
+| [021](021-completing-file.md) | A file of ours, embedded in the menu, completes what the other mods declare | 2026-12-22 | active |
+| [022](022-pebble-row-leaves-oth-mod-manager.md) | OTH.PebbleMultiplier leaves OTH Mod Manager's menu for OTH.ModSettings | 2026-12-22 | active |

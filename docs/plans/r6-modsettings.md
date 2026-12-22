@@ -1,0 +1,55 @@
+# R-6 OTH.ModSettings: implementation plan
+
+Validated by the user on 2026-12-22. The design is in `docs/journal/2026-12-22-r6-modconfigurator.md` and wins over the spec, `docs/specs/ModConfigurator.md`; this plan says how it is built. States: `[ ]` todo, `[x]` verified, `[~]` what remains, `[-]` dropped with the reason.
+
+## Goal
+
+OTH.ModSettings 0.1.0, a panel in the game that sets every mod of the two players, with the keyboard, the mouse and a pad. OTH.PebbleMultiplier and OTH.GarageStatistics, in 0.2.0, describe their settings to it.
+
+## Decisions (D.1 to D.4 are the journal's)
+
+- D.5 The opening key is F9 alone, without a modifier: none of the game's default bindings names a function key (the binding paths of its `global-metadata.dat`), F7 is OTH Mod Manager's, F8 Upgrade Refund's, Shift+F9 Dynamic Weather's. It can be changed.
+- D.6 The completing file is embedded in the DLL: one file to install; an addition needs a new version.
+- D.7 The MelonLoader mods' entries are read by code compiled against a stub of MelonBridge's `MelonLoader.dll`, in `stubs/MelonLoader`, so MelonBridge stays optional.
+- D.8 A key can be cleared only where the mod is known to understand an empty key.
+- D.9 Winters' shared menu (`OTHMenu`) is an entry of its own, without a switch: several mods share it.
+- D.10 F9 opens the panel while driving and in the menus, not while loading, in a cutscene or in the photo mode.
+
+## Controls
+
+| Where | Up / down | Right | Left | A / Enter | B / Escape |
+|---|---|---|---|---|---|
+| Mods list | previous / next mod | into its settings | nothing | into its settings | closes the panel |
+| Settings list | previous / next setting | raises, or next choice | lowers, or previous choice | toggles, opens or confirms | back to the mods |
+
+- The d-pad, the left stick and the arrow keys do the same; held, they repeat. The highlighted mod's settings show at once on the right.
+- LB / RB, and Page Up / Page Down, go to the previous / next mod from the settings list only, and stay in the settings. In the mods list they do nothing (the user's word).
+- X resets a setting to its default, Y puts back its value from before the panel opened.
+- The moves are blocked while a value is typed or a key captured.
+
+## Steps
+
+Each step is at least one commit that passes the check; the test level is after the dash.
+
+- [x] E.1 This plan and the ADRs: the panel (019), the tags (020), the completing file (021), OTH Mod Manager's row leaves (022, supersedes 007).
+- [ ] E.2 The test tools: `tools/game.py` backs up the mods' settings; OTH.CoDriver gets `type <text>` - unit, then end-to-end.
+- [ ] E.3 The core: kinds of settings, bounds and steps, keys and conflicts, values from before, languages, the completing file - unit.
+- [ ] E.4 The mods and their settings read and written, from BepInEx and MelonLoader, saves grouped - end-to-end.
+- [ ] E.5 The panel, the "Mods" button, the opening key, the navigation. The user judges the look on captures before E.6 - end-to-end.
+- [ ] E.6 Sliders, lists, typing, the value from before, the resets - unit and end-to-end.
+- [ ] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end.
+- [ ] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end.
+- [ ] E.9 The completing file's content for the installed mods - unit for its form, end-to-end for its matching.
+- [ ] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` removed - unit and end-to-end.
+- [ ] E.11 Docs, review, PR. The release v0.2.0 waits on the user's word.
+
+## Risks
+
+- The other mods read the keyboard directly: their shortcuts can fire while a value is typed or a key captured.
+- A game prompt left on screen behind the panel may react to the pad's A: tested at E.5.
+- A conflict with the game names its action by its internal name, in English.
+- A mod that reads its settings only at its start does not follow a change: it gets the restart mark once seen.
+
+## Left to the user
+
+The look, the mouse, a real pad, multiplayer.
