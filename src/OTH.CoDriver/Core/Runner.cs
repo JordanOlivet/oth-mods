@@ -150,6 +150,8 @@ internal sealed class Runner
                 return Reply.Failure($"a key is named by a word of letters and digits, starting with a letter: {words[0]}");
             case "key" when words.Count == 1:
                 return StartPress(probe.PressKey(words[0]), () => probe.ReleaseKey(words[0]), nowSeconds + KeyHoldSeconds);
+            case "type" when words.Count > 0:
+                return Reply.Success(probe.TypeText(string.Join(' ', words)));
             case "pad" when words.Count == 2 && words[0] == "device":
                 return AddPad(PadFamily.LayoutOf(words[1]));
             case "pad" when words.Count is 1 or 2 && words[0] != "device":

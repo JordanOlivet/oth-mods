@@ -31,6 +31,18 @@ internal static class KeyPress
         InputStateWriter.Queue(keyboard, Find(keyboard, keyName), 0f);
     }
 
+    /// <summary>Queues each character as a text event of the keyboard, which Unity gives to <c>onTextInput</c>.</summary>
+    public static IReadOnlyDictionary<string, object?> Type(string text)
+    {
+        Keyboard keyboard = Keyboard.current ?? throw new InvalidOperationException("the game has no keyboard device");
+        foreach (char character in text)
+        {
+            // -1: the event takes the current time.
+            InputSystem.QueueTextEvent(keyboard, character, -1);
+        }
+        return new Dictionary<string, object?> { ["characters"] = text.Length };
+    }
+
     private static KeyControl Find(Keyboard keyboard, string keyName)
     {
         if (!Enum.TryParse(keyName, ignoreCase: true, out Key key) || key == Key.None || !Enum.IsDefined(key))
