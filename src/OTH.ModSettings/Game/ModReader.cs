@@ -54,9 +54,15 @@ internal sealed class ModReader(CompletingFile completing, ManualLogSource log, 
         {
             logged = true;
             log.LogInfo($"Settings read: {string.Join(", ", pages.Select(page => $"{page.Name} {(page.Disabled ? "off" : page.Settings.Count)}"))}");
-            foreach (string unmatched in ModCatalog.Unmatched(mods, pluginEntries.Values.SelectMany(entries => entries).Concat(categories), completing))
+            List<string> unmatched = [.. ModCatalog.Unmatched(mods, pluginEntries.Values.SelectMany(entries => entries).Concat(categories), completing)];
+            foreach (string setting in unmatched)
             {
-                log.LogWarning($"The completing file names a setting that does not exist: {unmatched}");
+                log.LogWarning($"The completing file names a setting that does not exist: {setting}");
+            }
+
+            if (unmatched.Count == 0)
+            {
+                log.LogInfo("Every setting the completing file names for a loaded mod exists");
             }
         }
 
