@@ -14,9 +14,9 @@ Multiplies every pebble gain by a whole number: x2, x3, x5... Meteorites, point 
 2. Launch the game once: it writes `BepInEx/config/oth.pebblemultiplier.cfg`.
 3. Set `Multiplier` in that file (2 by default, 1 leaves the gains unchanged) and save it: the change applies at once, even while the game runs.
 
-With OTH Mod Manager installed, the multiplier is also on its MODS page (F7): select Pebble Multiplier and set Multiplier from x1 to x10 with the arrows; the change applies at once. A larger value can still be set in the file. The page's Mod ON/OFF switch applies after a restart.
+With OTH.ModSettings installed, the multiplier is also in its panel (F9); the change applies at once. It is no longer on OTH Mod Manager's MODS page, whose ON/OFF switch no longer applies to it.
 
-To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `OTH.PebbleMultiplier 0.1.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the row on the MODS page changes it. With OTH Mod Manager, `Multiplier offered on OTH Mod Manager's MODS page` comes just before the load line, or `switched off on OTH Mod Manager's MODS page` when the mod is off there.
+To test it, play a gain (a meteorite, a point of interest crate) and compare the balance on screen with the log. `BepInEx/LogOutput.log` shows `OTH.PebbleMultiplier 0.2.0 loaded: pebble gains x2`, then one line per multiplied gain: `Pebbles +15 x2 = +30`, and `Multiplier changed: x2 -> x3` when the file is saved with a new value or the panel changes it.
 
 ## OTH.GarageStatistics
 

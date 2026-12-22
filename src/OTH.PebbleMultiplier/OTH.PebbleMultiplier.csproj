@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>OTH.PebbleMultiplier</AssemblyName>
     <RootNamespace>OTH.PebbleMultiplier</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,8 +13,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Compile-time only: OTH Mod Manager provides the real OTH.Core.dll at run time, when installed (ADR-007). -->
-    <ProjectReference Include="../../stubs/OTH.Core/OTH.Core.csproj" Private="false" />
+    <!-- The tag our mods describe their settings with (ADR-020). -->
+    <Compile Include="../../build/ModSettingTag.cs" Link="ModSettingTag.cs" />
   </ItemGroup>
 
   <ItemGroup>
