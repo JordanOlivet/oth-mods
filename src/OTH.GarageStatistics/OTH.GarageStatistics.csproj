@@ -5,7 +5,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>OTH.GarageStatistics</AssemblyName>
     <RootNamespace>OTH.GarageStatistics</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +29,11 @@
     <GameInterop Include="UnityEngine.UI" />
     <GameInterop Include="UnityEngine.UIElementsModule" />
     <GameInterop Include="UnityEngine.UIModule" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tag our mods describe their settings with (ADR-020). -->
+    <Compile Include="../../build/ModSettingTag.cs" Link="Core/ModSettingTag.cs" />
   </ItemGroup>
 
   <ItemGroup>
