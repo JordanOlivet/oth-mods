@@ -5,6 +5,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 ## v0.2.0
 
 - [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; next, the implementation plan
+- [ ] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); done with R-6's step E.10
 
 ## v0.2.1
 
@@ -29,7 +30,6 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the backup's rotation, the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-20 `tools/game.py`'s save backups keep more than the 10 newest, so a save damaged without notice survives ten runs: the first of each day, or a minimum age (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
-- [ ] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22)
 
 ## Dropped
 
