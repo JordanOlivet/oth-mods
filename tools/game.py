@@ -8,18 +8,22 @@ The game is started on a Win32 desktop of its own, so it shows nothing on the us
 focus (ADR-015). Steam must be running: the game still talks to it.
 
     uv run tools/game.py launch                       # back up the save, start the game, wait until OTH.CoDriver answers
-    uv run tools/game.py stop                         # quit through OTH.CoDriver, kill the game if it does not end
+    uv run tools/game.py stop                         # quit through OTH.CoDriver, kill the game if it does not end, put the save back
     uv run tools/game.py run tests/e2e/<step>.cmd     # launch, send the file, stop, check its expected log lines
-    uv run tools/game.py run <file> <file>            # the same, one start of the game per file, on what the last one left
+    uv run tools/game.py run <file> <file>            # the same, one start of the game per file, on the mods' settings the last one left
     uv run tools/game.py backup                       # back up the save and the mods' settings alone
+    uv run tools/game.py restore [<backup.zip>]       # put back the save of before a run that was cut, or a chosen backup
+    uv run tools/game.py keep                         # after a run that was cut: keep the save as it is now
 
 A command file may hold `# expect-log: <regex>` lines: after the game closed, each regex must match a line of
 BepInEx/LogOutput.log, or the run fails. The mods' settings (BepInEx/config, UserData/*.cfg) are zipped to
 %LOCALAPPDATA%/oth-mods/settings-backups before each launch, and a run puts them back once the game closed, as
 it does the names of the mods' DLLs, which OTH.ModSettings changes to turn a mod on or off.
-Before each launch the save and the game's settings are zipped to
-%LOCALAPPDATA%/oth-mods/save-backups; the 10 newest are kept. To roll back, close the game and unzip one over
-%USERPROFILE%/AppData/LocalLow/Funselektor/over the hill/Steam.
+Before each launch the save and the game's settings are zipped to %LOCALAPPDATA%/oth-mods/save-backups and the zip
+is read back; once the game closed, the save is put back as it was (ADR-023, tools/save_backup.py). A save equal to
+the newest backup is not zipped again; the 30 newest are kept. What the last 10 runs left in the save is in its
+replaced folder. The folder named in
+%LOCALAPPDATA%/oth-mods/second-backup-folder.txt, on another disk, gets a copy of each.
 
 Exit code 0 when it went as asked, 1 when a command or an expected line failed, 2 when the game could not be
 started, reached or was already running.
@@ -27,6 +31,8 @@ started, reached or was already running.
 from __future__ import annotations
 
 import argparse
+import csv
+import msvcrt
 import os
 import re
 import subprocess
@@ -37,6 +43,7 @@ from pathlib import Path
 
 import codriver
 import game_desktop
+from save_backup import SaveBackups
 
 STEAM_APP_ID = 2929250
 PROCESS = "over the hill.exe"
@@ -48,11 +55,12 @@ STEAM_ARGUMENTS = "-msTessOnce 1"
 # them it asks Steam to start the game again, which would open it on the user's desktop.
 STEAM_ENVIRONMENT = {"SteamAppId": str(STEAM_APP_ID), "SteamGameId": str(STEAM_APP_ID)}
 SAVE_ROOT = Path(os.environ["USERPROFILE"]) / "AppData" / "LocalLow" / "Funselektor" / "over the hill" / "Steam"
-# Screenshots (hundreds of MB) is left out: a run cannot break it.
-SAVE_FOLDERS = ("Saves", "Settings")
-BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "save-backups"
-SETTINGS_BACKUP_FOLDER = Path(os.environ["LOCALAPPDATA"]) / "oth-mods" / "settings-backups"
-BACKUPS_KEPT = 10
+TOOL_DATA = Path(os.environ["LOCALAPPDATA"]) / "oth-mods"
+BACKUP_FOLDER = TOOL_DATA / "save-backups"
+SECOND_FOLDER_FILE = TOOL_DATA / "second-backup-folder.txt"
+LOCK_FILE = TOOL_DATA / "game.lock"
+SETTINGS_BACKUP_FOLDER = TOOL_DATA / "settings-backups"
+SETTINGS_BACKUPS_KEPT = 10
 # What turns a mod off: its loader passes over the DLL.
 DISABLED_SUFFIX = "_disabled"
 # BepInEx loads its plugins, then the game shows its menu: the mod reads its inbox from its load on.
@@ -85,6 +93,14 @@ def running() -> bool:
     return process_runs(PROCESS)
 
 
+def game_process_ids() -> list[int]:
+    listing = subprocess.run(
+        ["tasklist", "/FI", f"IMAGENAME eq {PROCESS}", "/NH", "/FO", "CSV"],
+        capture_output=True, encoding="oem", errors="replace", check=True,
+    ).stdout
+    return [int(row[1]) for row in csv.reader(listing.splitlines()) if len(row) > 1 and row[0].lower() == PROCESS]
+
+
 def report_windows() -> None:
     """Says whether the game has a window on the user's desktop, so a run proves it stayed out of their sight.
     One look is enough: the game's windows stay on the desktop its process was started on."""
@@ -104,31 +120,25 @@ def wait_for(condition, seconds: float) -> bool:
     return condition()
 
 
-def backup() -> Path:
-    if not SAVE_ROOT.is_dir():
-        raise SystemExit(f"game: no save folder at {SAVE_ROOT}")
-    BACKUP_FOLDER.mkdir(parents=True, exist_ok=True)
-    target = BACKUP_FOLDER / (time.strftime("%Y%m%d-%H%M%S") + ".zip")
-    files = 0
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        for account in sorted(path for path in SAVE_ROOT.iterdir() if path.is_dir()):
-            for name in SAVE_FOLDERS:
-                for path in sorted((account / name).rglob("*")):
-                    if path.is_file():
-                        archive.write(path, path.relative_to(SAVE_ROOT))
-                        files += 1
-    if files == 0:
-        target.unlink()
-        raise SystemExit(f"game: nothing to back up under {SAVE_ROOT}")
-    print(f"game: save backed up to {target} ({files} files, {target.stat().st_size / 1e6:.1f} MB)")
-    prune(BACKUP_FOLDER)
-    return target
+def save_backups() -> SaveBackups:
+    second = SECOND_FOLDER_FILE.read_text(encoding="utf-8-sig").strip() if SECOND_FOLDER_FILE.is_file() else ""
+    return SaveBackups(SAVE_ROOT, BACKUP_FOLDER, Path(second) if second else None)
 
 
-def prune(folder: Path) -> None:
-    for old in sorted(folder.glob("*.zip"))[:-BACKUPS_KEPT]:
+def put_save_back() -> None:
+    saves = save_backups()
+    if saves.pending() is None:
+        return
+    if running():
+        print("game: WARNING: the game still runs: the save is not put back; stop it, then run game.py restore")
+    else:
+        saves.end()
+
+
+def prune_settings() -> None:
+    for old in sorted(SETTINGS_BACKUP_FOLDER.glob("*.zip"))[:-SETTINGS_BACKUPS_KEPT]:
         old.unlink()
-        print(f"game: removed the old backup {old.name}, {BACKUPS_KEPT} newest kept")
+        print(f"game: removed the old backup {old.name}, {SETTINGS_BACKUPS_KEPT} newest kept")
 
 
 def settings_files() -> list[Path]:
@@ -145,7 +155,7 @@ def backup_settings() -> Path:
         for path in files:
             archive.write(path, path.relative_to(game_folder()).as_posix())
     print(f"game: mods' settings backed up to {target} ({len(files)} files)")
-    prune(SETTINGS_BACKUP_FOLDER)
+    prune_settings()
     return target
 
 
@@ -188,7 +198,11 @@ def restore_mod_names(before: set[Path]) -> bool:
 
 
 def launch() -> int:
-    return start()[0]
+    """Leaves the game running: `stop` puts the save back."""
+    code, game = start()
+    if game is None and not running():
+        put_save_back()
+    return code
 
 
 def start() -> tuple[int, game_desktop.Started | None]:
@@ -210,13 +224,14 @@ def start() -> tuple[int, game_desktop.Started | None]:
     for stale in sorted([*inbox.glob("*.cmd"), *inbox.glob("*.part")]):
         stale.unlink()
         print(f"game: removed {stale.name}, left in the inbox by an earlier run")
-    backup()
+    save_backups().begin()
     started = time.time()
     try:
         game = game_desktop.start(game_folder() / PROCESS, STEAM_ARGUMENTS, STEAM_ENVIRONMENT)
     except OSError as error:
         print(f"game: could not start the game on its desktop: {error}")
         return 2, None
+    save_backups().started(game.process_id)
     print(f"game: started at {time.strftime('%H:%M:%S')} on the desktop {game_desktop.NAME}, apart from the"
           f" user's (process {game.process_id})")
     try:
@@ -248,9 +263,21 @@ def kill() -> None:
 
 
 def stop() -> int:
+    """Quits the game started here and puts the save back. The player's own game is left alone, and so is the save when
+    no game runs: they may have played since."""
+    saves = save_backups()
     if not running():
         print("game: not running")
-        return 0
+        return 2 if saves.left_by_cut_run() else 0
+    if saves.pending() is None or saves.process_id() not in game_process_ids():
+        print("game: the game that runs was not started here: it is the player's, who quits it")
+        return 2
+    code = close()
+    put_save_back()
+    return code
+
+
+def close() -> int:
     codriver.run(mailbox(), ["quit"], QUIT_ANSWER_SECONDS)
     if wait_for(lambda: not running(), EXIT_SECONDS):
         print("game: closed")
@@ -298,6 +325,13 @@ def run(files: list[Path], timeout: float) -> int:
 
 def play(file: Path, timeout: float) -> int:
     lines = file.read_text(encoding="utf-8").splitlines()
+    try:
+        return play_on_borrowed_save(file, lines, timeout)
+    finally:
+        put_save_back()
+
+
+def play_on_borrowed_save(file: Path, lines: list[str], timeout: float) -> int:
     code, game = start()
     if game is None:
         # start() kills a game it started and could not use; a game already running is the user's, left alone.
@@ -311,7 +345,7 @@ def play(file: Path, timeout: float) -> int:
         print("game: run interrupted: killing the game, which nobody sees")
         kill()
         raise
-    stopped = stop()
+    stopped = close()
     logged = check_log(expected_log_lines(lines))
     result = 1 if sent or stopped or logged else 0
     print(f"game: run of {file.name} {'passed' if result == 0 else 'FAILED'}")
@@ -322,25 +356,47 @@ def main() -> int:
     # Replies carry the card's texts ("FRONT →"): a console in a legacy code page could not print them.
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["launch", "stop", "run", "backup"])
-    parser.add_argument("files", nargs="*", type=Path, help="the command files of run, one start of the game each")
+    parser.add_argument("action", choices=["launch", "stop", "run", "backup", "restore", "keep"])
+    parser.add_argument("files", nargs="*", type=Path, help="the command files of run, one start of the game each; the zip of restore")
     parser.add_argument("--timeout", type=float, default=300, help="seconds run waits for the file's replies")
     arguments = parser.parse_args()
-    if arguments.action == "run":
-        if not arguments.files:
-            parser.error("run takes a command file")
-        return run(arguments.files, arguments.timeout)
-    if arguments.action == "backup":
-        if running():
-            print("game: the game is running and may be writing its save: stop it before a backup")
+    if arguments.action == "run" and not arguments.files:
+        parser.error("run takes a command file")
+    if arguments.action == "restore" and len(arguments.files) > 1:
+        parser.error("restore takes one backup")
+    TOOL_DATA.mkdir(parents=True, exist_ok=True)
+    # Two of these at once would each take the other's run for a cut one. Windows frees the lock when the process ends.
+    with LOCK_FILE.open("w") as lock:
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            print("game: another game.py is at work: wait until it ends")
             return 2
-        backup()
+        return act(arguments)
+
+
+def act(arguments: argparse.Namespace) -> int:
+    if arguments.action == "stop":
+        return stop()
+    if running():
+        print("game: the game is already running and may be writing its save: stop it first, or drive it with tools/codriver.py")
+        return 2
+    saves = save_backups()
+    if arguments.action == "restore":
+        return saves.restore(arguments.files[0] if arguments.files else None)
+    if arguments.action == "keep":
+        return saves.keep()
+    if arguments.action == "backup":
+        saves.back_up()
         backup_settings()
         return 0
-    if arguments.action == "launch":
-        backup_settings()
-        return launch()
-    return stop()
+    if saves.left_by_cut_run():
+        print(f"game: the mods' settings and DLL names may be left changed too; their backups are in {SETTINGS_BACKUP_FOLDER}")
+        return 2
+    if arguments.action == "run":
+        return run(arguments.files, arguments.timeout)
+    backup_settings()
+    return launch()
 
 
 if __name__ == "__main__":
