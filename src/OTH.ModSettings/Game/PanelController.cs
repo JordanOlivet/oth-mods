@@ -57,6 +57,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             return;
         }
 
+        game.Silence();
         view!.HoldSelection();
         bool redraw = false;
         bool close = false;
@@ -155,7 +156,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         long keysRead = Stopwatch.GetTimestamp();
         game.Take();
         IsOpen = true;
-        input.Begin();
+        input.Listen();
         mouse.Begin();
         view.SetVisible(true);
         Draw();
@@ -173,6 +174,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         IsOpen = false;
         try
         {
+            input.Stop();
             textKeys.Listen(false);
             KeepInput(false);
             view!.SetVisible(false);
