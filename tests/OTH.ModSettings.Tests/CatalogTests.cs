@@ -89,8 +89,34 @@ public class CatalogTests
                 Assert.Contains(setting.Name.Split('/')[0], categories);
                 // The players' mods own their descriptions: ours never copies one (ADR-021).
                 Assert.False(setting.Value.TryGetProperty("descriptionFr", out _), setting.Name);
-                Assert.Equal(setting.Value.TryGetProperty("min", out _), setting.Value.TryGetProperty("max", out _));
             }
+        }
+    }
+
+    [Fact]
+    public void TheEmbeddedFilesValuesHoldTogether()
+    {
+        foreach (CompletedMod mod in CompletingFile.Embedded().Mods)
+        {
+            foreach ((string id, SettingFacts facts) in mod.Settings)
+            {
+                Assert.True((facts.Min ?? double.NegativeInfinity) < (facts.Max ?? double.PositiveInfinity), $"{id}: bounds");
+                Assert.True(facts.Step is null or > 0, $"{id}: step");
+                Assert.True(facts.Kind is null or "key" or "keys" or "button", $"{id}: kind");
+                Assert.True(facts.ChoicesFr is null || facts.ChoicesFr.Count == facts.Choices?.Count, $"{id}: French choices");
+            }
+        }
+    }
+
+    [Fact]
+    public void EveryShownSettingOfAnotherAuthorHasAFrenchNameOfItsOwn()
+    {
+        // Ours name theirs in their tags (ADR-020).
+        foreach (CompletedMod mod in CompletingFile.Embedded().Mods.Where(mod => mod.Author != "JordanOlivet"))
+        {
+            string?[] names = [.. mod.Settings.Values.Where(facts => facts.Hidden != true).Select(facts => facts.NameFr)];
+            Assert.DoesNotContain(names, string.IsNullOrWhiteSpace);
+            Assert.Equal(names.Length, names.Distinct().Count());
         }
     }
 
