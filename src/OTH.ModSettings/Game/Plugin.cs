@@ -1,5 +1,7 @@
+using System;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
 using OTH.ModSettings.Core;
 using UnityEngine;
 
@@ -14,6 +16,21 @@ public sealed class Plugin : BasePlugin
 
     public override void Load()
     {
-        Log.LogInfo($"{Name} {Version} loaded in game {Application.version}");
+        var warnings = new WarnOnce(Log);
+        var settings = new MenuSettings(Config);
+        var button = new SettingsMenuButton(Log, warnings);
+        try
+        {
+            button.Install(new Harmony(Id));
+        }
+        catch (Exception exception)
+        {
+            // The key still opens the panel.
+            Log.LogWarning($"No Mods button in the game's settings menu, its opening could not be hooked: {exception}");
+        }
+
+        var controller = new PanelController(new ModReader(CompletingFile.Embedded(), Log, warnings), settings, button, Log, warnings);
+        AddComponent<PanelComponent>().Frame = new PanelFrame(controller, Log, warnings);
+        Log.LogInfo($"{Name} {Version} loaded in game {Application.version}: opened with '{settings.OpenKey.Value}'");
     }
 }

@@ -107,6 +107,28 @@ public class SettingTests
     }
 
     [Fact]
+    public void KnowsWhichWaysAValueCanStillGo()
+    {
+        static string Ways(object value, (double, double)? range = null, SettingFacts? facts = null)
+        {
+            Setting setting = Make.Setting(new FakeEntry("M/A", value) { Range = range }, facts);
+            return (setting.CanMove(-1) ? "<" : "") + (setting.CanMove(1) ? ">" : "");
+        }
+
+        var units = new SettingFacts { Choices = ["Metric", "Imperial"] };
+        Assert.Equal("<", Ways(true));
+        Assert.Equal(">", Ways(false));
+        Assert.Equal(">", Ways(0f, (0, 1)));
+        Assert.Equal("<>", Ways(0.5f, (0, 1)));
+        Assert.Equal("<", Ways(1f, (0, 1)));
+        Assert.Equal("<>", Ways(0f));
+        Assert.Equal(">", Ways("Metric", null, units));
+        Assert.Equal("<", Ways("Imperial", null, units));
+        Assert.Equal("<>", Ways("Leagues", null, units));
+        Assert.Equal("", Ways("a text"));
+    }
+
+    [Fact]
     public void DoesNotTakeAnUnsignedNumberBelowZero()
     {
         var entry = new FakeEntry("M/Count", 0u);

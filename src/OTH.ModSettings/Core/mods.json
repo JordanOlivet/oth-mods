@@ -1,3 +1,86 @@
 [
-  { "match": "Better Shadows", "author": "Winters", "categories": ["BetterShadows"] }
+  {"match": "oth.modsettings", "author": "JordanOlivet"},
+  {"match": "oth.pebblemultiplier", "author": "JordanOlivet"},
+  {"match": "oth.garagestatistics", "author": "JordanOlivet"},
+  {"match": "oth.codriver", "author": "JordanOlivet"},
+  {"match": "melonbridge", "author": "JordanOlivet"},
+  {"match": "com.oth.core", "author": "Salochi"},
+  {"match": "Better Shadows", "author": "Winters", "categories": ["BetterShadows"],
+    "settings": {
+      "BetterShadows/SunShadowResolution": {"choices": ["1024", "2048", "4096", "8192"]},
+      "BetterShadows/LightShadowResolution": {"choices": ["1024", "2048", "4096", "8192"]},
+      "BetterShadows/Cascades": {"min": 1, "max": 4},
+      "BetterShadows/ShadowDistance": {"step": 50},
+      "BetterShadows/HeadlightShadowStart": {"step": 0.1},
+      "BetterShadows/ToggleKey": {"kind": "keys", "canBeEmpty": true},
+      "BetterShadows/DetailedLog": {"advanced": true},
+      "BetterShadows/SettingsVersion": {"hidden": true},
+      "BetterShadows/KeysVersion": {"hidden": true}
+    }},
+  {"match": "Dynamic Weather", "author": "Winters", "categories": ["DynamicWeather"],
+    "settings": {
+      "DynamicWeather/Changeability": {"choices": ["Calm", "Normal", "Wild"]},
+      "DynamicWeather/DecideEverySeconds": {"step": 10},
+      "DynamicWeather/OddsClear": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsClouds": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsLightRain": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsHeavyRain": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsHail": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsThunderstorm": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsFog": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsElectricFog": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsDustStorm": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsSandStorm": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/OddsSnowStorm": {"min": 0, "max": 5, "step": 0.1},
+      "DynamicWeather/DesertSnowNightPercent": {"min": 0, "max": 100, "step": 1},
+      "DynamicWeather/DesertSnowDayPercent": {"min": 0, "max": 100, "step": 1},
+      "DynamicWeather/SnowLasts": {"min": 1, "max": 10, "step": 0.5},
+      "DynamicWeather/DebugOverlay": {"advanced": true},
+      "DynamicWeather/DebugOverlayKey": {"kind": "keys", "canBeEmpty": true, "advanced": true},
+      "DynamicWeather/DecideNowKey": {"kind": "keys", "canBeEmpty": true, "advanced": true},
+      "DynamicWeather/DetailedLog": {"advanced": true},
+      "DynamicWeather/ConfigVersion": {"hidden": true},
+      "DynamicWeather/KeysVersion": {"hidden": true}
+    }},
+  {"match": "Fast Travel", "author": "Winters", "categories": ["FastTravel"],
+    "settings": {
+      "FastTravel/Key": {"kind": "key"},
+      "FastTravel/RequiredCompletion": {"min": 0, "max": 100, "step": 5},
+      "FastTravel/RequiredUncovered": {"min": 0, "max": 100, "step": 5},
+      "FastTravel/DetailedLog": {"advanced": true}
+    }},
+  {"match": "Wet World", "author": "Winters, SquidFromWish", "categories": ["WetWorld"],
+    "settings": {
+      "WetWorld/SoakMinutes": {"step": 0.5},
+      "WetWorld/DryMinutes": {"step": 0.5},
+      "WetWorld/MaxWetness": {"min": 0, "max": 1},
+      "WetWorld/PlantWetness": {"min": 0, "max": 1},
+      "WetWorld/CarWetness": {"min": 0, "max": 1},
+      "WetWorld/RockWetness": {"min": 0, "max": 1},
+      "WetWorld/ImpactDensity": {"min": 0, "max": 3, "step": 0.05},
+      "WetWorld/DropOpacity": {"min": 0.1, "max": 1.5, "step": 0.05},
+      "WetWorld/LightColour": {"min": 0, "max": 1},
+      "WetWorld/SandColour": {"min": 0.6, "max": 1.3, "step": 0.05},
+      "WetWorld/SprayLook": {"choices": ["Game", "Soft"]},
+      "WetWorld/TerrainDropLift": {"min": 0, "max": 0.6, "step": 0.01},
+      "WetWorld/DropSize": {"min": 0.2, "max": 2, "step": 0.1},
+      "WetWorld/Look": {"choices": ["Light", "Normal", "Soaked"]},
+      "WetWorld/DetailedLog": {"advanced": true},
+      "WetWorld/SettingsVersion": {"hidden": true}
+    }},
+  {"match": "OTHMenu", "name": "Winters' menu", "author": "Winters", "categories": ["OTHMenu"],
+    "settings": {
+      "OTHMenu/OpenKey": {"kind": "keys", "canBeEmpty": true},
+      "OTHMenu/MenuX": {"hidden": true},
+      "OTHMenu/MenuY": {"hidden": true},
+      "OTHMenu/KeysVersion": {"hidden": true}
+    }},
+  {"match": "Improved Engine Sounds", "author": "Hansenbansen", "categories": ["ImprovedEngineSounds"]},
+  {"match": "Performance Fixes", "author": "Hansenbansen", "categories": ["PerfFix", "PerfFixVisual"],
+    "settings": {
+      "PerfFix/TessOnceTerrainExperimental": {"advanced": true}
+    }},
+  {"match": "Elevation", "author": "letulip", "categories": ["Elevation"]},
+  {"match": "Upgrade Refund", "author": "NyanCat6666"},
+  {"match": "ModConfigurator", "author": "Probastian", "categories": ["ModConfigurator"]}
 ]
