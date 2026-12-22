@@ -114,4 +114,15 @@ E.8, mods on and off (2026-12-22), commits `0995f9f` game.py, `c423d36` the swit
 - Turning on a mod whose dependency is off would make it fail at the next start (the user's word): the panel asks, then turns on what it needs first, through every level, then the mod; it stops at the first DLL it cannot rename. Seen in the game with OTH Mod Manager off and the 4Runner turned on (`r6-e8-1-off.cmd`).
 - Not verified: a rename that fails, in the game. A dependency that is not installed at all is not reported: a MelonLoader mod's references do not tell a mod from a library.
 
+E.9, the completing file's content (2026-12-22):
+
+- Every shown setting of the other authors' mods has a French name, and its choices too; the mods' own descriptions stay in English (ADR-021). Improved Engine Sounds gives display names of its own, the other mods none: the file also gives English names where the identifier reads badly ("Dlss target fps", "Fog grid12px").
+- A number can have one bound only (`Setting.limits`): before, a lower bound without an upper one was ignored, and the left arrow took a distance or a duration below 0. It has no bar. Bounds the wrong way round, in another author's tag, are ignored.
+- Improved Engine Sounds describes no setting and gives no bound: its settings have steps only, and a lower bound for the two frequencies and the distortion.
+- The log says "Every setting the completing file names for a loaded mod exists" when it is so.
+- A name must make sense alone, since the Keys view shows it without its neighbours, and hold in about 36 characters: "Touches des mods dans les Commandes" was cut, seen on a capture.
+- Over the Hill Unlimited 0.4.5, turned on for the run, disables itself in the current game: "Couldn't apply the player cap patches, so the mod is disabled. The game has probably been updated."
+- Verified in the game, in French: `r6-e9-1-on.cmd` and `r6-e9-2-names.cmd` (eleven pages read, a distance stopped at 0), then `r6-e6-editing.cmd` and `r6-e7-keys.cmd` again; two key names changed after that, and `r6-e7-keys.cmd` passed once more. The DLLs were compared by name and hash before and after: only OTH.ModSettings, redeployed, differs. Four new tests, seen failing on seven planted bugs.
+- Not verified: the names in an English game; the advanced settings' names unfolded, but for Dynamic Weather's; the effect in play of each step and of the lower bounds at 0.
+
 Not verified: a game prompt behind the panel against the pad's A, a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.
