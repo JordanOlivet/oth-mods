@@ -21,3 +21,5 @@ The second clean-room rework (ADR-010). ModConfigurator 0.9.0 (Probastian, Nexus
 
 - OTH.GarageStatistics reads its entries at each use (`GarageSettings`), so a change of an entry in memory should apply at once; only a hand edit of its file waits for the next start. Read in the code, not verified in the game.
 - MelonPreferences still holds the settings of seven active mods: Better Shadows, Dynamic Weather, Fast Travel, Wet World, Elevation, Improved Engine Sounds, Performance Fixes.
+- The spec is written (2026-12-22, 11 features). The orchestrating session read the spec and the agent's report only, scanned the spec for code-like text and private details (none), and checked that the decompiled folder is gone. The spec comes from the code and the interop; nothing in it was observed in the game.
+- `ContextUISettingsMenu.InterfaceButton` served only to place the "Mods" button last, and `AccessibilityButton` likely took its place; but the original's page is the game's HUD page transformed, and that page gained an odometer row: repairing the button alone would leave it among the mods' settings (spec 15).

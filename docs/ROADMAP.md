@@ -4,7 +4,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.2.0
 
-- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is being written (journal 2026-12-22-r6-modconfigurator)
+- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written, waits on the user's reading and the design challenge (ADR-018, journal 2026-12-22-r6-modconfigurator)
 
 ## v0.3.0
 
