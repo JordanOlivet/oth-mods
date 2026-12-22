@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using OTH.CoDriver.Core;
+using OTH.Shared;
 using Xunit;
 
 namespace OTH.CoDriver.Tests;

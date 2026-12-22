@@ -3,6 +3,7 @@ using System.Diagnostics;
 using BepInEx.Logging;
 using Il2CppInterop.Runtime.Attributes;
 using OTH.GarageStatistics.Core;
+using OTH.Shared;
 using UnityEngine;
 
 namespace OTH.GarageStatistics.Game;
