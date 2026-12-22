@@ -50,14 +50,14 @@ internal static class PadPress
             throw new InvalidOperationException("the virtual pad is disabled in the game's input");
         }
         current.MakeCurrent();
-        InputStateWriter.Queue(current, control, 1f);
+        InputStateWriter.Queue(current, (control, 1f));
         return new Dictionary<string, object?> { ["control"] = control.path };
     }
 
     public static void Release(string button)
     {
         Gamepad current = Current();
-        InputStateWriter.Queue(current, Button(current, button), 0f);
+        InputStateWriter.Queue(current, (Button(current, button), 0f));
     }
 
     private static Gamepad Current()

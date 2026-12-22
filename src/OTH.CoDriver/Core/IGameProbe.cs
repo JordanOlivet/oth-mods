@@ -52,6 +52,17 @@ internal interface IGameProbe
     IReadOnlyDictionary<string, object?> TypeText(string text);
 
     /// <summary>
+    /// Queues the mouse moved over the active object at that path, <paramref name="across"/> of its width from its left
+    /// edge (0 to 1) and half its height, with its left button pressed. Gives the fields of the <c>mouse</c> reply: the
+    /// object's <c>path</c> and the <c>point</c> on the screen, or throws an
+    /// <see cref="System.InvalidOperationException"/> with the reason.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across);
+
+    /// <summary>Queues the release of the button <see cref="PressMouse"/> pressed.</summary>
+    void ReleaseMouse();
+
+    /// <summary>
     /// Adds a virtual pad of that Input System layout to the game's input, in place of the one added before, and
     /// gives the fields of the <c>pad device</c> reply: its <c>device</c> path, <c>layout</c> and <c>type</c>.
     /// </summary>

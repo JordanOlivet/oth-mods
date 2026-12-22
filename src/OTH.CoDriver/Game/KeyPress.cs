@@ -21,14 +21,14 @@ internal static class KeyPress
             // The Input System drops a disabled device's events: the key would do nothing, silently.
             throw new InvalidOperationException("the keyboard is disabled in the game's input");
         }
-        InputStateWriter.Queue(keyboard, control, 1f);
+        InputStateWriter.Queue(keyboard, (control, 1f));
         return new Dictionary<string, object?> { ["control"] = control.path };
     }
 
     public static void Release(string keyName)
     {
         Keyboard keyboard = Keyboard.current ?? throw new InvalidOperationException("the game has no keyboard device");
-        InputStateWriter.Queue(keyboard, Find(keyboard, keyName), 0f);
+        InputStateWriter.Queue(keyboard, (Find(keyboard, keyName), 0f));
     }
 
     /// <summary>Queues each character as a text event of the keyboard, which Unity gives to <c>onTextInput</c>.</summary>

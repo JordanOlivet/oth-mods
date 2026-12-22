@@ -152,6 +152,8 @@ internal sealed class Runner
                 return StartPress(probe.PressKey(words[0]), () => probe.ReleaseKey(words[0]), nowSeconds + KeyHoldSeconds);
             case "type" when words.Count > 0:
                 return Reply.Success(probe.TypeText(string.Join(' ', words)));
+            case "mouse" when words.Count >= 2:
+                return StartMouse(words, nowSeconds);
             case "pad" when words.Count == 2 && words[0] == "device":
                 return AddPad(PadFamily.LayoutOf(words[1]));
             case "pad" when words.Count is 1 or 2 && words[0] != "device":
@@ -191,6 +193,16 @@ internal sealed class Runner
                 : null;
         };
         return null;
+    }
+
+    private Reply? StartMouse(IReadOnlyList<string> words, double nowSeconds)
+    {
+        if (!StatePath.TryParseNumber(words[0], out double across) || across is < 0 or > 1)
+        {
+            return Reply.Failure($"mouse takes a place across the object, from 0 (left) to 1 (right), then the object: {words[0]}");
+        }
+        UiPath path = UiPath.Parse(string.Join(' ', words.Skip(1)));
+        return StartPress(probe.PressMouse(path, across), probe.ReleaseMouse, nowSeconds + KeyHoldSeconds);
     }
 
     private Reply AddPad(string layout)
