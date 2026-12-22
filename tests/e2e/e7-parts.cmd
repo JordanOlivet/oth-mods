@@ -5,7 +5,7 @@
 # stage, then the one the car carried, so the save ends as it began. Each Enter stands behind guards, since a failed command
 # ends the file (ADR-016): the part the game names, the action Enter plays, the card's PI. The guards name this save's parts
 # in the game's French: on another save or language the file stops before its first Enter. Should it stop between the two
-# equips, the engine stays at stage 2: restore the save from the zip `launch` printed (journal, E.7a).
+# equips, game.py still puts the save back once the game closed (ADR-023).
 # Evidence: the replies, the captures in BepInEx/codriver/shots/, and these log lines.
 # expect-log: Merchant menu hooks installed: 12
 # expect-log: Part-change hooks installed: 2/2

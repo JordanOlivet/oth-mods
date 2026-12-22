@@ -1,6 +1,6 @@
 # R-6 E.5: the panel while driving and over the pause menu, on the virtual pad.
 # Run it with `uv run tools/game.py run tests/e2e/r6-e5-play.cmd`. It changes no setting, but it reaches play, so the game
-# saves the profile: put the save back from game.py's zip afterwards.
+# saves the profile: game.py puts the save back once the game closed (ADR-023).
 # expect-log: Panel opened over StateGame
 # expect-log: Panel opened over StatePauseMenu
 wait until 120 topState StateMainMenu

@@ -39,6 +39,7 @@ STEPS: list[tuple[str, list[str]]] = [
     ("white space", [*RATCHET, "whitespace", *WHITESPACE_PATHSPECS]),
     ("roadmap", [*RATCHET, "roadmap", "docs/ROADMAP.md"]),
     ("Python analysis", [*RUFF, "check", "."]),
+    ("Python unit tests", [sys.executable, "-m", "unittest", "discover", "-s", "tests/tools"]),
     # The .NET analyzers run in the compilation, their warnings as errors (Directory.Build.props). Each mod
     # with a Game/ layer prints whether it was built against the game's interop or left out (ADR-012).
     ("C# build and analysis", ["dotnet", "build", SOLUTION, "-c", "Release", "--nologo"]),
