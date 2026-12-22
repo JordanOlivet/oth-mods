@@ -7,7 +7,7 @@ A `ConfigEntry` holds a name, a type, a default, a description and at most a ran
 ## Decision
 
 - A mod adds to its `ConfigDescription`'s tags one object whose type is named `ModSettingTag`, in any namespace. OTH.ModSettings reads its public fields by name, by reflection, so the mod neither references the menu nor changes without it.
-- The fields, all optional: `string Name`, `string NameFr`, `string DescriptionFr`, `string Kind` (`key`, `keys` for a key that may hold modifiers, or `button`), `bool CanBeEmpty`, `bool Advanced`, `bool Hidden`, `bool Restart`, `string[] Choices`, `string[] ChoicesFr`, `double Min`, `double Max` (`NaN` when absent), `double Step` (`NaN` when absent).
+- The fields, all optional: `string Name`, `string NameFr`, `string DescriptionFr`, `string SectionFr` (the French title of the entry's section, on any entry of it), `string Kind` (`key`, `keys` for a key that may hold modifiers, or `button`), `bool CanBeEmpty`, `bool Advanced`, `bool Hidden`, `bool Restart`, `string[] Choices`, `string[] ChoicesFr`, `double Min`, `double Max` (`NaN` when absent), `double Step` (`NaN` when absent).
 - The entry's own declaration comes first where it says it: `AcceptableValueRange` and `AcceptableValueList` win over `Min`, `Max` and `Choices`.
 - A field that is missing or of another type is ignored; another type logs a warning that names the entry.
 - The source of the tag is one file, `build/ModSettingTag.cs`, linked into each of our mods; another author can copy it.
