@@ -4,8 +4,9 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.2.0
 
-- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; steps E.1 to E.10 of its plan written on the branch `r6-modsettings`, E.11 remains (plan: plans/r6-modsettings.md)
-- [~] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); written with R-6's step E.10 on its branch, the merge remains
+- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; every step of its plan done (plan: plans/r6-modsettings.md), its PR waits on the merge
+- [~] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); written with R-6's step E.10, in the same PR
+- [~] R-20 A run of `tools/game.py` puts the save back, from a backup proven first; 30 states of the save kept, with a copy on a second disk (R-7's review; its case met on 2026-12-22, when a series of runs pushed out the save of before it; ADR-023, journal 2026-12-22-r20-save-backups): in R-6's PR
 
 ## v0.2.1
 
@@ -21,14 +22,13 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## Not scheduled
 
-- [ ] R-10 The mods disabled after a trial: GunthersPlus, OverTheHillUnlimited, QuickShift, the Salochi cars and fixes
+- [ ] R-10 The mods disabled after a trial: GunthersPlus, QuickShift, the Salochi cars and fixes
 - [ ] R-11 OTH.PebbleMultiplier: test a refund from Upgrade Refund in the game
 - [ ] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
 - [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
 - [ ] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
-- [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the backup's rotation, the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
-- [ ] R-20 `tools/game.py`'s save backups keep more than the 10 newest, so a save damaged without notice survives ten runs: the first of each day, or a minimum age (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
+- [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
 
 ## Dropped

@@ -18,7 +18,7 @@ What is installed in the game folder of this machine, where each mod comes from,
 | Mod | Version | Author | Source | State | Rework | License |
 |-----|---------|--------|--------|-------|--------|---------|
 | OTHCarStats | 1.0.1 | KoZi | Nexus [95](https://www.nexusmods.com/overthehill/mods/95) | broken: 2 members gone, its stats card fails; renamed `OTHCarStats.dll_disabled` since R-7 | R-7: OTH.GarageStatistics | MIT file in the archive, no public source; the page asks before a fork; the rework is no fork, its code is our own (ADR-010), so none was asked |
-| ModConfigurator | 0.9.0 | Probastian | Nexus [62](https://www.nexusmods.com/overthehill/mods/62), <https://github.com/Probastian/oth-modconfigurator> | broken: 1 member gone, its Settings tab fails | R-6 | MIT on GitHub up to 0.7.2, 0.9.0's source not public; the page asks before a fork |
+| ModConfigurator | 0.9.0 | Probastian | Nexus [62](https://www.nexusmods.com/overthehill/mods/62), <https://github.com/Probastian/oth-modconfigurator> | broken: 1 member gone, its Settings tab fails | R-6: OTH.ModSettings | MIT on GitHub up to 0.7.2, 0.9.0's source not public; the page asks before a fork |
 | Wet World | 0.31.2 | Winters, with code by SquidFromWish | Nexus [100](https://www.nexusmods.com/overthehill/mods/100) | broken: 2 members gone | R-5 | none; the page asks before reuse, and credit to both authors |
 | Performance Fixes | 0.3.1 | Hansenbansen | Nexus [68](https://www.nexusmods.com/overthehill/mods/68) | its remote headlight shadows patch does not install | R-8 | none; the page asks before a fork |
 | Salochi Core (OTH Mod Manager) | 1.5.3 | SalochiOTH | Nexus [140](https://www.nexusmods.com/overthehill/mods/140), <https://github.com/Salochi/oth-cars> | runs with a local Cecil patch; 11 members changed | only if its cars come back (R-14, R-10) | MIT; the page asks for a link rather than a re-upload |
@@ -28,9 +28,11 @@ What is installed in the game folder of this machine, where each mod comes from,
 | Improved Engine Sounds | 0.1.0 | Hansenbansen | Nexus [131](https://www.nexusmods.com/overthehill/mods/131) | nothing missing | no | none; the page asks before a change |
 | Elevation | 0.1.0 | letulip | Nexus [127](https://www.nexusmods.com/overthehill/mods/127) | nothing missing | no | none; the page asks before a change |
 | Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([123](https://www.nexusmods.com/overthehill/mods/123)) | Nexus [168](https://www.nexusmods.com/overthehill/mods/168) | nothing missing; one reflection call not checked | no (R-11 tests with it) | none; both pages ask before a change |
-| OTH.PebbleMultiplier | 0.1.0 | this repository | `src/OTH.PebbleMultiplier` | nothing missing | ours | MIT |
+| OTH.PebbleMultiplier | 0.2.0 | this repository | `src/OTH.PebbleMultiplier` | runs (2026-12-22) | ours | MIT |
+| OTH.GarageStatistics | 0.2.0 | this repository | `src/OTH.GarageStatistics` | runs (2026-12-22) | ours, from OTHCarStats | MIT |
+| OTH.ModSettings | 0.1.0 | this repository | `src/OTH.ModSettings` | runs (2026-12-22) | ours, from ModConfigurator | MIT |
 | Gunther's Performance Plus | 0.11.8-mp-beta1 | GoblinSlayerMods, updating Juke45's ([39](https://www.nexusmods.com/overthehill/mods/39)) | Nexus [154](https://www.nexusmods.com/overthehill/mods/154) | disabled after a trial | to settle (R-10) | none; both pages ask before a change |
-| Over the Hill Unlimited | 0.4.5 | t04glovern | Nexus [9](https://www.nexusmods.com/overthehill/mods/9), <https://github.com/t04glovern/over-the-hill-unlimited> | disabled after a trial; 0.4.6 out | R-10 | MIT on GitHub; the page asks before a change |
+| Over the Hill Unlimited | 0.4.5 | t04glovern | Nexus [9](https://www.nexusmods.com/overthehill/mods/9), <https://github.com/t04glovern/over-the-hill-unlimited> | no longer used (the user's word, 2026-12-22): 0.4.5 disables itself in the current game ("Couldn't apply the player cap patches"); 0.4.6 is out, not tried | no | MIT on GitHub; the page asks before a change |
 | QuickShift | 0.1.0 | LaValle00 | Nexus [169](https://www.nexusmods.com/overthehill/mods/169) | disabled after a trial | to settle (R-10) | none; the page asks before a change |
 | Salochi cars: Accessory Editor, Baja Bug, 4Runner, Tacoma TRD Pro | 1.1.1, 1.0.0, 0.1.1, 0.2.0 | Salochi (GitHub owner) | Salochi Launcher, Nexus [137](https://www.nexusmods.com/overthehill/mods/137); <https://github.com/Salochi/oth-cars> | disabled after a trial | to settle (R-10) | MIT; the car models CC BY 4.0 (LagzDesign, 3DDomino, sadiqminhas), credit required |
 | Salochi fixes: Shift Fix, Winch Fix | 1.0.1, 1.0.0 | Salochi (GitHub owner) | Nexus [143](https://www.nexusmods.com/overthehill/mods/143), <https://github.com/Salochi/oth-salochi-fixes> | disabled after a trial | to settle (R-10) | MIT; the page asks for a link rather than a re-upload |
@@ -40,6 +42,6 @@ What is installed in the game folder of this machine, where each mod comes from,
 - The MelonLoader mods are in `Mods/`, the BepInEx ones in `BepInEx/plugins/` (Salochi's in `BepInEx/plugins/Salochi/`); a disabled one is renamed `*_disabled`.
 - Winters' four DLLs declare the author "Johnathan"; QuickShift's "Spencer"; Upgrade Refund's the template's "you". The table gives the pages' names, which a rework credits.
 - Salochi Core is a fork of OverTheHillPlus by legomaster188, MIT, <https://github.com/legomaster188/OverTheHillPlus-QoL>: a rework of it credits both.
-- Salochi Core's installed copy is patched locally for issue Salochi/oth-cars#1, still open; the patch is not shared. OTH.PebbleMultiplier's menu row needs it until the ModConfigurator rework (ADR-007, R-6).
+- Salochi Core's installed copy is patched locally for issue Salochi/oth-cars#1, still open; the patch is not shared. OTH.PebbleMultiplier no longer needs it since its 0.2.0 (ADR-022).
 - Upgrade Refund's update was made by disassembling panlat's DLL, its page says; Gunther's Performance Plus' by an AI from Juke45's source.
 - `BepInEx/config/com.bepis.bepinex.configurationmanager.cfg` is left from a trial of BepInEx's Configuration Manager, whose DLL is gone.
