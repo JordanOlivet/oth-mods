@@ -1,6 +1,6 @@
 # 2026-12-22 — R-20 The save put back after a run
 
-Done at the user's word before R-6's E.11, in the same PR.
+Done at the user's word before R-6's E.11, in the same PR. Commit `43fd603`, merged on 2026-12-23 by PR #8.
 
 ## Found
 

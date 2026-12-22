@@ -4,9 +4,9 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.2.0
 
-- [~] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); its three risky points proved in the game; every step of its plan done (plan: plans/r6-modsettings.md), its PR waits on the merge
-- [~] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); written with R-6's step E.10, in the same PR
-- [~] R-20 A run of `tools/game.py` puts the save back, from a backup proven first; 30 states of the save kept, with a copy on a second disk (R-7's review; its case met on 2026-12-22, when a series of runs pushed out the save of before it; ADR-023, journal 2026-12-22-r20-save-backups): in R-6's PR
+- [x] R-6 Rework ModConfigurator as OTH.ModSettings, and move OTH.PebbleMultiplier's row there (ADR-007): the spec is written and the design settled (journal 2026-12-22-r6-modconfigurator); plan: plans/r6-modsettings.md; PR #8
+- [x] R-23 Our mods get a display name without the "OTH." prefix, such as "Garage Statistics" for OTH.GarageStatistics: it reads better in the settings panel (the user's word, 2026-12-22); PR #8
+- [x] R-20 A run of `tools/game.py` puts the save back, from a backup proven first; 30 states of the save kept, with a copy on a second disk (R-7's review; its case met on 2026-12-22, when a series of runs pushed out the save of before it; ADR-023, journal 2026-12-22-r20-save-backups): PR #8
 
 ## v0.2.1
 

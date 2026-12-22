@@ -13,4 +13,4 @@
 - The installed mods, their source, author, license and state, and which are reworked: `docs/inventory.md` (R-4).
 - OTH.ModSettings reworks ModConfigurator from its clean-room spec (R-6, `docs/specs/ModConfigurator.md`): one panel in the game (F9, or the Mods button of the settings menu) for the settings and the keys of every mod, and to turn mods on or off (ADR-019 to ADR-022, journal 2026-12-22-r6-modconfigurator). Our three mods show there under a name without "OTH." (R-23). Verified in the game by the command files `r6-*.cmd`, the game's own A prompts behind the panel included (ADR-024); the user accepted the look. Not verified: a real pad, multiplayer, the English names in an English game. Every rework to come improves on its original instead of copying it (ADR-018).
 - A run of `tools/game.py` puts the player's save back, from a backup proven first, with a copy on a second disk (R-20, ADR-023).
-- v0.2.0 is written and waits on the user's word: `docs/INSTALL.md` still describes v0.1.0 and changes with it.
+- v0.2.0 is on `main` since 2026-12-23 (PR #8) and its release waits on the user's word: `docs/INSTALL.md` still describes v0.1.0 and changes with it.

@@ -139,7 +139,7 @@ E.10, our own mods, with R-23 (2026-12-22), the six commits from `feat(pebble-mu
 
 E.11, the docs and the review (2026-12-22):
 
-- The branch was rebased on `main`: the hashes above are those of before the rebase, the commits' subjects are the same.
+- The branch was rebased on `main`: the hashes above are those of before the rebase, the commits' subjects are the same. Merged on 2026-12-23 by PR #8, from `df91131` to `3cf5323`: the review's fixes are `63a19a0`, the game's menu actions `ec9e23f`.
 - The skill of OTH Mod Manager's menu is gone with `OthCoreMenu` (ADR-022). What it held that still binds: our mods do not call OTH.Core's `Advantage.MarkUsed`, so Steam achievements trigger normally (the user's word, 2026-12-04).
 - `docs/INSTALL.md` still describes v0.1.0, the release one can download: it changes with v0.2.0.
 - The review, by two agents without the author's context, found no blocker in the panel and six defects, fixed with a test where a unit test reaches: a bar moved by a press elsewhere, a tag of another author that kept the panel from opening, the input not given back after a pad unplugged or an error, a disabled copy that showed the running plugin's settings, a locked file never written again, two needed mods in one DLL. Its findings on the save tool are in the journal of R-20.
