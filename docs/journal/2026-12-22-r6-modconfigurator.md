@@ -104,7 +104,7 @@ Found:
 
 Verified on 2026-12-22, in the game driven by OTH.CoDriver, after `a0db92f`'s last code change: `r6-e5-panel.cmd`, `r6-e6-editing.cmd`, `r6-e7-keys.cmd`, `r6-e7-kept-input.cmd` pass; the check passes. The user accepted the look and said the editing works, mouse wheel included. `r6-e4-settings.cmd` last passed at `cdbccc6`, `r6-e5-play.cmd` at `1780b31`. The panel open costs 0.14 to 1.23 ms per frame on average, 70 ms at worst, when it opens.
 
-E.8, mods on and off (2026-12-22):
+E.8, mods on and off (2026-12-22), commits `0995f9f` game.py, `c423d36` the switch, `6763ee7` the dependencies turned on along. No ADR: the `_disabled` suffix is the one the players' folders already used, settled in the design above.
 
 - MelonBridge loads the MelonLoader mods from memory, so a loaded mod does not know its file: `ModFiles` finds it by the assembly name each DLL of `Mods` holds.
 - Cecil cannot read a `BepInDependency` with its flags unless it can open `BepInEx.Core`: OTH.PebbleMultiplier had no switch and the Tacoma was missing from the list (since E.4) until the reader got BepInEx's folder. Found by the first run in the game.
