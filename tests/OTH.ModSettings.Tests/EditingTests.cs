@@ -154,9 +154,11 @@ public class EditingTests
     [Fact]
     public void SelectsTheSettingUnderTheMouseAndAModOnAClickOnly()
     {
+        Assert.True(state.Point(new PanelHit(HitZone.Mod, 1)).Redraw);
         Assert.False(state.Point(new PanelHit(HitZone.Mod, 1)).Redraw);
+        Assert.Equal((1, "A"), (state.HoveredMod, state.Mod!.Id));
         Assert.True(state.Point(new PanelHit(HitZone.Label, 2)).Redraw);
-        Assert.Equal((PanelColumn.Settings, 2), (state.Column, state.RowIndex));
+        Assert.Equal((PanelColumn.Settings, 2, -1), (state.Column, state.RowIndex, state.HoveredMod));
         Assert.False(state.Point(new PanelHit(HitZone.Label, 2)).Redraw);
         Assert.False(state.Point(new PanelHit(HitZone.Label, 9)).Redraw);
 

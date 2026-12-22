@@ -59,6 +59,11 @@ internal sealed class PanelMouse
         if (wheel != 0 && !sliding)
         {
             apply(state.Apply(wheel > 0 ? PanelAction.Up : PanelAction.Down));
+            // The list may have scrolled under a pointer that did not move.
+            if (view.HitAt(x, y) is { Zone: HitZone.Mod } under)
+            {
+                apply(state.Point(under));
+            }
         }
     }
 }

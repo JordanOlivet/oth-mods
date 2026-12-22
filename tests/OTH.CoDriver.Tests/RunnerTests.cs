@@ -291,6 +291,15 @@ public class RunnerTests
         Assert.True(runner.Tick(Runner.KeyHoldSeconds + 0.02).Single().Reply.Ok);
     }
 
+    [Fact]
+    public void MovesTheMouseOverAnObjectWithoutAPress()
+    {
+        Enqueue("mouse over Main Panel/Row0");
+
+        Assert.True(runner.Tick(0).Single().Reply.Ok);
+        Assert.Equal("over Main Panel/Row0", probe.MousePressed);
+    }
+
     [Theory]
     [InlineData("mouse Row0 Row1")]
     [InlineData("mouse 1.5 Row0")]
@@ -523,6 +532,12 @@ public class RunnerTests
         public IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across)
         {
             MousePressed = $"{across.ToString(System.Globalization.CultureInfo.InvariantCulture)} at {path.Text}";
+            return new Dictionary<string, object?> { ["path"] = path.Text };
+        }
+
+        public IReadOnlyDictionary<string, object?> MoveMouse(UiPath path)
+        {
+            MousePressed = "over " + path.Text;
             return new Dictionary<string, object?> { ["path"] = path.Text };
         }
 

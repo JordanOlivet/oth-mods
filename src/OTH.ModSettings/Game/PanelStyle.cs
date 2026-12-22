@@ -18,6 +18,7 @@ internal sealed class PanelStyle
     public static readonly Color Dark = new Color32(0x30, 0x2E, 0x2E, 0xFF);
     public static readonly Color Selected = new Color32(0xFF, 0xD8, 0x65, 0xFF);
     public static readonly Color SelectedElsewhere = new Color32(0xFF, 0xD8, 0x65, 0x48);
+    public static readonly Color Hovered = new Color32(0xFF, 0xD8, 0x65, 0x2C);
     public static readonly Color Row = new Color32(0, 0, 0, 0x66);
     public static readonly Color Panel = new Color32(0x2A, 0x24, 0x27, 0xFF);
     public const float Dimmed = 0.38f;

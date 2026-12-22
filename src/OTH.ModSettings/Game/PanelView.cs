@@ -131,7 +131,7 @@ internal sealed class PanelView
             int index = modWindow.First + slot;
             if (index < state.Mods.Count)
             {
-                modLines[slot].Show(state.Mods[index], index == state.ModIndex, state.Column == PanelColumn.Mods);
+                modLines[slot].Show(state.Mods[index], index == state.ModIndex, state.Column == PanelColumn.Mods, index == state.HoveredMod);
             }
             else
             {
@@ -235,10 +235,10 @@ internal sealed class PanelView
 
         public void Hide() => background.gameObject.SetActive(false);
 
-        public void Show(ModPage mod, bool selected, bool active)
+        public void Show(ModPage mod, bool selected, bool active, bool hovered)
         {
             background.gameObject.SetActive(true);
-            background.color = !selected ? PanelStyle.Row : active ? PanelStyle.Selected : PanelStyle.SelectedElsewhere;
+            background.color = !selected ? (hovered ? PanelStyle.Hovered : PanelStyle.Row) : active ? PanelStyle.Selected : PanelStyle.SelectedElsewhere;
             Color ink = selected && active ? PanelStyle.Dark : PanelStyle.Light;
             label.color = mod.Disabled ? new Color(ink.r, ink.g, ink.b, PanelStyle.Dimmed) : ink;
             label.text = mod.Name;

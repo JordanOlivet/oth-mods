@@ -152,6 +152,8 @@ internal sealed class Runner
                 return StartPress(probe.PressKey(words[0]), () => probe.ReleaseKey(words[0]), nowSeconds + KeyHoldSeconds);
             case "type" when words.Count > 0:
                 return Reply.Success(probe.TypeText(string.Join(' ', words)));
+            case "mouse" when words.Count >= 2 && words[0] == "over":
+                return Reply.Success(probe.MoveMouse(UiPath.Parse(string.Join(' ', words.Skip(1)))));
             case "mouse" when words.Count >= 2:
                 return StartMouse(words, nowSeconds);
             case "pad" when words.Count == 2 && words[0] == "device":

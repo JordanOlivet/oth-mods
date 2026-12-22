@@ -59,6 +59,9 @@ internal interface IGameProbe
     /// </summary>
     IReadOnlyDictionary<string, object?> PressMouse(UiPath path, double across);
 
+    /// <summary>Queues the mouse moved over the middle of that object, no button pressed, with the same fields and failures.</summary>
+    IReadOnlyDictionary<string, object?> MoveMouse(UiPath path);
+
     /// <summary>Queues the release of the button <see cref="PressMouse"/> pressed.</summary>
     void ReleaseMouse();
 

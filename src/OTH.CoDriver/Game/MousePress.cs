@@ -9,12 +9,12 @@ using UnityEngine.InputSystem;
 namespace OTH.CoDriver.Game;
 
 /// <summary>
-/// What the <c>mouse</c> command plays: the pointer moved over an object and its left button pressed, as state events
+/// What the <c>mouse</c> command plays: the pointer moved over an object, its left button pressed or not, as state events
 /// queued in Unity's Input System (ADR-014). The player's own pointer does not move.
 /// </summary>
 internal static class MousePress
 {
-    public static IReadOnlyDictionary<string, object?> Press(UiPath path, double across)
+    public static IReadOnlyDictionary<string, object?> Press(UiPath path, double across, float button)
     {
         Mouse mouse = Mouse.current ?? throw new InvalidOperationException("the game has no mouse device");
         if (!mouse.enabled)
@@ -28,7 +28,7 @@ internal static class MousePress
             throw new InvalidOperationException($"no active object at {path.Text}");
         }
         Vector2 point = PointOn(target, (float)across);
-        InputStateWriter.Queue(mouse, (mouse.position.x, point.x), (mouse.position.y, point.y), (mouse.leftButton, 1f));
+        InputStateWriter.Queue(mouse, (mouse.position.x, point.x), (mouse.position.y, point.y), (mouse.leftButton, button));
         return new Dictionary<string, object?>
         {
             ["path"] = UiDump.HierarchyPath(target.transform),
