@@ -43,7 +43,7 @@ Each step is at least one commit that passes the check; the test level is after 
 - [x] E.7 The Keys view: capture, combinations, clearing, conflict warnings - unit and end-to-end. Pad buttons are compared as well. A conflict is told from a use on another screen: a mod says where its key works (`Where`, ADR-020), the game's actions are placed by their map and name (`KeyPlaceNames.OfGame`), and what says nothing counts as everywhere. While a key is waited for or a value typed, `InputTap` keeps the keyboard's and the pads' events from the game and the other mods. Not seen: a key a mod fixes in its code (OTH Mod Manager's F7, Upgrade Refund's F8), which is no setting. Not verified: the kept input with a real pad.
 - [ ] E.8 Mods on and off by renaming their DLL, with the dependency warning - unit and end-to-end.
 - [ ] E.9 The completing file's content for the installed mods - unit for its form, end-to-end for its matching.
-- [ ] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` and OTH.GarageStatistics' entry of the completing file (its pad buttons) removed - unit and end-to-end.
+- [ ] E.10 The tags and French texts of OTH.PebbleMultiplier and OTH.GarageStatistics, both 0.2.0; `stubs/OTH.Core` and OTH.GarageStatistics' entry of the completing file (its pad buttons) removed. With it R-23: the display names lose their "OTH." prefix ("Garage Statistics", "Pebble Multiplier", "Mod Settings"); the plugin ids, the DLLs and the settings files keep theirs - unit and end-to-end.
 - [ ] E.11 Docs, review, PR. The release v0.2.0 waits on the user's word.
 
 ## Risks

@@ -89,3 +89,19 @@ A throwaway mod (a canvas of ours with 19 buttons and a slider in a clipped list
 - To reach play from the lobby with the virtual pad: `buttonSouth` opens the map on a cabin, `buttonSouth` again spawns the car there, then `wait until 40 topState StateGame`. It writes to the save (`Player1.json`): the save was put back from its backup, compared byte by byte.
 - Not verified: the mouse on the panel, a real pad, a PlayStation pad, typing a value, the panel over the pause menu, multiplayer, whether a game prompt left on screen behind the panel ("A: go to camp") reacts to the pad's A, a start with a DLL renamed by a mod.
 - The original's failure was seen in that run's log: opening the settings menu logs `MissingMethodException` on `ContextUISettingsMenu.get_InterfaceButton()`, so its button is most likely not added (the spec's section 18 left it open; no capture of the menu was taken).
+
+## Implementation, E.1 to E.7 (2026-12-22)
+
+The steps and what remains of each are in `docs/plans/r6-modsettings.md`. Commits: `9ee480d` plan and ADRs, `cb63209` test tools, `19fee67` core, `b0c2412` shared `UpdateCost`, `7077052` mods and settings read (E.4), `1780b31` panel (E.5), `2752f10` CoDriver's `mouse`, `8860d0a` editing (E.6), `e52589c` light under the mouse, `cdbccc6` Keys view (E.7), `a0db92f` conflicts told by screen, pad buttons compared, input kept.
+
+Found:
+
+- The game keeps its Universal and UI action maps on in the main menu, the lobby and the garage; the map screen adds MapNavigation and part of WheelNavigation. An enabled action therefore does not say that it does something on that screen: `KeyPlaceNames.OfGame` places the actions by map and name. The driving screen was not reached by that reading, so the placement of the driving maps comes from their names.
+- `InputSystem.onEvent` takes a managed delegate through Il2CppInterop. An event marked `handled` never updates the device's state, so a mod that polls the keyboard sees nothing. The keyboard's text is another kind of event and still arrives.
+- The report that says everything is up must go through, or the game would believe a key still held (`HeldControls`).
+- Better Shadows' switch changes nothing readable in the main menu: it was a bad witness for the kept input. F7 is a good one: OTH Mod Manager opens its page and the panel closes.
+- OTH.CoDriver cannot press the d-pad of a virtual PlayStation pad: the runs move with the Xbox one.
+
+Verified on 2026-12-22, in the game driven by OTH.CoDriver, after `a0db92f`'s last code change: `r6-e5-panel.cmd`, `r6-e6-editing.cmd`, `r6-e7-keys.cmd`, `r6-e7-kept-input.cmd` pass; the check passes. The user accepted the look and said the editing works, mouse wheel included. `r6-e4-settings.cmd` last passed at `cdbccc6`, `r6-e5-play.cmd` at `1780b31`. The panel open costs 0.14 to 1.23 ms per frame on average, 70 ms at worst, when it opens.
+
+Not verified: a game prompt behind the panel against the pad's A, a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.
