@@ -1,17 +1,7 @@
 [
   {"match": "oth.modsettings", "author": "JordanOlivet"},
   {"match": "oth.pebblemultiplier", "author": "JordanOlivet"},
-  {"match": "oth.garagestatistics", "author": "JordanOlivet", "categories": ["Keys", "Pad"],
-    "settings": {
-      "Keys/KeyTabPerformance": {"where": ["garage"]},
-      "Keys/KeyTabDriving": {"where": ["garage"]},
-      "Keys/KeyCompare": {"where": ["garage"]},
-      "Keys/KeyComparePrev": {"where": ["garage"]},
-      "Keys/KeyCompareNext": {"where": ["garage"]},
-      "Keys/KeyCogMarker": {"where": ["garage"]},
-      "Pad/PadTab": {"kind": "button", "where": ["garage"]},
-      "Pad/PadCompare": {"kind": "button", "where": ["garage"]}
-    }},
+  {"match": "oth.garagestatistics", "author": "JordanOlivet"},
   {"match": "oth.codriver", "author": "JordanOlivet"},
   {"match": "melonbridge", "author": "JordanOlivet"},
   {"match": "com.oth.core", "author": "Salochi"},
