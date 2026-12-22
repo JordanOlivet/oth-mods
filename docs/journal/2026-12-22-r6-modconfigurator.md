@@ -125,4 +125,16 @@ E.9, the completing file's content (2026-12-22):
 - Verified in the game, in French: `r6-e9-1-on.cmd` and `r6-e9-2-names.cmd` (eleven pages read, a distance stopped at 0), then `r6-e6-editing.cmd` and `r6-e7-keys.cmd` again; two key names changed after that, and `r6-e7-keys.cmd` passed once more. The DLLs were compared by name and hash before and after: only OTH.ModSettings, redeployed, differs. Four new tests, seen failing on seven planted bugs.
 - Not verified: the names in an English game; the advanced settings' names unfolded, but for Dynamic Weather's; the effect in play of each step and of the lower bounds at 0.
 
+E.10, our own mods, with R-23 (2026-12-22):
+
+- OTH.PebbleMultiplier no longer knows OTH Mod Manager (ADR-022): `OthCoreMenu`, `stubs/OTH.Core` and the menu's part of `PebbleMath` are gone. Its multiplier has a lower bound of 1 and no upper one, so no bar.
+- OTH.GarageStatistics tags its fourteen entries; the two it writes itself (`Remembered`) are hidden. Its entry of the completing file keeps the author only. The French texts keep "Performance" and "Driving", the card's tabs, whose texts are in English.
+- Only the plugins' `Name` changed. The mods' lines in BepInEx's log and the header of their settings files now carry the new name ("[Info :Mod Settings]"); the list's order changed, and the command files that press a line by its number with it.
+- Found: with the card on screen, a change of the units in the panel showed only at the next move in the menu, since nothing marked the card out of date. `CardController.SettingChanged` does.
+- A new unit test compares the fields of `build/ModSettingTag.cs` with what the panel reads: a field renamed on one side alone would be ignored in silence.
+- The panel takes the event system's selection, so over the car selection the card shows the car driven while the panel is open, and the highlighted car again once it is closed.
+- `tools/game.py run` puts the settings back after its last file only: `e10a-pad.cmd`, run after `r6-e7-keys.cmd` in one call, failed because that file had moved the tab to another pad button. Run alone, it passes.
+- Verified in the game, in French: `r6-e10-own-mods.cmd` (names, sections, the multiplier stopped at 1 and applied at once), `r6-e10-live.cmd` (the weight on the card goes from 2800 kg to 6173 lb with the panel open; without the fix it stays at 2800 kg), and again `r6-e4` to `r6-e9` but `r6-e5-play.cmd`, and `e10a-pad.cmd`. The tag's new test was seen failing on a renamed field.
+- Not verified: the English names in an English game, a pebble gain with 0.2.0 in play, the hold time changed in the panel.
+
 Not verified: a game prompt behind the panel against the pad's A, a bar slid with the mouse, the mouse while driving, a real pad, the kept input with a pad, multiplayer.
