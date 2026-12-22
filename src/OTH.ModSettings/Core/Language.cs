@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace OTH.ModSettings.Core;
 
@@ -28,7 +29,16 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string NoSettings => Pick("This mod has no settings", "Ce mod n'a pas de réglages");
 
-    public string Disabled => Pick("off", "désactivé");
+    public string SettingsWhenOn => Pick("Its settings show once the game starts with it", "Ses réglages s'affichent une fois le jeu démarré avec lui");
+
+    public string ModEnabled => Pick("Mod enabled", "Mod activé");
+
+    public string SwitchDetail => Pick(
+        "Turns the whole mod on or off, at the next start of the game.", "Active ou désactive le mod entier, au prochain démarrage du jeu.");
+
+    public string SwitchFailed => Pick(
+        "The mod's file could not be renamed: nothing changed, the game's log says why",
+        "Le fichier du mod n'a pas pu être renommé : rien n'a changé, le journal du jeu dit pourquoi");
 
     public string By => Pick("by", "par");
 
@@ -87,6 +97,21 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
     public string ClashesWith => Pick("Conflict with", "Conflit avec");
 
     public string UsedElsewhere => Pick("No conflict, used on another screen by", "Pas gênant, sert sur un autre écran");
+
+    /// <summary>Whether a mod is off, or changes at the next start; null for one that runs and stays.</summary>
+    public string? StateOf(ModPage mod) => (mod.Disabled, mod.StartsNext) switch
+    {
+        (true, false) => Pick("off", "désactivé"),
+        (true, true) => Pick("on at the next start", "activé au prochain démarrage"),
+        (false, false) => Pick("off at the next start", "désactivé au prochain démarrage"),
+        _ => null,
+    };
+
+    public string ConfirmTurnOff(string mod) => Pick($"Turn off {mod}?", $"Désactiver {mod} ?");
+
+    public string NeededBy(IReadOnlyList<string> mods) => Pick(
+        $"{string.Join(", ", mods)} {(mods.Count == 1 ? "needs" : "need")} it and will not work without it.",
+        $"{string.Join(", ", mods)} en {(mods.Count == 1 ? "a" : "ont")} besoin et ne {(mods.Count == 1 ? "marchera" : "marcheront")} pas sans lui.");
 
     public string ConfirmKeysReset(string mod) => Pick($"Reset the keys of {mod}?", $"Réinitialiser les touches de {mod} ?");
 

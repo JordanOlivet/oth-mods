@@ -15,11 +15,12 @@ namespace OTH.ModSettings.Game;
 /// </summary>
 internal static class MelonMods
 {
-    public const string BridgeId = "melonbridge";
-
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static List<LoadedMod> Loaded() =>
-        [.. MelonMod.RegisteredMelons.Select(melon => new LoadedMod(melon.Info.Name, melon.Info.Name, melon.Info.Version, melon.Info.Author))];
+        [.. MelonMod.RegisteredMelons.Select(melon => new LoadedMod(melon.Info.Name, melon.Info.Name, melon.Info.Version, melon.Info.Author)
+        {
+            Assembly = melon.GetType().Assembly.GetName().Name,
+        })];
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static List<IEntry> Entries() =>

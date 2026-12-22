@@ -14,7 +14,7 @@ pad dpadDown
 wait seconds 0.3
 pad dpadLeft
 wait seconds 1.5
-ui OTH.ModSettings/Content/Settings/Row1
+ui OTH.ModSettings/Content/Settings/Row2
 # Eleven mods down with the players' mods installed on 2026-12-22.
 pad buttonEast
 wait seconds 0.3
@@ -46,7 +46,7 @@ wait seconds 0.3
 pad dpadRight
 wait seconds 1.5
 screenshot r6-pebble
-ui OTH.ModSettings/Content/Settings/Row0
+ui OTH.ModSettings/Content/Settings/Row1
 # The hints follow the pad's family: the virtual PlayStation pad has no d-pad in CoDriver, its buttons are enough.
 pad device playstation
 pad buttonEast

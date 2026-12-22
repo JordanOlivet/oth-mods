@@ -4,20 +4,46 @@ using System.Linq;
 
 namespace OTH.ModSettings.Core;
 
-/// <summary>A mod as its loader gives it. A MelonLoader mod's id is its name.</summary>
-internal sealed record LoadedMod(string Id, string Name, string? Version, string? Author, bool Disabled = false);
+/// <summary>A mod as its loader gives it, or as its DLL does when it is disabled. A MelonLoader mod's id is its name.</summary>
+internal sealed record LoadedMod(string Id, string Name, string? Version, string? Author, bool Disabled = false)
+{
+    /// <summary>The name of the assembly that holds it.</summary>
+    public string? Assembly { get; init; }
 
-/// <summary>One line of the mods list, with its visible settings.</summary>
+    /// <summary>Its DLL, null when it was not found.</summary>
+    public IModFile? File { get; init; }
+
+    /// <summary>What it cannot run without: the ids of plugins, or the names of assemblies, the game's among them.</summary>
+    public IReadOnlyList<string> Needs { get; init; } = [];
+}
+
+/// <summary>One line of the mods list, with its visible settings. <paramref name="Disabled"/> says that this start did not load it.</summary>
 internal sealed record ModPage(string Id, string Name, string? Version, string? Author, bool Disabled, IReadOnlyList<Setting> Settings)
 {
     /// <summary>For the Keys view, the mods whose keys it gathers: their pages hold the same settings.</summary>
     public IReadOnlyList<ModPage>? KeyOwners { get; init; }
+
+    public string? Assembly { get; init; }
+
+    public IReadOnlyList<string> Needs { get; init; } = [];
+
+    /// <summary>The DLL the panel can rename, null for what has no switch.</summary>
+    public IModFile? File { get; init; }
+
+    /// <summary>Whether the next start of the game runs it.</summary>
+    public bool StartsNext => File?.Enabled ?? !Disabled;
+
+    /// <summary>The mods the next start runs and that cannot do without this one. Those of its own DLL go with it.</summary>
+    public List<ModPage> DependentsIn(IReadOnlyList<ModPage> mods) =>
+        [.. mods.Where(other => other.StartsNext && other.File != File && other.Needs.Any(need => need == Id || need == Assembly))];
 }
 
 /// <summary>Puts the loaded mods, their entries and the completing file together into the panel's list.</summary>
 internal static class ModCatalog
 {
     public const string KeysViewId = "*keys";
+    public const string OwnId = "oth.modsettings";
+    public const string BridgeId = "melonbridge";
 
     /// <summary>
     /// The pages by name, disabled mods last. <paramref name="pluginEntries"/> are the BepInEx plugins' entries by GUID;
@@ -90,6 +116,12 @@ internal static class ModCatalog
                 .Where(setting => !setting.Hidden),
         ];
         // The completing file's author wins: the DLLs name some authors otherwise than their pages.
-        return new ModPage(mod.Id, completed?.Name ?? mod.Name, mod.Version, completed?.Author ?? mod.Author, mod.Disabled, settings);
+        return new ModPage(mod.Id, completed?.Name ?? mod.Name, mod.Version, completed?.Author ?? mod.Author, mod.Disabled, settings)
+        {
+            Assembly = mod.Assembly,
+            Needs = mod.Needs,
+            // Turned off, neither could be turned on again from the panel: the one draws it, the other loads half of the mods.
+            File = mod.Id is OwnId or BridgeId ? null : mod.File,
+        };
     }
 }

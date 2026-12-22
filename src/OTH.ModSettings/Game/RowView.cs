@@ -48,7 +48,7 @@ internal sealed class RowView
     /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="edited"/> what
     /// shows in place of the value while it is typed or a key waited for, <paramref name="clashes"/> when its key has another use on the same screen. A mark before the name says the value changed since the panel opened.
     /// </summary>
-    public void Show(Row row, bool selected, string? edited, bool clashes)
+    public void Show(Row row, bool selected, string? edited, bool clashes, Texts texts)
     {
         root.SetActive(true);
         bool heading = row.Kind == RowKind.Heading;
@@ -59,14 +59,25 @@ internal sealed class RowView
         label.fontStyle = heading ? FontStyles.UpperCase : FontStyles.Normal;
 
         Setting? setting = row.Setting;
-        value.gameObject.SetActive(setting is not null);
-        mark.gameObject.SetActive(setting?.IsChanged == true);
+        bool? on = row.Kind == RowKind.Switch ? row.Owner!.StartsNext : null;
+        value.gameObject.SetActive(setting is not null || on is not null);
+        mark.gameObject.SetActive(setting?.IsChanged == true || (on is not null && on == row.Owner!.Disabled));
         mark.color = selected ? PanelStyle.Dark : PanelStyle.Selected;
-        bool moves = setting?.Moves == true && edited is null;
+        bool moves = row.Moves && edited is null;
         left.gameObject.SetActive(moves);
         right.gameObject.SetActive(moves);
         double? fraction = setting?.Kind == SettingKind.Number && edited is null ? setting.Fraction : null;
         bar.gameObject.SetActive(fraction is not null);
+        if (on is { } enabled)
+        {
+            value.text = enabled ? texts.On : texts.Off;
+            value.fontStyle = FontStyles.UpperCase;
+            value.color = ink;
+            left.color = Faded(ink, enabled ? 1 : PanelStyle.Dimmed);
+            right.color = Faded(ink, enabled ? PanelStyle.Dimmed : 1);
+            return;
+        }
+
         if (setting is null)
         {
             return;

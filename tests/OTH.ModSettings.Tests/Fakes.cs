@@ -60,6 +60,23 @@ internal sealed class FakeEntry(string id, object? value) : IEntry
     public ISettingsFile File { get; init; } = new FakeFile();
 }
 
+internal sealed class FakeModFile(bool enabled = true) : IModFile
+{
+    public bool Enabled { get; private set; } = enabled;
+
+    public bool Locked { get; set; }
+
+    public bool TrySetEnabled(bool enabled)
+    {
+        if (!Locked)
+        {
+            Enabled = enabled;
+        }
+
+        return !Locked;
+    }
+}
+
 internal static class Make
 {
     public static readonly Texts English = new(Language.English);
