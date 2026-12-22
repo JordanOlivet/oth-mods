@@ -6,40 +6,66 @@ using UnityEngine.InputSystem;
 namespace OTH.ModSettings.Game;
 
 /// <summary>
-/// What the player asks of the open panel: the game's own menu actions, so its keys and pad buttons, and LB, RB, Page Up
-/// and Page Down to change mod, X and Delete to reset, Y and Backspace to go back to the value from before.
+/// What the player asks of the open panel: copies of the game's own menu actions, so its keys and pad buttons as the player
+/// bound them, while the game's are off (<see cref="GameHold.Silence"/>); and LB, RB, Page Up and Page Down to change mod, X and Delete to reset, Y and Backspace to go back to the value from before.
 /// </summary>
 internal sealed class PanelInput
 {
     private readonly HeldMove held = new();
+    private InputAction? navigate;
+    private InputAction? submit;
+    private InputAction? cancel;
     private bool armed;
 
-    /// <summary>The panel opened: the press that opened it does nothing in it until released.</summary>
+    /// <summary>The panel opened.</summary>
+    public void Listen()
+    {
+        PlayerInputActions game = GameInput.PlayerInputActions;
+        navigate = Copy(game.m_UI_Navigate);
+        submit = Copy(game.m_UI_Submit);
+        cancel = Copy(game.m_UI_Cancel);
+        Begin();
+    }
+
+    /// <summary>The panel closed.</summary>
+    public void Stop()
+    {
+        navigate?.Dispose();
+        submit?.Dispose();
+        cancel?.Dispose();
+        navigate = submit = cancel = null;
+    }
+
+    /// <summary>What is held now does nothing in the panel until released.</summary>
     public void Begin() => armed = false;
 
     public List<PanelAction> Poll(double nowSeconds)
     {
         var actions = new List<PanelAction>();
-        PlayerInputActions game = GameInput.PlayerInputActions;
-        if (!armed)
+        if (navigate is null || submit is null || cancel is null)
         {
-            armed = !game.m_UI_Submit.IsPressed() && !game.m_UI_Cancel.IsPressed()
-                && game.m_UI_Navigate.ReadValue<Vector2>() == Vector2.zero;
             return actions;
         }
 
-        Vector2 direction = game.m_UI_Navigate.ReadValue<Vector2>();
+        if (!armed)
+        {
+            armed = !submit.IsPressed() && !cancel.IsPressed()
+                && navigate.ReadValue<Vector2>() == Vector2.zero;
+            return actions;
+        }
+
+        Vector2 direction = navigate.ReadValue<Vector2>();
         if (held.Update(direction.x, direction.y, nowSeconds) is { } move)
         {
             actions.Add(move);
         }
 
-        if (game.m_UI_Submit.WasPressedThisFrame())
+        if (submit.WasPressedThisFrame())
         {
             actions.Add(PanelAction.Accept);
         }
 
-        if (game.m_UI_Cancel.WasPressedThisFrame())
+        if (cancel.WasPressedThisFrame())
         {
             actions.Add(PanelAction.Back);
         }
@@ -67,6 +93,13 @@ internal sealed class PanelInput
         }
 
         return actions;
+    }
+
+    private static InputAction Copy(InputAction action)
+    {
+        InputAction copy = action.Clone();
+        copy.Enable();
+        return copy;
     }
 
     /// <summary>Whether the combination is pressed this frame, with those modifiers and no other.</summary>

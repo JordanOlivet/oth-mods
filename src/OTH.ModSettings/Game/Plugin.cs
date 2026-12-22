@@ -29,6 +29,16 @@ public sealed class Plugin : BasePlugin
             Log.LogWarning($"No Mods button in the game's settings menu, its opening could not be hooked: {exception}");
         }
 
+        try
+        {
+            GameHold.Install(new Harmony(Id));
+        }
+        catch (Exception exception)
+        {
+            // The game's actions are still turned off at each frame: only a press that changes the device can act twice.
+            Log.LogWarning($"A press that changes the input device may act on the game behind the panel, its input could not be hooked: {exception}");
+        }
+
         var controller = new PanelController(new ModReader(CompletingFile.Embedded(), Log, warnings), settings, button, Log, warnings);
         AddComponent<PanelComponent>().Frame = new PanelFrame(controller, Log, warnings);
         Log.LogInfo($"{Name} {Version} loaded in game {Application.version}: opened with '{settings.OpenKey.Value}'");
