@@ -80,9 +80,17 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Keys => Pick("Keys", "Touches");
 
+    public string Favorite => Pick("Favorite", "Favori");
+
+    public string Favorites => Pick("Favorites", "Favoris");
+
     public string Modified => Pick("Modified", "Modifiés");
 
     public string KeysOfEveryMod => Pick("The keys of every mod", "Les touches de tous les mods");
+
+    public string FavoritesOfEveryMod => Pick("The settings you marked, of every mod", "Les réglages que tu as marqués, de tous les mods");
+
+    public string NoFavorite => Pick("No favorite yet: mark a setting from its mod", "Aucun favori : marque un réglage depuis son mod");
 
     public string ModifiedInEveryMod => Pick("The settings of every mod that differ from their default", "Les réglages de tous les mods qui diffèrent de leur valeur par défaut");
 
@@ -114,11 +122,20 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
     };
 
     /// <summary>What a view gathers.</summary>
-    public string DetailOf(ViewKind view) => view == ViewKind.Keys ? KeysOfEveryMod : ModifiedInEveryMod;
+    public string DetailOf(ViewKind view) => view switch
+    {
+        ViewKind.Favorites => FavoritesOfEveryMod,
+        ViewKind.Modified => ModifiedInEveryMod,
+        _ => KeysOfEveryMod,
+    };
 
     /// <summary>What stands in place of the settings of a page that has none.</summary>
-    public string EmptyOf(ModPage? page) =>
-        page?.View is not null ? NothingModified : page?.Disabled == true ? SettingsWhenOn : NoSettings;
+    public string EmptyOf(ModPage? page) => page?.View?.Kind switch
+    {
+        ViewKind.Favorites => NoFavorite,
+        ViewKind.Modified => NothingModified,
+        _ => page?.Disabled == true ? SettingsWhenOn : NoSettings,
+    };
 
     public string ConfirmTurnOff(string mod) => Pick($"Turn off {mod}?", $"Désactiver {mod} ?");
 

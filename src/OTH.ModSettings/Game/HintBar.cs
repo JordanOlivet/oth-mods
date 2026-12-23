@@ -147,6 +147,7 @@ internal sealed class HintBar(Transform parent, float right, float y, PanelStyle
             "ButtonNorth" => set.ButtonNorth,
             "LeftShoulder" => set.LeftShoulder,
             "RightShoulder" => set.RightShoulder,
+            "LeftStickPress" => set.LeftStickPress,
             "DpadLR" => set.DpadLR,
             _ => throw new ArgumentException($"no pad icon named {name}", nameof(name)),
         };

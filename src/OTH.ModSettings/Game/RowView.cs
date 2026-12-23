@@ -13,7 +13,11 @@ internal sealed class RowView
     private const float ValueWidth = PanelGeometry.ValueWidth;
     private const float ArrowSize = PanelGeometry.ArrowSize;
     private const float BarInset = PanelGeometry.BarInset;
+    // Left of the name, side by side: the change since the panel opened, then the favorite.
+    private const float MarkX = 3;
     private const float MarkSize = 8;
+    private const float StarX = 12;
+    private const float StarSize = 14;
 
     private readonly GameObject root;
     private readonly Image background;
@@ -24,6 +28,7 @@ internal sealed class RowView
     private readonly Image bar;
     private readonly Image fill;
     private readonly Image mark;
+    private readonly Image star;
 
     public RowView(string name, Transform parent, float y, float width, PanelStyle style)
     {
@@ -38,7 +43,8 @@ internal sealed class RowView
         left.rectTransform.localScale = new Vector3(-1, 1, 1);
         right = Widgets.Box("Right", row, valueX + ValueWidth - ArrowSize, (Height - ArrowSize) / 2, ArrowSize, ArrowSize, style.Arrow, PanelStyle.Light);
         bar = Widgets.Box("Bar", row, valueX + BarInset, Height - 7, ValueWidth - (2 * BarInset), 3, null, PanelStyle.Light);
-        mark = Widgets.Box("Mark", row, (LabelX - MarkSize) / 2, (Height - MarkSize) / 2, MarkSize, MarkSize, style.Rounded, PanelStyle.Selected);
+        mark = Widgets.Box("Mark", row, MarkX, (Height - MarkSize) / 2, MarkSize, MarkSize, style.Rounded, PanelStyle.Selected);
+        star = Widgets.Box("Star", row, StarX, (Height - StarSize) / 2, StarSize, StarSize, style.Star, PanelStyle.Selected);
         fill = Widgets.Box("Fill", bar.transform, 0, 0, 0, 3, null, PanelStyle.Light);
     }
 
@@ -46,9 +52,9 @@ internal sealed class RowView
 
     /// <summary>
     /// Shows a line; <paramref name="selected"/> when it is the line the player is on, <paramref name="edited"/> what
-    /// shows in place of the value while it is typed or a key waited for, <paramref name="clashes"/> when its key has another use on the same screen. A mark before the name says the value changed since the panel opened.
+    /// shows in place of the value while it is typed or a key waited for, <paramref name="clashes"/> when its key has another use on the same screen. A mark before the name says the value changed since the panel opened, a star that it is a <paramref name="favorite"/>.
     /// </summary>
-    public void Show(Row row, bool selected, string? edited, bool clashes, Texts texts)
+    public void Show(Row row, bool selected, string? edited, bool clashes, bool favorite, Texts texts)
     {
         root.SetActive(true);
         bool heading = row.Kind == RowKind.Heading;
@@ -63,6 +69,8 @@ internal sealed class RowView
         value.gameObject.SetActive(setting is not null || on is not null);
         mark.gameObject.SetActive(setting?.IsChanged == true || (on is not null && on == row.Owner!.Disabled));
         mark.color = selected ? PanelStyle.Dark : PanelStyle.Selected;
+        star.gameObject.SetActive(favorite);
+        star.color = mark.color;
         bool moves = row.Moves && edited is null;
         left.gameObject.SetActive(moves);
         right.gameObject.SetActive(moves);

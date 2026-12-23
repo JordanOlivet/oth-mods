@@ -21,12 +21,12 @@ public class HintTests
         Assert.Equal("A Settings|B Close", Shown(pad: true, Make.English));
 
         state.Apply(PanelAction.Accept);
-        Assert.Equal("D-pad Change|LB+RB Other mod|B Back", Shown(pad: true, Make.English));
+        Assert.Equal("D-pad Change|L3 Favorite|LB+RB Other mod|B Back", Shown(pad: true, Make.English));
 
         // A text does not move with left and right.
         state.Apply(PanelAction.Down);
-        Assert.Equal("Entrée Saisir|Pg préc.+Pg suiv. Autre mod|Échap Retour", Shown(pad: false, Make.French));
-        Assert.Equal("LB+RB Other mod|B Back", Shown(pad: true, Make.English));
+        Assert.Equal("Entrée Saisir|Inser Favori|Pg préc.+Pg suiv. Autre mod|Échap Retour", Shown(pad: false, Make.French));
+        Assert.Equal("L3 Favorite|LB+RB Other mod|B Back", Shown(pad: true, Make.English));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class HintTests
         state.Open([Make.Page("B", new FakeEntry("X/On", true))], Make.English);
         state.Apply(PanelAction.Accept);
         state.Apply(PanelAction.Left);
-        Assert.Equal("D-pad Change|X Default|Y Undo|LB+RB Other mod|B Back", Shown(pad: true, Make.English));
+        Assert.Equal("D-pad Change|X Default|Y Undo|L3 Favorite|LB+RB Other mod|B Back", Shown(pad: true, Make.English));
 
         state.Apply(PanelAction.Back);
         Assert.Equal("Enter Settings|Del Reset the mod|Esc Close", Shown(pad: false, Make.English));

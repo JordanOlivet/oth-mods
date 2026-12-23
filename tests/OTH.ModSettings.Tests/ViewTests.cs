@@ -17,13 +17,14 @@ public class ViewTests
         Open();
     }
 
-    private void Open() => state.Open(
+    private void Open(string favorites = "") => state.Open(
         [
             Make.Page("A", new FakeEntry("Card/On", true), size, key),
             Make.Page("B", log, new FakeEntry("B/Same", 1), new FakeEntry("B/Unknown", new object()) { DefaultValue = null }),
             Make.Page("C", new FakeEntry("C/On", true)),
         ],
-        Make.English);
+        Make.English,
+        favorites: Favorites.Parse(favorites));
 
     private PanelEffect Do(params PanelAction[] actions)
     {
@@ -95,6 +96,54 @@ public class ViewTests
         Assert.Empty(state.Rows);
         Assert.False(Do(PanelAction.Accept).Redraw);
         Assert.Equal("Every setting is at its default", Make.English.EmptyOf(state.Mod));
+    }
+
+    [Fact]
+    public void MarksAFavoriteFromItsModAndShowsItInItsView()
+    {
+        Assert.False(Do(PanelAction.Favorite).FavoritesChanged);
+        PanelEffect marked = Do(PanelAction.Accept, PanelAction.Down, PanelAction.Favorite);
+        Assert.True(marked.FavoritesChanged);
+        Assert.Null(marked.Changed);
+        Assert.Equal([false, true, false], state.Rows.Select(state.IsFavorite));
+        Assert.Equal("A/Card/Size", state.Favorites.ToString());
+
+        Do(PanelAction.Back);
+        Enter(ViewKind.Favorites);
+        Assert.Equal("A|Size", Rows());
+
+        // Taken off, it stays in reach until the player comes back.
+        Do(PanelAction.Favorite);
+        Assert.Equal("A|Size", Rows());
+        Assert.False(state.IsFavorite(state.SelectedRow!));
+        Do(PanelAction.Back, PanelAction.Down, PanelAction.Up);
+        Assert.Empty(state.Rows);
+        Assert.Equal("No favorite yet: mark a setting from its mod", Make.English.EmptyOf(state.Mod));
+    }
+
+    [Fact]
+    public void KeepsTheFavoritesOfAModThatIsOff()
+    {
+        Open("Gone/X/Y;C/C/On");
+        Enter(ViewKind.Favorites);
+        Assert.Equal("C|On", Rows());
+
+        Do(PanelAction.Favorite);
+
+        Assert.Equal("Gone/X/Y", state.Favorites.ToString());
+    }
+
+    [Fact]
+    public void ReadsBackFavoritesWhoseNamesHoldTheSeparator()
+    {
+        ModPage page = Make.Page("50%3B;mod", new FakeEntry("A;B/C%", 1));
+        Favorites favorites = Favorites.Parse(null);
+        favorites.Toggle(page, page.Settings[0]);
+
+        Favorites read = Favorites.Parse(favorites.ToString() + "; ;" + favorites);
+
+        Assert.True(read.Contains(page, page.Settings[0]));
+        Assert.Equal(1, read.Count);
     }
 
     [Fact]

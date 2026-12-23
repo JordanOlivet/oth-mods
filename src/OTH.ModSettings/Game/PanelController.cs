@@ -116,6 +116,14 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
                 changed[setting] = $"{state.OwnerOf(setting)}: {setting.Id}";
                 saves.Changed(setting.File, nowSeconds);
             }
+
+            if (effect.FavoritesChanged)
+            {
+                PluginEntry kept = reader.Entry(settings.Favorites);
+                kept.Value = state.Favorites.ToString();
+                saves.Changed(kept.File, nowSeconds);
+                log.LogInfo($"Favorites kept: {state.Favorites.Count}");
+            }
         }
     }
 
@@ -152,7 +160,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         List<ModPage> pages = reader.Read(texts);
         long modsRead = Stopwatch.GetTimestamp();
         List<KeyUse> gameKeys = GameKeys.Read(texts, warnings);
-        state.Open(pages, texts, gameKeys);
+        state.Open(pages, texts, gameKeys, Favorites.Parse(settings.Favorites.Value));
         long keysRead = Stopwatch.GetTimestamp();
         game.Take();
         IsOpen = true;

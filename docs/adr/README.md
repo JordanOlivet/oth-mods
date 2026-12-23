@@ -35,3 +35,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [023](023-a-run-puts-the-save-back.md) | A run of the game backs the save up, proves the backup, and puts the save back once the game closed | 2026-12-22 | active, amended by 025 |
 | [024](024-game-menu-actions-off-under-the-panel.md) | The game's menu actions are off under the settings panel, which hears copies of them | 2026-12-22 | active |
 | [025](025-steam-is-held-until-the-save-is-back.md) | Steam is held until the save is put back after a run, so its cloud never gets the run's save | 2026-12-23 | active |
+| [026](026-favorites-in-the-menus-own-file.md) | OTH.ModSettings: the favorites are one hidden entry of the menu's own configuration file, each as mod/section/key | 2026-12-23 | active |

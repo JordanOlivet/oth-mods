@@ -69,13 +69,18 @@ internal sealed class ModReader(CompletingFile completing, ManualLogSource log, 
         return pages;
     }
 
-    private List<IEntry> Entries(ConfigFile config)
+    /// <summary>A BepInEx entry as the panel changes it: its file is written later, with the others.</summary>
+    public PluginEntry Entry(ConfigEntryBase entry) => new(entry, FileOf(entry.ConfigFile), warnings.Warn);
+
+    private List<IEntry> Entries(ConfigFile config) => [.. config.Select(pair => Entry(pair.Value))];
+
+    private PluginFile FileOf(ConfigFile config)
     {
         if (!files.TryGetValue(config, out PluginFile? file))
         {
             files[config] = file = new PluginFile(config);
         }
 
-        return [.. config.Select(pair => new PluginEntry(pair.Value, file, warnings.Warn))];
+        return file;
     }
 }

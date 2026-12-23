@@ -21,6 +21,9 @@ internal enum PanelAction
 
     /// <summary>The setting back to its value from before the panel opened.</summary>
     Restore,
+
+    /// <summary>Marks the setting as a favorite, or takes the mark off.</summary>
+    Favorite,
 }
 
 internal enum PanelColumn
@@ -73,7 +76,7 @@ internal sealed record OtherUses(IReadOnlyList<string> Clashing, IReadOnlyList<s
 }
 
 /// <summary>What an action did, for the caller to act on.</summary>
-internal readonly record struct PanelEffect(bool Redraw, bool Close = false, IReadOnlyList<Setting>? Changed = null);
+internal readonly record struct PanelEffect(bool Redraw, bool Close = false, IReadOnlyList<Setting>? Changed = null, bool FavoritesChanged = false);
 
 /// <summary>
 /// Where the player is in the panel and what each action does there (the plan's "Controls"). It outlives the panel's
@@ -89,6 +92,8 @@ internal sealed class PanelState
     private Texts texts = new(Language.English);
 
     public IReadOnlyList<ModPage> Mods { get; private set; } = [];
+
+    public Favorites Favorites { get; private set; } = Favorites.Parse(null);
 
     public PanelColumn Column { get; private set; }
 
@@ -125,7 +130,7 @@ internal sealed class PanelState
     public Row? SelectedRow => RowIndex >= 0 ? Rows[RowIndex] : null;
 
     /// <summary>The panel opens on this list, where the player left it when that mod and setting are still there.</summary>
-    public void Open(IReadOnlyList<ModPage> pages, Texts panelTexts, IReadOnlyList<KeyUse>? keysOfTheGame = null)
+    public void Open(IReadOnlyList<ModPage> pages, Texts panelTexts, IReadOnlyList<KeyUse>? keysOfTheGame = null, Favorites? favorites = null)
     {
         texts = panelTexts;
         Typing = null;
@@ -134,7 +139,8 @@ internal sealed class PanelState
         SwitchFailed = false;
         HoveredMod = -1;
         gameKeys = keysOfTheGame ?? [];
-        Mods = [.. GatheredView.Above(pages, texts), .. pages];
+        Favorites = favorites ?? Favorites.Parse(null);
+        Mods = [.. GatheredView.Above(pages, Favorites, texts), .. pages];
         int known = Mods.ToList().FindIndex(mod => mod.Id == modId);
         // The first time, on the first mod rather than on the views above it.
         SelectMod(known >= 0 ? known : Mods.Count - pages.Count);
@@ -248,6 +254,9 @@ internal sealed class PanelState
         ILookup<bool, string> uses = mods.Concat(gameKeys).Where(own.Meets).ToLookup(own.SharesAPlace, use => $"{use.Owner} ({use.Action})");
         return new OtherUses([.. uses[true].Distinct()], [.. uses[false].Distinct()]);
     }
+
+    /// <summary>Whether the line is of a setting the player marked.</summary>
+    public bool IsFavorite(Row row) => row.Setting is { } setting && Favorites.Contains(row.Owner ?? Mod!, setting);
 
     /// <summary>The mod a setting is of, also when a view shows it.</summary>
     public string OwnerOf(Setting setting) => Mods.First(mod => mod.Settings.Contains(setting)).Name;
@@ -366,6 +375,12 @@ internal sealed class PanelState
         }
 
         Setting setting = row.Setting!;
+        if (action == PanelAction.Favorite)
+        {
+            Favorites.Toggle(row.Owner ?? Mod!, setting);
+            return new PanelEffect(true, FavoritesChanged: true);
+        }
+
         if (action == PanelAction.Accept && setting.IsKey)
         {
             Capturing = setting;
@@ -514,7 +529,7 @@ internal sealed class PanelState
         selectedRows[modId!] = RowBuilder.IdOf(Rows[index]);
     }
 
-    // A view keeps its lines until the player comes back to it: a setting put back to its default can still be undone.
+    // A view keeps its lines until the player comes back to it: a setting put back to its default, or a mark taken off, can still be undone.
     private void BuildRows()
     {
         List<Row> rows = RowBuilder.Build(Mods[ModIndex], texts, unfolded.Contains(modId!));

@@ -19,4 +19,12 @@ internal sealed class MenuSettings(ConfigFile config)
                 Kind = "keys",
                 CanBeEmpty = true,
             }));
+
+    /// <summary>The settings the player marked, as <see cref="Core.Favorites"/> writes them (ADR-026).</summary>
+    public ConfigEntry<string> Favorites { get; } = config.Bind(
+        "General", "Favorites", "",
+        new ConfigDescription(
+            "The settings marked as favorites in the panel, each as mod/section/key, separated by semicolons. The panel writes it.",
+            null,
+            new ModSettingTag { Hidden = true }));
 }
