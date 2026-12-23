@@ -16,6 +16,9 @@ internal sealed class PanelState
     private IReadOnlyList<KeyUse> gameKeys = [];
     private string? modId;
     private Texts texts = new(Language.English);
+    private SettingSearch search = new("");
+    // What a search dropped goes back to, lines included: a view made anew could have lost the one the player was on.
+    private (int Mod, PanelColumn Column, IReadOnlyList<Row> Rows, int Row) beforeSearch;
 
     public IReadOnlyList<ModPage> Mods { get; private set; } = [];
 
@@ -36,6 +39,15 @@ internal sealed class PanelState
     /// <summary>The value being typed: every other action waits until it is kept or dropped.</summary>
     public TypedText? Typing { get; private set; }
 
+    /// <summary>The search being typed: its results follow each character.</summary>
+    public TypedLine? Searching { get; private set; }
+
+    /// <summary>The last search kept, which outlives the panel's closing.</summary>
+    public string Query { get; private set; } = "";
+
+    /// <summary>The line the keyboard writes to, a value's or the search's.</summary>
+    public TypedLine? Line => Typing ?? Searching;
+
     /// <summary>The key or pad button waited for: the next one pressed becomes its value.</summary>
     public Setting? Capturing { get; private set; }
 
@@ -46,7 +58,7 @@ internal sealed class PanelState
     public bool SwitchFailed { get; private set; }
 
     // The list does not move while the panel waits for one thing.
-    private bool Busy => Typing is not null || Capturing is not null || Question is not null;
+    private bool Busy => Line is not null || Capturing is not null || Question is not null;
 
     /// <summary>The settings a reset of the whole mod changes.</summary>
     public IReadOnlyList<Setting> ResetByMod => Mod?.Settings.Where(setting => setting.ResetWithMod).ToList() ?? [];
@@ -60,13 +72,15 @@ internal sealed class PanelState
     {
         texts = panelTexts;
         Typing = null;
+        Searching = null;
+        Find(Query);
         Capturing = null;
         Question = null;
         SwitchFailed = false;
         HoveredMod = -1;
         gameKeys = keysOfTheGame ?? [];
         Favorites = favorites ?? Favorites.Parse(null);
-        Mods = [.. GatheredView.Above(pages, Favorites, texts), .. pages];
+        Mods = [.. GatheredView.Above(pages, Favorites, (mod, setting) => search.Finds(mod, setting), texts), .. pages];
         int known = Mods.ToList().FindIndex(mod => mod.Id == modId);
         // The first time, on the first mod rather than on the views above it.
         SelectMod(known >= 0 ? known : Mods.Count - pages.Count);
@@ -80,10 +94,28 @@ internal sealed class PanelState
     {
         SwitchFailed = false;
         return Typing is not null ? InTyping(Typing, action)
+            : Searching is not null ? InSearch(Searching, action)
             : Capturing is not null ? InCapture(Capturing, action)
             : Question is not null ? InQuestion(Question, action)
+            : action == PanelAction.Search ? StartSearch()
             : Column == PanelColumn.Mods ? InMods(action)
             : InSettings(action);
+    }
+
+    /// <summary>What a press of the keyboard asks: on the search's line, Enter types, which a pad cannot.</summary>
+    public PanelAction FromKeyboard(PanelAction action) =>
+        action == PanelAction.Accept && !Busy && Column == PanelColumn.Mods && Mod?.View?.Kind == ViewKind.Search ? PanelAction.Search : action;
+
+    /// <summary>The line typed changed: the search shows what it finds now.</summary>
+    public void LineChanged()
+    {
+        if (Searching is { } line)
+        {
+            Find(line.Text);
+            // On the first setting found, not on one an earlier search was on.
+            selectedRows.Remove(modId!);
+            BuildRows();
+        }
     }
 
     /// <summary>The mouse moved over a setting: it is selected. A mod is only lit until a click, or crossing the list would change it.</summary>
@@ -123,7 +155,7 @@ internal sealed class PanelState
             }
 
             Column = PanelColumn.Mods;
-            return new PanelEffect(true);
+            return Mod!.View?.Kind == ViewKind.Search ? StartSearch() : new PanelEffect(true);
         }
 
         PanelEffect pointed = Point(hit);
@@ -222,6 +254,44 @@ internal sealed class PanelState
                 Typing = null;
                 return changed ? Changed(typed.Setting) : new PanelEffect(true);
             case PanelAction.Accept:
+                return new PanelEffect(true);
+            default:
+                return default;
+        }
+    }
+
+    private void Find(string text) => search = new SettingSearch(text);
+
+    private PanelEffect StartSearch()
+    {
+        beforeSearch = (ModIndex, Column, Rows, RowIndex);
+        SelectMod(Mods.ToList().FindIndex(mod => mod.View?.Kind == ViewKind.Search));
+        Column = PanelColumn.Mods;
+        Searching = new TypedLine(Query);
+        return new PanelEffect(true);
+    }
+
+    private PanelEffect InSearch(TypedLine line, PanelAction action)
+    {
+        switch (action)
+        {
+            case PanelAction.Back:
+                Searching = null;
+                Find(Query);
+                SelectMod(beforeSearch.Mod);
+                Column = beforeSearch.Column;
+                Rows = beforeSearch.Rows;
+                RowIndex = beforeSearch.Row;
+                if (RowIndex >= 0)
+                {
+                    SelectRow(RowIndex);
+                }
+
+                return new PanelEffect(true);
+            case PanelAction.Accept:
+                Searching = null;
+                Query = line.Text;
+                Column = RowIndex >= 0 ? PanelColumn.Settings : PanelColumn.Mods;
                 return new PanelEffect(true);
             default:
                 return default;

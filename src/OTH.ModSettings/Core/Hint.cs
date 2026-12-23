@@ -20,7 +20,7 @@ internal static class Hints
             return waiting.CanBeEmpty ? [Reset(texts.NoKey), Back(texts.Cancel)] : [Back(texts.Cancel)];
         }
 
-        if (state.Typing is not null || state.Question is not null)
+        if (state.Line is not null || state.Question is not null)
         {
             return [Accept(texts.Confirm), Back(texts.Cancel)];
         }
@@ -28,14 +28,22 @@ internal static class Hints
         var hints = new List<Hint>();
         if (state.Column == PanelColumn.Mods)
         {
+            bool search = state.Mod?.View?.Kind == ViewKind.Search;
             if (state.RowIndex >= 0)
             {
-                hints.Add(Accept(texts.Settings));
+                // At the keyboard, Enter types the search: the arrow goes to what it found.
+                hints.Add(search && !pad ? new Hint([new(">")], texts.Settings, PanelAction.Right) : Accept(texts.Settings));
             }
 
             if (state.ResetByMod.Count > 0)
             {
                 hints.Add(Reset(texts.ResetMod));
+            }
+
+            // Typing needs the keyboard: the pad's player is not sent there.
+            if (!pad)
+            {
+                hints.Add(new Hint([new(search ? texts.Pick("Enter", "Entrée") : "F3")], texts.ToSearch, PanelAction.Search));
             }
 
             hints.Add(Back(texts.Close));
@@ -66,7 +74,7 @@ internal static class Hints
 
         if (setting?.IsChanged == true)
         {
-            hints.Add(new Hint([pad ? new("Y", "ButtonNorth") : new(texts.Pick("Backspace", "Retour arr."))], texts.Restore, PanelAction.Restore));
+            hints.Add(new Hint([pad ? new("Y", "ButtonNorth") : new(texts.Pick("Backspace", "Ret. arr."))], texts.Restore, PanelAction.Restore));
         }
 
         if (setting is not null)
