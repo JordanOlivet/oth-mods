@@ -160,6 +160,12 @@ internal sealed class Runner
                 return AddPad(PadFamily.LayoutOf(words[1]));
             case "pad" when words.Count is 1 or 2 && words[0] != "device":
                 return StartPad(words, nowSeconds);
+            case "weather" when words.Count > 0:
+                return Reply.Success(probe.SetWeather(string.Join(' ', words)));
+            case "time" when words.Count == 1:
+                return int.TryParse(words[0], NumberStyles.None, CultureInfo.InvariantCulture, out int hours) && hours < 24
+                    ? Reply.Success(probe.SetTime(hours))
+                    : Reply.Failure($"time takes an hour of the day, from 0 to 23: {words[0]}");
             case "quit" when words.Count == 0:
                 probe.Quit();
                 return Reply.Success();

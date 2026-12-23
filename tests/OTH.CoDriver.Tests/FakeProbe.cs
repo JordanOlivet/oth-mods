@@ -128,4 +128,20 @@ internal sealed class FakeProbe : IGameProbe
     }
 
     public void ReleasePadButton(string button) => ReleasedButton = button;
+
+    public string? WeatherSet { get; private set; }
+
+    public int? HoursSet { get; private set; }
+
+    public IReadOnlyDictionary<string, object?> SetWeather(string profileName)
+    {
+        WeatherSet = profileName;
+        return new Dictionary<string, object?> { ["profile"] = profileName };
+    }
+
+    public IReadOnlyDictionary<string, object?> SetTime(int hours)
+    {
+        HoursSet = hours;
+        return new Dictionary<string, object?> { ["hours"] = hours };
+    }
 }
