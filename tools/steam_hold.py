@@ -33,8 +33,10 @@ def start(library: Path, marker: Path, image: str, environment: dict[str, str]) 
     process = subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), str(library), str(marker), image],
         env={**os.environ, **environment}, cwd=marker.parent,
-        # No console: a Ctrl+C meant for the tool does not reach it. No pipe but its own: it would keep the caller's open.
-        creationflags=subprocess.DETACHED_PROCESS, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        # A console of its own, without a window: a Ctrl+C meant for the tool does not reach it, and nothing shows on the
+        # user's desktop. With no console at all, the real Python a virtual environment's python.exe starts opens a window.
+        # No pipe but its own: it would keep the caller's open.
+        creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
     )
     deadline = threading.Timer(START_SECONDS, process.kill)
