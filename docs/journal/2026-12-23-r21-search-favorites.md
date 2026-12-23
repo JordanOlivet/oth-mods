@@ -44,3 +44,7 @@ R-21's mean is 0.04 ms above v0.2.0's, less than the 0.07 ms between the two run
 - The look, which the user judges on the captures.
 - The texts of the search and of the views on screen in an English game: `v020-english.cmd` reads the mods' pages, not the views.
 - The cost of a frame where a character is typed in the search, not measured apart.
+
+## Closed
+
+Merged on 2026-12-23 by PR #12, on the user's word: `66ef6c8`, `63f6dfd` and `941c5c3` (extractions), `3b0349a` (the Modified view), `2f9c489` (the favorites), `406da44` (the search), `65d8a19` (the command files), `8acfe2e` (the docs). The points above not verified are settled at v0.2.1's release. The user saw the captures' folder and gave no word on the look apart from the merge.
