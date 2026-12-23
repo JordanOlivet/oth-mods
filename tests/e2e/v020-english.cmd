@@ -32,6 +32,32 @@ wait seconds 1
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
+# The three views of R-21, then the search typed, which changes no setting.
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod0/Label.text Search
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod1/Label.text Favorites
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod2/Label.text Modified
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod3/Label.text Keys
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Favorites
+screenshot v021-english-favorites
+ui OTH.ModSettings/Content
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod2
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Modified
+screenshot v021-english-modified
+ui OTH.ModSettings/Content
+key F3
+wait until 3 ui.OTH.ModSettings/Content/Settings/Empty.active true
+screenshot v021-english-empty-search
+ui OTH.ModSettings/Content
+type headlight
+wait until 3 ui.OTH.ModSettings/Content/Settings/Row0.active true
+screenshot v021-english-search
+ui OTH.ModSettings/Content
+type zzz
+wait until 3 ui.OTH.ModSettings/Content/Settings/Row0.active false
+screenshot v021-english-nothing
+key Enter
+wait seconds 0.3
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod3
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Keys
 screenshot v020-english-0
