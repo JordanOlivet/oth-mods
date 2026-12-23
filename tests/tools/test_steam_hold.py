@@ -68,6 +68,14 @@ class SteamHoldTest(unittest.TestCase):
         self.marker.write_text("backup.zip\n42\n", encoding="utf-8")
         self.assertEqual(42, steam_hold.pending_game(self.marker))
 
+    def test_no_console_window_opens(self) -> None:
+        # Its own child asks: a virtual environment's python.exe starts the real one the same way.
+        ask = "import ctypes; print('console window', ctypes.windll.kernel32.GetConsoleWindow())"
+        script = self.marker.with_name("ask.py")
+        script.write_text(f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {ask!r}])\n", encoding="utf-8")
+        with mock.patch.object(steam_hold, "__file__", str(script)), self.assertRaisesRegex(OSError, "console window 0"):
+            steam_hold.start(self.marker, self.marker, "game.exe", {})
+
     def test_a_library_that_cannot_be_loaded_is_said(self) -> None:
         with self.assertRaisesRegex(OSError, "Steam was not told"):
             steam_hold.start(self.marker.with_name("missing.dll"), self.marker, "game.exe", {})

@@ -23,11 +23,12 @@ Test level: unit for the order of the steps and the length of the hold; end to e
 
 ## Verified
 
-- Unit tests in `tests/tools`: 48, 14 of them new. Each guard was seen failing: 12 bugs planted one at a time, all caught, one of them by a test that never ends.
+- Unit tests in `tests/tools`: 49, 15 of them new. Each guard was seen failing: 12 bugs planted one at a time, all caught, one of them by a test that never ends.
 - In the game, on Steam's logs, the save's SHA-1 in `remotecache.vdf` equal to the player's after each:
   - the trial: the game closed and the save was put back at 18:52:50, the sync started at 18:52:57, after the hold was released;
   - `launch` then `stop`: one sync, at 19:01:54, after the put-back, with nothing to upload;
   - a game killed after `launch`: Steam let go at 19:03:12, about 60 s later; `restore` then had it sync again (19:03:23), with nothing to upload;
   - `run` of two files, one of which writes to the save: a single sync for the two, at 19:04:49, after the second put-back, with nothing to upload.
 - A first series, on the code before the review, failed on its second file, `e3-codriver-base.cmd`, which waits for a player to open a menu: a wrong choice of file, not a defect.
+- The user saw command prompts open during these runs. The hold was started with no console (`DETACHED_PROCESS`), and the real Python that `uv`'s `python.exe` starts then opened a Windows Terminal window. Started with a console without a window (`CREATE_NO_WINDOW`), it opens none: measured on the two flags, by a test seen failing on the first, and on a real `launch` then `stop` watched for any new window (19:14). `tools/desktop_observer.py` would not have seen it: it looks for the windows of the game and of Steam only.
 - Not verified: a conflict that would have happened without the hold (none was provoked); a cut run that had changed the save, then its upload and `restore`; a hold that ends during the run, which lets the run's save reach the cloud until the second hold replaces it; Steam closed or its DLL missing during a real run (unit tests only).
