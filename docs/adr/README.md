@@ -24,7 +24,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [012](012-compile-against-the-game-interop.md) | Compile a mod's game layer against the installed game's interop assemblies, and leave it out where they are absent | 2026-12-19 | active |
 | [013](013-test-mod-plays-the-ui-and-quits.md) | The test mod clicks the game's UI and quits the game, and a tool launches it, so a check runs without the user | 2026-12-19 | active, amended by 014, 015, 016, 017 and 023 |
 | [014](014-test-mod-presses-keys-through-the-input-system.md) | The test mod presses keyboard keys through Unity's Input System | 2026-12-20 | active, amended by 017 |
-| [015](015-game-runs-on-a-desktop-of-its-own.md) | The game the tool launches runs on a Win32 desktop of its own, invisible to the user | 2026-12-20 | active |
+| [015](015-game-runs-on-a-desktop-of-its-own.md) | The game the tool launches runs on a Win32 desktop of its own, invisible to the user | 2026-12-20 | active, amended by 025 |
 | [016](016-failed-command-ends-its-file.md) | A failed command of the test mod ends its file, so a guard can stand before a key that writes to the save | 2026-12-20 | active |
 | [017](017-test-mod-plays-a-virtual-pad.md) | The test mod presses the buttons of a virtual pad, Xbox or PlayStation, it adds to Unity's Input System | 2026-12-20 | active |
 | [018](018-rework-improves-the-original.md) | A rework improves on the original: its design is challenged with the user between the spec and the code | 2026-12-22 | active |
@@ -32,5 +32,6 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [020](020-setting-tags.md) | A mod describes its settings with a tag read by name, without a reference to the menu | 2026-12-22 | active |
 | [021](021-completing-file.md) | A file of ours, embedded in the menu, completes what the other mods declare | 2026-12-22 | active |
 | [022](022-pebble-row-leaves-oth-mod-manager.md) | OTH.PebbleMultiplier leaves OTH Mod Manager's menu for OTH.ModSettings | 2026-12-22 | active |
-| [023](023-a-run-puts-the-save-back.md) | A run of the game backs the save up, proves the backup, and puts the save back once the game closed | 2026-12-22 | active |
+| [023](023-a-run-puts-the-save-back.md) | A run of the game backs the save up, proves the backup, and puts the save back once the game closed | 2026-12-22 | active, amended by 025 |
 | [024](024-game-menu-actions-off-under-the-panel.md) | The game's menu actions are off under the settings panel, which hears copies of them | 2026-12-22 | active |
+| [025](025-steam-is-held-until-the-save-is-back.md) | Steam is held until the save is put back after a run, so its cloud never gets the run's save | 2026-12-23 | active |

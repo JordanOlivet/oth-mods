@@ -22,7 +22,7 @@ it does the names of the mods' DLLs, which OTH.ModSettings changes to turn a mod
 Before each launch the save and the game's settings are zipped to %LOCALAPPDATA%/oth-mods/save-backups and the zip
 is read back; once the game closed, the save is put back as it was (ADR-023, tools/save_backup.py). A save equal to
 the newest backup is not zipped again; the 30 newest are kept. What the last 10 runs left in the save is in its
-replaced folder. The folder named in
+replaced folder. Steam syncs its cloud only once the save is put back (ADR-025). The folder named in
 %LOCALAPPDATA%/oth-mods/second-backup-folder.txt, on another disk, gets a copy of each.
 
 Exit code 0 when it went as asked, 1 when a command or an expected line failed, 2 when the game could not be
@@ -43,6 +43,7 @@ from pathlib import Path
 
 import codriver
 import game_desktop
+import steam_hold
 from save_backup import SaveBackups
 
 STEAM_APP_ID = 2929250
@@ -132,7 +133,31 @@ def put_save_back() -> None:
     if running():
         print("game: WARNING: the game still runs: the save is not put back; stop it, then run game.py restore")
     else:
-        saves.end()
+        # Before the save is put back, to join the hold of the start. Had that one ended during the run, Steam has
+        # uploaded the run's save, and this one has the player's replace it.
+        try:
+            if saves.process_id() is not None:
+                sync_save()
+        finally:
+            saves.end()
+
+
+def hold_steam() -> None:
+    """Has Steam wait for the save to be put back before it syncs it (ADR-025)."""
+    library = game_folder() / "over the hill_Data" / "Plugins" / "x86_64" / "steam_api64.dll"
+    steam_hold.start(library, save_backups().pending_file, PROCESS, STEAM_ENVIRONMENT)
+
+
+def sync_save() -> None:
+    """Has Steam sync the save once no run is pending. The hold of a run that went well still lasts, and this one joins
+    it; after a cut run, Steam may have uploaded the run's save, and this one replaces it."""
+    try:
+        hold_steam()
+    except OSError as error:
+        print(f"game: WARNING: Steam may keep the run's save in its cloud: {error}; if it reports a conflict, keep the"
+              " local files")
+    else:
+        print("game: Steam syncs the save once no run is pending")
 
 
 def prune_settings() -> None:
@@ -225,6 +250,11 @@ def start() -> tuple[int, game_desktop.Started | None]:
         stale.unlink()
         print(f"game: removed {stale.name}, left in the inbox by an earlier run")
     save_backups().begin()
+    try:
+        hold_steam()
+    except OSError as error:
+        print(f"game: not started, or Steam would upload the run's save over the player's: {error}")
+        return 2, None
     started = time.time()
     try:
         game = game_desktop.start(game_folder() / PROCESS, STEAM_ARGUMENTS, STEAM_ENVIRONMENT)
@@ -383,9 +413,14 @@ def act(arguments: argparse.Namespace) -> int:
         return 2
     saves = save_backups()
     if arguments.action == "restore":
-        return saves.restore(arguments.files[0] if arguments.files else None)
+        code = saves.restore(arguments.files[0] if arguments.files else None)
+        if code == 0:
+            sync_save()
+        return code
     if arguments.action == "keep":
-        return saves.keep()
+        code = saves.keep()
+        sync_save()
+        return code
     if arguments.action == "backup":
         saves.back_up()
         backup_settings()
