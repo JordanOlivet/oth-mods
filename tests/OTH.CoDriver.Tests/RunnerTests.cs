@@ -444,4 +444,41 @@ public class RunnerTests
         Assert.Empty(probe.AddedPads);
         Assert.Null(probe.PressedButton);
     }
+
+    [Fact]
+    public void SetsTheWeatherOfANameWithSpaces()
+    {
+        Enqueue("weather Heavy Precipitation");
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.True(reply.Ok);
+        Assert.Equal("Heavy Precipitation", probe.WeatherSet);
+    }
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("23", 23)]
+    public void SetsTheTimeOfDay(string hours, int expected)
+    {
+        Enqueue("time " + hours);
+
+        Assert.True(runner.Tick(0).Single().Reply.Ok);
+        Assert.Equal(expected, probe.HoursSet);
+    }
+
+    [Theory]
+    [InlineData("24")]
+    [InlineData("-1")]
+    [InlineData("12.5")]
+    [InlineData("noon")]
+    public void RefusesATimeThatIsNotAnHourOfTheDay(string hours)
+    {
+        Enqueue("time " + hours);
+
+        Reply reply = runner.Tick(0).Single().Reply;
+
+        Assert.Equal($"time takes an hour of the day, from 0 to 23: {hours}", reply.Error);
+        Assert.Null(probe.HoursSet);
+    }
 }

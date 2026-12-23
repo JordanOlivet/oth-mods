@@ -16,6 +16,8 @@
   <ItemGroup>
     <!-- The installed game's interop assemblies Game/ uses (ADR-012). -->
     <GameInterop Include="Assembly-CSharp" />
+    <GameInterop Include="DistantLands.Cozy.Runtime" />
+    <GameInterop Include="Fusion.Runtime" />
     <GameInterop Include="Funselektor.FunCore.Runtime" />
     <GameInterop Include="Il2Cppmscorlib" />
     <GameInterop Include="Unity.InputSystem" />

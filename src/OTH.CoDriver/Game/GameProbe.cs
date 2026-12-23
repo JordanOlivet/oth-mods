@@ -35,6 +35,7 @@ internal sealed class GameProbe : IGameProbe
             ["screen"] = new Dictionary<string, object?> { ["width"] = Screen.width, ["height"] = Screen.height },
             ["topState"] = top?.GetIl2CppType().Name,
             ["merchant"] = Merchant(merchant),
+            ["environment"] = EnvironmentControl.State(),
             ["codriver"] = new Dictionary<string, object?>
             {
                 ["updateFrames"] = cost.Frames,
@@ -87,6 +88,10 @@ internal sealed class GameProbe : IGameProbe
     public IReadOnlyDictionary<string, object?> PressPadButton(string button) => PadPress.Press(button);
 
     public void ReleasePadButton(string button) => PadPress.Release(button);
+
+    public IReadOnlyDictionary<string, object?> SetWeather(string profileName) => EnvironmentControl.SetWeather(profileName);
+
+    public IReadOnlyDictionary<string, object?> SetTime(int hours) => EnvironmentControl.SetTime(hours);
 
     public void StartScreenshot(string path)
     {
