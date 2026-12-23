@@ -32,3 +32,7 @@ Test level: unit for the order of the steps and the length of the hold; end to e
 - A first series, on the code before the review, failed on its second file, `e3-codriver-base.cmd`, which waits for a player to open a menu: a wrong choice of file, not a defect.
 - The user saw command prompts open during these runs. The hold was started with no console (`DETACHED_PROCESS`), and the real Python that `uv`'s `python.exe` starts then opened a Windows Terminal window. Started with a console without a window (`CREATE_NO_WINDOW`), it opens none: measured on the two flags, by a test seen failing on the first, and on a real `launch` then `stop` watched for any new window (19:14). `tools/desktop_observer.py` would not have seen it: it looks for the windows of the game and of Steam only.
 - Not verified: a conflict that would have happened without the hold (none was provoked); a cut run that had changed the save, then its upload and `restore`; a hold that ends during the run, which lets the run's save reach the cloud until the second hold replaces it; Steam closed or its DLL missing during a real run (unit tests only).
+
+## Closed
+
+Merged on 2026-12-23 by PR #11, on the user's word: `bb27839` (the hold), `acbb373` (the docs), `5b5b4b4` (no window). A third review, of the Ctrl+C and the window fixes, found no defect. A Ctrl+C typed at the keyboard during a run was not tried: only the simulated one is tested.
