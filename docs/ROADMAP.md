@@ -5,7 +5,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 ## v0.2.1
 
 - [x] R-25 `tools/game.py`: a run no longer leaves a test state of the save on Steam Cloud, which made Steam report a conflict; ADR-025, which corrects ADR-015 on that point (journal 2026-12-23-r25-steam-cloud)
-- [~] R-21 OTH.ModSettings: search, favorites, and a view of the settings that differ from their default (R-6's design)
+- [x] R-21 OTH.ModSettings: search, favorites, and a view of the settings that differ from their default (R-6's design; ADR-026, journal 2026-12-23-r21-search-favorites)
 
 ## v0.3.0
 
