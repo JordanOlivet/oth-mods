@@ -512,45 +512,15 @@ internal sealed class PanelState
     private void SelectRow(int index)
     {
         RowIndex = index;
-        selectedRows[modId!] = IdOf(Rows[index]);
+        selectedRows[modId!] = RowBuilder.IdOf(Rows[index]);
     }
 
     private void BuildRows()
     {
-        IReadOnlyList<Setting> settings = Mods[ModIndex].Settings;
-        var rows = new List<Row>();
-        if (Mods[ModIndex].KeyOwners is { } owners)
-        {
-            AddKeys(rows, owners);
-            Show(rows);
-            return;
-        }
-
-        if (Mods[ModIndex].File is not null)
-        {
-            rows.Add(new Row(RowKind.Switch, texts.ModEnabled, null, Mods[ModIndex]));
-        }
-
-        AddSettings(rows, settings.Where(setting => !setting.Advanced), settings);
-        List<Setting> advanced = [.. settings.Where(setting => setting.Advanced)];
-        if (advanced.Count > 0)
-        {
-            bool open = unfolded.Contains(modId!);
-            rows.Add(new Row(RowKind.AdvancedFold, (open ? "- " : "+ ") + texts.Advanced + $" ({advanced.Count})"));
-            if (open)
-            {
-                rows.AddRange(advanced.Select(setting => new Row(RowKind.Setting, setting.Name, setting)));
-            }
-        }
-
-        Show(rows);
-    }
-
-    private void Show(List<Row> rows)
-    {
+        List<Row> rows = RowBuilder.Build(Mods[ModIndex], texts, unfolded.Contains(modId!));
         Rows = rows;
         string? last = selectedRows.GetValueOrDefault(modId!);
-        int selected = rows.FindIndex(row => row.Selectable && IdOf(row) == last);
+        int selected = rows.FindIndex(row => row.Selectable && RowBuilder.IdOf(row) == last);
         if (selected < 0)
         {
             // Not on the switch when there is a setting: a press too many would turn the mod off.
@@ -559,37 +529,4 @@ internal sealed class PanelState
 
         RowIndex = selected >= 0 ? selected : rows.FindIndex(row => row.Selectable);
     }
-
-    // The advanced keys too: a key is looked for here because it does something unexpected.
-    private void AddKeys(List<Row> rows, IReadOnlyList<ModPage> owners)
-    {
-        foreach (ModPage owner in owners)
-        {
-            List<Setting> keys = [.. owner.Settings.Where(setting => setting.IsKey)];
-            rows.Add(new Row(RowKind.Heading, owner.Name));
-            rows.AddRange(keys.Select(setting => new Row(RowKind.Setting, setting.Name, setting, owner)));
-            if (keys.Count > 1)
-            {
-                rows.Add(new Row(RowKind.KeysReset, texts.ResetKeys, null, owner));
-            }
-        }
-    }
-
-    // The sections get their titles when the mod has more than one, in the order the mod declared them.
-    private void AddSettings(List<Row> rows, IEnumerable<Setting> shown, IReadOnlyList<Setting> all)
-    {
-        List<IGrouping<string, Setting>> sections = [.. shown.GroupBy(setting => setting.Category)];
-        foreach (IGrouping<string, Setting> section in sections)
-        {
-            if (sections.Count > 1)
-            {
-                string? french = texts.French ? all.FirstOrDefault(setting => setting.Category == section.Key && setting.SectionFr is not null)?.SectionFr : null;
-                rows.Add(new Row(RowKind.Heading, french ?? Setting.Humanize(section.Key)));
-            }
-
-            rows.AddRange(section.Select(setting => new Row(RowKind.Setting, setting.Name, setting)));
-        }
-    }
-
-    private static string IdOf(Row row) => row.Owner?.Id + "/" + (row.Setting?.Id ?? row.Kind.ToString());
 }
