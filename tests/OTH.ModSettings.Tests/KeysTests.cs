@@ -63,7 +63,7 @@ public class KeysTests
         Assert.Equal("A", state.OwnerOf(Selected));
 
         state.Open([Make.Page("C")], Make.English);
-        Assert.Equal(["C"], state.Mods.Select(mod => mod.Id));
+        Assert.Equal(["*Modified", "C"], state.Mods.Select(mod => mod.Id));
     }
 
     [Fact]

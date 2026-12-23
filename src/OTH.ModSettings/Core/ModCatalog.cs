@@ -20,8 +20,11 @@ internal sealed record LoadedMod(string Id, string Name, string? Version, string
 /// <summary>One line of the mods list, with its visible settings. <paramref name="Disabled"/> says that this start did not load it.</summary>
 internal sealed record ModPage(string Id, string Name, string? Version, string? Author, bool Disabled, IReadOnlyList<Setting> Settings)
 {
-    /// <summary>For the Keys view, the mods whose keys it gathers: their pages hold the same settings.</summary>
-    public IReadOnlyList<ModPage>? KeyOwners { get; init; }
+    /// <summary>For a line that is no mod, the settings of other pages it gathers; it holds none of its own.</summary>
+    public GatheredView? View { get; init; }
+
+    /// <summary>Whether the panel has a setting to show there.</summary>
+    public bool HasSettings => View?.Gather().Any() ?? Settings.Count > 0;
 
     public string? Assembly { get; init; }
 
@@ -68,7 +71,6 @@ internal sealed record ModPage(string Id, string Name, string? Version, string? 
 /// <summary>Puts the loaded mods, their entries and the completing file together into the panel's list.</summary>
 internal static class ModCatalog
 {
-    public const string KeysViewId = "*keys";
     public const string OwnId = "oth.modsettings";
     public const string BridgeId = "melonbridge";
 
@@ -101,15 +103,6 @@ internal static class ModCatalog
         }
 
         return [.. pages.OrderBy(page => page.Disabled).ThenBy(page => page.Name, StringComparer.OrdinalIgnoreCase)];
-    }
-
-    /// <summary>The Keys view, which gathers every mod's keys; null when no mod has any.</summary>
-    public static ModPage? KeysView(IReadOnlyList<ModPage> pages, Texts texts)
-    {
-        List<ModPage> owners = [.. pages.Where(page => page.Settings.Any(setting => setting.IsKey))];
-        return owners.Count == 0
-            ? null
-            : new ModPage(KeysViewId, texts.Keys, null, null, false, [.. owners.SelectMany(page => page.Settings).Where(setting => setting.IsKey)]) { KeyOwners = owners };
     }
 
     /// <summary>The completing file's settings that name no entry of a loaded mod: a mod renamed them.</summary>

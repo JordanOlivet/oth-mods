@@ -37,7 +37,6 @@ public class PanelStateTests
     [Fact]
     public void WalksTheModsAndShowsTheSettingsOfTheSelectedOne()
     {
-        Assert.False(Do(PanelAction.Up).Redraw);
         Assert.True(Do(PanelAction.Down).Redraw);
 
         Assert.Equal("B", state.Mod!.Id);

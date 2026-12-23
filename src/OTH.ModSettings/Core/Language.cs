@@ -80,7 +80,13 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Keys => Pick("Keys", "Touches");
 
+    public string Modified => Pick("Modified", "Modifiés");
+
     public string KeysOfEveryMod => Pick("The keys of every mod", "Les touches de tous les mods");
+
+    public string ModifiedInEveryMod => Pick("The settings of every mod that differ from their default", "Les réglages de tous les mods qui diffèrent de leur valeur par défaut");
+
+    public string NothingModified => Pick("Every setting is at its default", "Tous les réglages sont à leur valeur par défaut");
 
     public string ResetKeys => Pick("Reset these keys", "Réinitialiser ces touches");
 
@@ -106,6 +112,13 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
         (false, false) => Pick("off at the next start", "désactivé au prochain démarrage"),
         _ => null,
     };
+
+    /// <summary>What a view gathers.</summary>
+    public string DetailOf(ViewKind view) => view == ViewKind.Keys ? KeysOfEveryMod : ModifiedInEveryMod;
+
+    /// <summary>What stands in place of the settings of a page that has none.</summary>
+    public string EmptyOf(ModPage? page) =>
+        page?.View is not null ? NothingModified : page?.Disabled == true ? SettingsWhenOn : NoSettings;
 
     public string ConfirmTurnOff(string mod) => Pick($"Turn off {mod}?", $"Désactiver {mod} ?");
 

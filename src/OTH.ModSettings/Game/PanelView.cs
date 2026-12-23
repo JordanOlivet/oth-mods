@@ -146,10 +146,10 @@ internal sealed class PanelView
 
         ModPage? mod = state.Mod;
         modName.text = mod?.Name ?? "";
-        modOrigin.text = mod is null ? "" : mod.KeyOwners is not null ? texts.KeysOfEveryMod : Origin(mod, texts);
+        modOrigin.text = mod is null ? "" : mod.View is { } view ? texts.DetailOf(view.Kind) : Origin(mod, texts);
         empty.gameObject.SetActive(state.Rows.All(row => row.Kind == RowKind.Switch));
         empty.rectTransform.anchoredPosition = new Vector2(empty.rectTransform.anchoredPosition.x, -state.Rows.Count * PanelGeometry.RowPitch);
-        empty.text = mod?.Disabled == true ? texts.SettingsWhenOn : texts.NoSettings;
+        empty.text = texts.EmptyOf(mod);
         if (shownMod != mod?.Id)
         {
             // Another mod's list starts from its top, then follows its own selection.
