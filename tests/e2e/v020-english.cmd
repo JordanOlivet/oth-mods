@@ -32,16 +32,16 @@ wait seconds 1
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod0
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod3
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Keys
 screenshot v020-english-0
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod4
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Better Shadows
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row0/Label.text Mod enabled
 screenshot v020-english-1
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod2
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Dynamic Weather
 screenshot v020-english-2
 ui OTH.ModSettings/Content/Settings
@@ -53,11 +53,11 @@ screenshot v020-english-2-end
 ui OTH.ModSettings/Content/Settings
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod4
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod7
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Fast Travel
 screenshot v020-english-4
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Garage Statistics
 screenshot v020-english-5
 ui OTH.ModSettings/Content/Settings
@@ -69,7 +69,7 @@ screenshot v020-english-5-end
 ui OTH.ModSettings/Content/Settings
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod6
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod9
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Improved Engine Sounds
 screenshot v020-english-6
 ui OTH.ModSettings/Content/Settings
@@ -81,15 +81,15 @@ screenshot v020-english-6-end
 ui OTH.ModSettings/Content/Settings
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod11
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Mod Settings
 screenshot v020-english-8
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 screenshot v020-english-12
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod13
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Fixes
 screenshot v020-english-13
 ui OTH.ModSettings/Content/Settings
@@ -101,7 +101,7 @@ screenshot v020-english-13-end
 ui OTH.ModSettings/Content/Settings
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Wet World
 screenshot v020-english-15
 ui OTH.ModSettings/Content/Settings

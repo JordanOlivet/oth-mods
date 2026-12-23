@@ -31,7 +31,7 @@ wait until 5 ui.OTH.GarageStatistics.CogMarker.active false
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Garage Statistics
 key Enter
 wait seconds 0.3

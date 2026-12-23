@@ -9,10 +9,10 @@ key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
 # The mouse: a mod, then the middle of a setting's bar, then its right arrow.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod2
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Dynamic Weather
 # Another mod is only lit under the mouse.
-mouse over OTH.ModSettings/Content/Mods/Mod5
+mouse over OTH.ModSettings/Content/Mods/Mod8
 wait seconds 0.2
 screenshot r6-e7-hover
 wait until 1 ui.OTH.ModSettings/Content/Mod.Name.text Dynamic Weather

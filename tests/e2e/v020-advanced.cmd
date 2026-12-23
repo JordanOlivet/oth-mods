@@ -7,7 +7,7 @@ pad device xbox
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod4
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Better Shadows
 key Enter
 wait seconds 0.3
@@ -22,7 +22,7 @@ ui OTH.ModSettings/Content/Settings
 ui OTH.ModSettings/Content/Description
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod4
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod7
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Fast Travel
 key Enter
 wait seconds 0.3
@@ -37,7 +37,7 @@ ui OTH.ModSettings/Content/Settings
 ui OTH.ModSettings/Content/Description
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod9
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text ModConfigurator
 key Enter
 wait seconds 0.3
@@ -52,7 +52,7 @@ ui OTH.ModSettings/Content/Settings
 ui OTH.ModSettings/Content/Description
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod13
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Fixes
 key Enter
 wait seconds 0.3
@@ -67,7 +67,7 @@ ui OTH.ModSettings/Content/Settings
 ui OTH.ModSettings/Content/Description
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Wet World
 key Enter
 wait seconds 0.3
