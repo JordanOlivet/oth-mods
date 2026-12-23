@@ -6,6 +6,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 - [x] R-25 `tools/game.py`: a run no longer leaves a test state of the save on Steam Cloud, which made Steam report a conflict; ADR-025, which corrects ADR-015 on that point (journal 2026-12-23-r25-steam-cloud)
 - [x] R-21 OTH.ModSettings: search, favorites, and a view of the settings that differ from their default (R-6's design; ADR-026, journal 2026-12-23-r21-search-favorites)
+- [~] R-26 The release build maps the repository's folder out of the DLLs by itself (`PathMap`), typed by hand for v0.2.0 (journal 2026-12-23-v0.2.0-release, E.4)
 
 ## v0.3.0
 
@@ -25,7 +26,6 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
 - [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
-- [ ] R-26 The release build maps the repository's folder out of the DLLs by itself (`PathMap`), typed by hand for v0.2.0 (journal 2026-12-23-v0.2.0-release, E.4)
 - [ ] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified")
 
 ## Dropped
