@@ -21,7 +21,7 @@ wait until 3 ui.OTH.GarageStatistics.Card/Content/Row.Weight.Value.text 1600 kg
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Garage Statistics
 wait until 3 ui.OTH.GarageStatistics.Card/Content/Row.Weight.Value.text 1600 kg
 mouse 0.5 OTH.ModSettings/Content/Settings/Row3/Right

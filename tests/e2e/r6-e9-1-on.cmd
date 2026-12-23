@@ -18,6 +18,12 @@ key DownArrow
 wait seconds 0.15
 key DownArrow
 wait seconds 0.15
+key DownArrow
+wait seconds 0.15
+key DownArrow
+wait seconds 0.15
+key DownArrow
+wait seconds 0.15
 wait until 2 ui.OTH.ModSettings/Content/Mod.Name.text Over the Hill Unlimited
 key Enter
 wait seconds 0.3

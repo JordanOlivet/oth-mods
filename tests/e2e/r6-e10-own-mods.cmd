@@ -12,7 +12,7 @@ wait seconds 2
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Multiplicateur
 key Enter
@@ -26,7 +26,7 @@ wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Value.text 1
 screenshot r6-e10-pebble
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod5
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Garage Statistics
 screenshot r6-e10-garage
 ui OTH.ModSettings/Content
@@ -42,7 +42,7 @@ key UpArrow
 wait seconds 0.2
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod8
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod11
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Mod Settings
 # The panel has no switch: its key is its first line.
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row0/Label.text Ouvrir le panneau

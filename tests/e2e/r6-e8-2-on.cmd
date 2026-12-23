@@ -7,8 +7,15 @@ wait seconds 2
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-# Baja Bug is the last line shown, Elevation the next.
+# Baja Bug is three lines below the last one shown, Elevation the next.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
+wait seconds 0.15
+key DownArrow
+wait seconds 0.15
+key DownArrow
+wait seconds 0.15
+key DownArrow
+wait seconds 0.15
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Baja Bug
 key DownArrow
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Elevation
