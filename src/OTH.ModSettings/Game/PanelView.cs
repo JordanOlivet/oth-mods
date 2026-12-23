@@ -20,6 +20,8 @@ internal sealed class PanelView
     private const float DescriptionHeight = ((PanelGeometry.ModSlots - PanelGeometry.SettingSlots) * PanelGeometry.RowPitch) - 10;
     // What of a typed text fits in the value's place.
     private const int TypedCharacters = 18;
+    // What of a search fits after its title.
+    private const int SearchCharacters = 36;
     private const int UsesNamed = 3;
     // Above the game's own canvases: its settings pages are at 31 and 32.
     private const int SortingOrder = 5000;
@@ -145,11 +147,14 @@ internal sealed class PanelView
         }
 
         ModPage? mod = state.Mod;
-        modName.text = mod?.Name ?? "";
+        string query = state.Searching?.Text ?? state.Query;
+        modName.text = mod?.View?.Kind == ViewKind.Search && (state.Searching?.Shown(SearchCharacters) ?? state.Query) is { Length: > 0 } sought
+            ? Labelled(mod.Name, sought, texts)
+            : mod?.Name ?? "";
         modOrigin.text = mod is null ? "" : mod.View is { } view ? texts.DetailOf(view.Kind) : Origin(mod, texts);
         empty.gameObject.SetActive(state.Rows.All(row => row.Kind == RowKind.Switch));
         empty.rectTransform.anchoredPosition = new Vector2(empty.rectTransform.anchoredPosition.x, -state.Rows.Count * PanelGeometry.RowPitch);
-        empty.text = texts.EmptyOf(mod);
+        empty.text = texts.EmptyOf(mod, query);
         if (shownMod != mod?.Id)
         {
             // Another mod's list starts from its top, then follows its own selection.
@@ -209,7 +214,7 @@ internal sealed class PanelView
         conflict.color = clash ? PanelStyle.Clash : Color.Lerp(Color.clear, PanelStyle.Light, 0.7f);
         conflict.text = named.Count == 0
             ? ""
-            : $"{(clash ? texts.ClashesWith : texts.UsedElsewhere)}{(texts.French ? " : " : ": ")}{string.Join(", ", named.Take(UsesNamed))}"
+            : $"{Labelled(clash ? texts.ClashesWith : texts.UsedElsewhere, string.Join(", ", named.Take(UsesNamed)), texts)}"
                 + (named.Count > UsesNamed ? $" (+{named.Count - UsesNamed})" : "");
     }
 
@@ -241,10 +246,10 @@ internal sealed class PanelView
         var notes = new List<string>();
         if (setting is not null && setting.Kind != SettingKind.ReadOnly)
         {
-            notes.Add(Labelled(texts.Default, setting.DefaultText));
+            notes.Add(Labelled(texts.Default, setting.DefaultText, texts));
             if (setting.IsChanged)
             {
-                notes.Add(Labelled(texts.Before, setting.BeforeText));
+                notes.Add(Labelled(texts.Before, setting.BeforeText, texts));
             }
 
             if (setting.Restart)
@@ -254,9 +259,9 @@ internal sealed class PanelView
         }
 
         descriptionNote.text = string.Join("   -   ", notes);
-
-        string Labelled(string label, string value) => $"{label}{(texts.French ? " : " : ": ")}{value}";
     }
+
+    private static string Labelled(string label, string value, Texts texts) => $"{label}{(texts.French ? " : " : ": ")}{value}";
 
     /// <summary>One line of the mods list.</summary>
     private sealed class ModLine

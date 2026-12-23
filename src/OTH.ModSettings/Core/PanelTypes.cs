@@ -22,6 +22,9 @@ internal enum PanelAction
 
     /// <summary>Marks the setting as a favorite, or takes the mark off.</summary>
     Favorite,
+
+    /// <summary>Goes to the search and types there.</summary>
+    Search,
 }
 
 internal enum PanelColumn

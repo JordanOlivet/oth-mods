@@ -51,7 +51,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         }
 
         // While a value is typed or a key waited for, the opening key may be a part of it.
-        if ((toggled && state.Typing is null && state.Capturing is null) || game.Moved)
+        if ((toggled && state.Line is null && state.Capturing is null) || game.Moved)
         {
             Close();
             return;
@@ -61,14 +61,19 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         view!.HoldSelection();
         bool redraw = false;
         bool close = false;
-        if (tap.Failed && (state.Typing is not null || state.Capturing is not null))
+        if (tap.Failed && (state.Line is not null || state.Capturing is not null))
         {
             Take(state.Apply(PanelAction.Back));
         }
-        else if (state.Typing is { } typed)
+        else if (state.Line is { } typed)
         {
             List<string> pressed = tap.TakePressed();
             redraw = textKeys.Edit(typed, pressed.Contains(EraseKey), tap.IsHeld(EraseKey));
+            if (redraw)
+            {
+                state.LineChanged();
+            }
+
             foreach (PanelAction end in pressed.Select(ControlCapture.EndOfTyping).OfType<PanelAction>().Take(1))
             {
                 Take(state.Apply(end));
@@ -85,7 +90,7 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
         {
             foreach (PanelAction action in input.Poll(nowSeconds))
             {
-                Take(state.Apply(action));
+                Take(state.Apply(PanelInput.PadUsed ? action : state.FromKeyboard(action)));
             }
         }
 
@@ -100,8 +105,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             return;
         }
 
-        textKeys.Listen(state.Typing is not null);
-        KeepInput(state.Typing is not null || state.Capturing is not null);
+        textKeys.Listen(state.Line is not null);
+        KeepInput(state.Line is not null || state.Capturing is not null);
         if (redraw || PanelInput.PadUsed != padHints)
         {
             Draw();

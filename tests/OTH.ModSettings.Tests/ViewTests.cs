@@ -95,7 +95,7 @@ public class ViewTests
         Assert.Equal("*Modified", state.Mod!.Id);
         Assert.Empty(state.Rows);
         Assert.False(Do(PanelAction.Accept).Redraw);
-        Assert.Equal("Every setting is at its default", Make.English.EmptyOf(state.Mod));
+        Assert.Equal("Every setting is at its default", Make.English.EmptyOf(state.Mod, ""));
     }
 
     [Fact]
@@ -118,7 +118,7 @@ public class ViewTests
         Assert.False(state.IsFavorite(state.SelectedRow!));
         Do(PanelAction.Back, PanelAction.Down, PanelAction.Up);
         Assert.Empty(state.Rows);
-        Assert.Equal("No favorite yet: mark a setting from its mod", Make.English.EmptyOf(state.Mod));
+        Assert.Equal("No favorite yet: mark a setting from its mod", Make.English.EmptyOf(state.Mod, ""));
     }
 
     [Fact]

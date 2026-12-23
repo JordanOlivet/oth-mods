@@ -58,7 +58,8 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Back => Pick("Back", "Retour");
 
-    public string OtherMod => Pick("Other mod", "Autre mod");
+    // The footer's French texts are short: seven hints share one line at the keyboard.
+    public string OtherMod => Pick("Other mod", "Mod");
 
     public string TypeValue => Pick("Type", "Saisir");
 
@@ -66,11 +67,11 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Cancel => Pick("Cancel", "Annuler");
 
-    public string Reset => Pick("Default", "Par défaut");
+    public string Reset => Pick("Default", "Défaut");
 
     public string ResetMod => Pick("Reset the mod", "Réinitialiser le mod");
 
-    public string Restore => Pick("Undo", "Valeur d'avant");
+    public string Restore => Pick("Undo", "Annuler");
 
     public string Before => Pick("Before", "Avant");
 
@@ -80,6 +81,10 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
 
     public string Keys => Pick("Keys", "Touches");
 
+    public string Search => Pick("Search", "Recherche");
+
+    public string ToSearch => Pick("Search", "Rechercher");
+
     public string Favorite => Pick("Favorite", "Favori");
 
     public string Favorites => Pick("Favorites", "Favoris");
@@ -87,6 +92,12 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
     public string Modified => Pick("Modified", "Modifiés");
 
     public string KeysOfEveryMod => Pick("The keys of every mod", "Les touches de tous les mods");
+
+    public string SearchInEveryMod => Pick("By name, in every mod", "Par le nom, dans tous les mods");
+
+    public string NoSearch => Pick("Type a part of a setting's name (F3)", "Tape une partie du nom d'un réglage (F3)");
+
+    public string NothingFound => Pick("No setting has that name", "Aucun réglage ne porte ce nom");
 
     public string FavoritesOfEveryMod => Pick("The settings you marked, of every mod", "Les réglages que tu as marqués, de tous les mods");
 
@@ -124,14 +135,16 @@ internal sealed class Texts(Language language, ControlLabels? controls = null)
     /// <summary>What a view gathers.</summary>
     public string DetailOf(ViewKind view) => view switch
     {
+        ViewKind.Search => SearchInEveryMod,
         ViewKind.Favorites => FavoritesOfEveryMod,
         ViewKind.Modified => ModifiedInEveryMod,
         _ => KeysOfEveryMod,
     };
 
     /// <summary>What stands in place of the settings of a page that has none.</summary>
-    public string EmptyOf(ModPage? page) => page?.View?.Kind switch
+    public string EmptyOf(ModPage? page, string query) => page?.View?.Kind switch
     {
+        ViewKind.Search => string.IsNullOrWhiteSpace(query) ? NoSearch : NothingFound,
         ViewKind.Favorites => NoFavorite,
         ViewKind.Modified => NothingModified,
         _ => page?.Disabled == true ? SettingsWhenOn : NoSettings,
