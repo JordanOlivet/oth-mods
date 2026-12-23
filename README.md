@@ -26,7 +26,7 @@ It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/6
 
 - It sets the BepInEx mods and, when [MelonBridge](https://github.com/JordanOlivet/MelonBridge) runs them, the MelonLoader ones. A change applies at once when the mod follows its settings while it runs; some read theirs only at the game's start.
 - A number with known bounds gets a bar, another one arrows, and any value can be typed at the keyboard. Each setting can go back to its default, or to its value from before the panel opened.
-- The Keys view, first in the list, gathers every mod's keys, changes them, and warns when the game or another mod uses the same one.
+- Four lines above the mods gather settings of every mod. "Search" finds them by a part of their name, their section's or their mod's, whatever the accents and the capitals. "Favorites" holds the ones you marked, which bear a star. "Modified" holds those that differ from their default; one put back to its default stays there until you leave the view. "Keys" holds every mod's keys, changes them, and warns when the game or another mod uses the same one.
 - "Mod enabled" turns a mod off or on at the next start, by renaming its DLL `*_disabled` or back. It warns when another mod needs the one turned off, and offers to turn on what a mod needs.
 - It is in French when the game is, else in English; the other authors' descriptions stay as they wrote them.
 
@@ -38,8 +38,10 @@ It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/6
 | Previous or next mod, from the settings | Page Up, Page Down | LB, RB |
 | Reset to the default (in the list: the whole mod but its keys, after a confirmation) | Delete | X |
 | Put back the value from before | Backspace | Y |
+| Mark a favorite, or take the mark off | Insert | press the left stick |
+| Search | F3 | typing needs the keyboard; A on "Search" goes to the last results |
 
-The mouse works too. To install it, copy `OTH.ModSettings.dll` to `BepInEx/plugins/`. The opening key is one of its own settings, also in `BepInEx/config/oth.modsettings.cfg`.
+The mouse works too. To install it, copy `OTH.ModSettings.dll` to `BepInEx/plugins/`. The opening key is one of its own settings, also in `BepInEx/config/oth.modsettings.cfg`, which holds the favorites too.
 
 To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.1.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Played with a real pad and a real mouse while driving; not tested in multiplayer.
 
