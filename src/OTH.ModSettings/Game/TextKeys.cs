@@ -7,7 +7,7 @@ using UnityEngine.InputSystem;
 namespace OTH.ModSettings.Game;
 
 /// <summary>
-/// What is typed at the keyboard while a value is: the characters as the player's layout gives them.
+/// What is typed at the keyboard while a line is: the characters as the player's layout gives them.
 /// </summary>
 internal sealed class TextKeys
 {
@@ -46,7 +46,7 @@ internal sealed class TextKeys
     }
 
     /// <summary>Gives this frame's characters to the text, and Backspace while it is held; true when it changed.</summary>
-    public bool Edit(TypedText text, bool erasePressed, bool eraseHeld)
+    public bool Edit(TypedLine text, bool erasePressed, bool eraseHeld)
     {
         bool changed = false;
         foreach (char character in typed)
