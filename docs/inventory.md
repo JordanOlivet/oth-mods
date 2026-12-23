@@ -30,7 +30,7 @@ What is installed in the game folder of this machine, where each mod comes from,
 | Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([123](https://www.nexusmods.com/overthehill/mods/123)) | Nexus [168](https://www.nexusmods.com/overthehill/mods/168) | nothing missing; one reflection call not checked | no (R-11 tests with it) | none; both pages ask before a change |
 | OTH.PebbleMultiplier | 0.2.0 | this repository | `src/OTH.PebbleMultiplier` | runs (2026-12-22) | ours | MIT |
 | OTH.GarageStatistics | 0.2.0 | this repository | `src/OTH.GarageStatistics` | runs (2026-12-22) | ours, from OTHCarStats | MIT |
-| OTH.ModSettings | 0.1.0 | this repository | `src/OTH.ModSettings` | runs (2026-12-22) | ours, from ModConfigurator | MIT |
+| OTH.ModSettings | 0.2.0 | this repository | `src/OTH.ModSettings` | runs (2026-12-23) | ours, from ModConfigurator | MIT |
 | Gunther's Performance Plus | 0.11.8-mp-beta1 | GoblinSlayerMods, updating Juke45's ([39](https://www.nexusmods.com/overthehill/mods/39)) | Nexus [154](https://www.nexusmods.com/overthehill/mods/154) | disabled after a trial | to settle (R-10) | none; both pages ask before a change |
 | Over the Hill Unlimited | 0.4.5 | t04glovern | Nexus [9](https://www.nexusmods.com/overthehill/mods/9), <https://github.com/t04glovern/over-the-hill-unlimited> | no longer used (the user's word, 2026-12-22): 0.4.5 disables itself in the current game ("Couldn't apply the player cap patches"); 0.4.6 is out, not tried | no | MIT on GitHub; the page asks before a change |
 | QuickShift | 0.1.0 | LaValle00 | Nexus [169](https://www.nexusmods.com/overthehill/mods/169) | disabled after a trial | to settle (R-10) | none; the page asks before a change |
