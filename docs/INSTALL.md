@@ -10,6 +10,8 @@ Every mod here is a BepInEx 6 plugin for the game's IL2CPP build.
 2. Extract it into the game folder, next to `over the hill.exe` (Steam: right click the game, Manage, Browse local files).
 3. Launch the game once and wait for the main menu: the first launch takes a few minutes while BepInEx generates `BepInEx/interop`. Then quit.
 
+The game opens with a black BepInEx console beside it. If the loading stops at its first lines, a click in that window has started a text selection, which holds the game: press Escape in it.
+
 ## 2. The mods of this release
 
 1. Remove the mods these replace, or rename their DLL with `_disabled` at the end (`OTHCarStats.dll_disabled`):
