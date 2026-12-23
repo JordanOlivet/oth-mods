@@ -10,9 +10,9 @@ internal static class RowBuilder
     public static List<Row> Build(ModPage page, Texts texts, bool unfolded)
     {
         var rows = new List<Row>();
-        if (page.KeyOwners is { } owners)
+        if (page.View is { } view)
         {
-            AddKeys(rows, owners, texts);
+            AddGathered(rows, view, texts);
             return rows;
         }
 
@@ -38,15 +38,14 @@ internal static class RowBuilder
     /// <summary>What finds a line again once the list is made anew.</summary>
     public static string IdOf(Row row) => row.Owner?.Id + "/" + (row.Setting?.Id ?? row.Kind.ToString());
 
-    // The advanced keys too: a key is looked for here because it does something unexpected.
-    private static void AddKeys(List<Row> rows, IReadOnlyList<ModPage> owners, Texts texts)
+    // The advanced settings too: a view is where the player looks for what does something unexpected.
+    private static void AddGathered(List<Row> rows, GatheredView view, Texts texts)
     {
-        foreach (ModPage owner in owners)
+        foreach ((ModPage owner, List<Setting> settings) in view.Gather())
         {
-            List<Setting> keys = [.. owner.Settings.Where(setting => setting.IsKey)];
             rows.Add(new Row(RowKind.Heading, owner.Name));
-            rows.AddRange(keys.Select(setting => new Row(RowKind.Setting, setting.Name, setting, owner)));
-            if (keys.Count > 1)
+            rows.AddRange(settings.Select(setting => new Row(RowKind.Setting, setting.Name, setting, owner)));
+            if (view.Kind == ViewKind.Keys && settings.Count > 1)
             {
                 rows.Add(new Row(RowKind.KeysReset, texts.ResetKeys, null, owner));
             }

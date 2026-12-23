@@ -134,9 +134,9 @@ internal sealed class PanelState
         SwitchFailed = false;
         HoveredMod = -1;
         gameKeys = keysOfTheGame ?? [];
-        Mods = ModCatalog.KeysView(pages, texts) is { } keys ? [keys, .. pages] : pages;
+        Mods = [.. GatheredView.Above(pages, texts), .. pages];
         int known = Mods.ToList().FindIndex(mod => mod.Id == modId);
-        // The first time, on the first mod rather than on the Keys view above it.
+        // The first time, on the first mod rather than on the views above it.
         SelectMod(known >= 0 ? known : Mods.Count - pages.Count);
         if (known < 0 || RowIndex < 0)
         {
@@ -240,7 +240,6 @@ internal sealed class PanelState
 
         IEnumerable<KeyUse> mods =
             from mod in Mods
-            where mod.KeyOwners is null
             from other in mod.Settings
             where !ReferenceEquals(other, setting)
             let use = UseOf(other, mod.Name)
@@ -250,8 +249,8 @@ internal sealed class PanelState
         return new OtherUses([.. uses[true].Distinct()], [.. uses[false].Distinct()]);
     }
 
-    /// <summary>The mod a setting is of, also when the Keys view shows it.</summary>
-    public string OwnerOf(Setting setting) => Mods.First(mod => mod.KeyOwners is null && mod.Settings.Contains(setting)).Name;
+    /// <summary>The mod a setting is of, also when a view shows it.</summary>
+    public string OwnerOf(Setting setting) => Mods.First(mod => mod.Settings.Contains(setting)).Name;
 
     private static KeyUse? UseOf(Setting setting, string owner) =>
         setting.Keys is { } keys ? new KeyUse(owner, setting.Name, keys, !setting.TakesModifiers, setting.Places)
@@ -459,7 +458,7 @@ internal sealed class PanelState
     {
         for (int index = ModIndex + direction; index >= 0 && index < Mods.Count; index += direction)
         {
-            if (Mods[index].Settings.Count > 0)
+            if (Mods[index].HasSettings)
             {
                 return SelectMod(index);
             }
@@ -515,6 +514,7 @@ internal sealed class PanelState
         selectedRows[modId!] = RowBuilder.IdOf(Rows[index]);
     }
 
+    // A view keeps its lines until the player comes back to it: a setting put back to its default can still be undone.
     private void BuildRows()
     {
         List<Row> rows = RowBuilder.Build(Mods[ModIndex], texts, unfolded.Contains(modId!));
