@@ -1,4 +1,5 @@
 """Unit tests of how tools/game.py puts the save back, with the game and the save made up. Windows only, as the tool."""
+import argparse
 import contextlib
 import io
 import sys
@@ -35,11 +36,20 @@ class PutSaveBackTest(unittest.TestCase):
             "running": lambda: bool(self.processes),
             "game_process_ids": lambda: self.processes,
             "close": self.close,
+            "hold_steam": self.hold_steam,
         }.items():
             patch = mock.patch.object(game, name, value)
             patch.start()
             self.addCleanup(patch.stop)
         self.close_code = 0
+        # For each hold: whether a run was pending, and the save.
+        self.holds: list[tuple[bool, str]] = []
+        self.steam_answers = True
+
+    def hold_steam(self) -> None:
+        if not self.steam_answers:
+            raise OSError("no Steam")
+        self.holds.append((self.saves.pending() is not None, self.saved()))
 
     def close(self) -> int:
         self.processes = []
@@ -58,6 +68,68 @@ class PutSaveBackTest(unittest.TestCase):
         self.launch()
         self.assertEqual(0, game.stop())
         self.assertEqual("before", self.saved())
+
+    def test_steam_is_held_while_the_save_is_put_back(self) -> None:
+        self.launch()
+        game.stop()
+        self.assertEqual([(True, "after")], self.holds)
+
+    def test_the_save_is_put_back_when_interrupted_at_the_hold(self) -> None:
+        self.launch()
+        with mock.patch.object(game, "hold_steam", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            game.stop()
+        self.assertEqual("before", self.saved())
+
+    def test_steam_is_left_alone_when_no_game_started(self) -> None:
+        self.saves.begin()
+        game.put_save_back()
+        self.assertIsNone(self.saves.pending())
+        self.assertEqual([], self.holds)
+
+    def test_the_save_is_put_back_without_steam(self) -> None:
+        self.launch()
+        self.steam_answers = False
+        self.assertEqual(0, game.stop())
+        self.assertEqual("before", self.saved())
+
+    def test_steam_syncs_what_restore_and_keep_choose(self) -> None:
+        for action, expected in (("restore", "before"), ("keep", "after")):
+            self.profile.write_text("before", encoding="utf-8")
+            self.holds.clear()
+            self.launch()
+            self.processes = []
+            arguments = argparse.Namespace(action=action, files=[], timeout=1)
+            self.assertEqual(0, game.act(arguments))
+            self.assertEqual([(False, expected)], self.holds)
+
+    def start_the_game(self) -> tuple[int, list[str]]:
+        """Runs game.start up to the game's process, made to fail; returns its code and the steps it took."""
+        steps: list[str] = []
+
+        def hold() -> None:
+            self.assertIsNotNone(self.saves.pending())
+            steps.append("hold")
+            self.hold_steam()
+
+        def start(*_: object) -> None:
+            steps.append("game")
+            raise OSError("no game")
+
+        folder = self.profile.parents[3] / "game"
+        plugin = folder / "BepInEx" / "plugins" / "OTH.CoDriver.dll"
+        plugin.parent.mkdir(parents=True)
+        plugin.touch()
+        with (mock.patch.object(game, "hold_steam", hold), mock.patch.object(game.game_desktop, "start", start),
+              mock.patch.object(game, "game_folder", lambda: folder), mock.patch.object(game, "process_runs", lambda _: True)):
+            code, _ = game.start()
+        return code, steps
+
+    def test_steam_is_held_before_the_game_starts(self) -> None:
+        self.assertEqual((2, ["hold", "game"]), self.start_the_game())
+
+    def test_no_game_starts_when_steam_is_not_held(self) -> None:
+        self.steam_answers = False
+        self.assertEqual((2, ["hold"]), self.start_the_game())
 
     def test_stop_puts_the_save_back_after_a_kill(self) -> None:
         self.launch()
