@@ -7,7 +7,7 @@ namespace OTH.ModSettings.Game;
 
 /// <summary>
 /// What the player asks of the open panel: copies of the game's own menu actions, so its keys and pad buttons as the player
-/// bound them, while the game's are off (<see cref="GameHold.Silence"/>); and LB, RB, Page Up and Page Down to change mod, X and Delete to reset, Y and Backspace to go back to the value from before.
+/// bound them, while the game's are off (<see cref="GameHold.Silence"/>); and LB, RB, Page Up and Page Down to change mod, X and Delete to reset, Y and Backspace to go back to the value from before, the left stick's press and Insert to mark a favorite.
 /// </summary>
 internal sealed class PanelInput
 {
@@ -90,6 +90,11 @@ internal sealed class PanelInput
         if (pad?.buttonNorth.wasPressedThisFrame == true || keyboard?[Key.Backspace].wasPressedThisFrame == true)
         {
             actions.Add(PanelAction.Restore);
+        }
+
+        if (pad?.leftStickButton.wasPressedThisFrame == true || keyboard?[Key.Insert].wasPressedThisFrame == true)
+        {
+            actions.Add(PanelAction.Favorite);
         }
 
         return actions;

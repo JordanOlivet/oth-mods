@@ -69,6 +69,11 @@ internal static class Hints
             hints.Add(new Hint([pad ? new("Y", "ButtonNorth") : new(texts.Pick("Backspace", "Retour arr."))], texts.Restore, PanelAction.Restore));
         }
 
+        if (setting is not null)
+        {
+            hints.Add(new Hint([pad ? new("L3", "LeftStickPress") : new(texts.Pick("Ins", "Inser"))], texts.Favorite, PanelAction.Favorite));
+        }
+
         hints.Add(new Hint(
             pad ? [new("LB", "LeftShoulder"), new("RB", "RightShoulder")] : [new(texts.Pick("Pg Up", "Pg préc.")), new(texts.Pick("Pg Dn", "Pg suiv."))],
             texts.OtherMod));

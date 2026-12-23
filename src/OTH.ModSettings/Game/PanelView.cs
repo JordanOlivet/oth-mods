@@ -166,7 +166,7 @@ internal sealed class PanelView
             {
                 bool selected = index == state.RowIndex && state.Column == PanelColumn.Settings;
                 bool clashes = state.Rows[index].Setting is { IsKey: true } key && state.OtherUsesOf(key).Clashing.Count > 0;
-                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null, clashes, texts);
+                rows[slot].Show(state.Rows[index], selected, selected ? Edited(state, texts) : null, clashes, state.IsFavorite(state.Rows[index]), texts);
             }
             else
             {

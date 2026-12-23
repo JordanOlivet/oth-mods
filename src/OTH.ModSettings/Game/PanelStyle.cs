@@ -38,6 +38,7 @@ internal sealed class PanelStyle
         Cap = cap;
         Rounded = Draw("Rounded", 4 * CornerPixels, CornerPixels, (x, y, size) => RoundedAlpha(x, y, size, CornerPixels));
         Arrow = Draw("Arrow", 32, 0, ArrowAlpha);
+        Star = Draw("Star", 64, 0, StarAlpha);
     }
 
     public TMP_FontAsset Text { get; }
@@ -51,6 +52,9 @@ internal sealed class PanelStyle
 
     /// <summary>A triangle that points right.</summary>
     public Sprite Arrow { get; }
+
+    /// <summary>A star with five points, for the favorites.</summary>
+    public Sprite Star { get; }
 
     /// <summary>The style, or null while no font is loaded yet.</summary>
     public static PanelStyle? Read(WarnOnce warnings)
@@ -114,5 +118,19 @@ internal sealed class PanelStyle
         float left = size * 0.25f, right = size * 0.75f;
         float halfHeight = (right - x) * 0.9f;
         return Mathf.Min(x - left, halfHeight - Mathf.Abs(y - (size * 0.5f))) + 0.5f;
+    }
+
+    // Each point is folded onto half a branch, whose edge runs from the tip to the hollow between two branches.
+    private static float StarAlpha(float x, float y, int size)
+    {
+        const float half = Mathf.PI / 5;
+        float outer = (size * 0.5f) - 1, inner = outer * 0.45f;
+        float dx = x - (size * 0.5f), dy = y - (size * 0.47f);
+        float angle = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(dx, dy) + half, 2 * half) - half);
+        float radius = Mathf.Sqrt((dx * dx) + (dy * dy));
+        float along = radius * Mathf.Cos(angle), aside = radius * Mathf.Sin(angle);
+        float hollowX = inner * Mathf.Cos(half), hollowY = inner * Mathf.Sin(half);
+        float edgeX = hollowX - outer, edgeY = hollowY;
+        return (((along - outer) * -edgeY) + (aside * edgeX)) / Mathf.Sqrt((edgeX * edgeX) + (edgeY * edgeY)) + 0.5f;
     }
 }

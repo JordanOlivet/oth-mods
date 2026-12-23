@@ -7,6 +7,9 @@ namespace OTH.ModSettings.Core;
 /// <summary>The lines above the mods, each a gathering of settings of every mod.</summary>
 internal enum ViewKind
 {
+    /// <summary>The settings the player marked.</summary>
+    Favorites,
+
     /// <summary>The settings that differ from their default, keys and advanced ones included.</summary>
     Modified,
     Keys,
@@ -20,10 +23,11 @@ internal sealed record GatheredView(ViewKind Kind, IReadOnlyList<ModPage> Pages,
         Pages.Select(page => (page, page.Settings.Where(setting => Keeps(page, setting)).ToList())).Where(gathered => gathered.Item2.Count > 0);
 
     /// <summary>The views above those mods. The Keys view is absent when no mod has a key.</summary>
-    public static List<ModPage> Above(IReadOnlyList<ModPage> pages, Texts texts)
+    public static List<ModPage> Above(IReadOnlyList<ModPage> pages, Favorites favorites, Texts texts)
     {
         List<ModPage> views =
         [
+            Page(ViewKind.Favorites, texts.Favorites, favorites.Contains),
             Page(ViewKind.Modified, texts.Modified, (_, setting) => !setting.IsDefault && setting.Kind != SettingKind.ReadOnly),
             Page(ViewKind.Keys, texts.Keys, (_, setting) => setting.IsKey),
         ];
