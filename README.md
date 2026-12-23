@@ -43,7 +43,7 @@ It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/6
 
 The mouse works too. To install it, copy `OTH.ModSettings.dll` to `BepInEx/plugins/`. The opening key is one of its own settings, also in `BepInEx/config/oth.modsettings.cfg`, which holds the favorites too.
 
-To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.2.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Played with a real pad and a real mouse while driving; not tested in multiplayer.
+To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.2.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Version 0.1.0 was played with a real pad and a real mouse while driving; the favorites were marked on a virtual pad only; not tested in multiplayer.
 
 A mod of your own can describe its settings to the panel, without a reference to it: copy `build/ModSettingTag.cs` and attach one to each BepInEx entry (`docs/adr/020-setting-tags.md`).
 
