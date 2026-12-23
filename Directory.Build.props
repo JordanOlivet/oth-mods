@@ -10,6 +10,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- net6.0 is out of support, but it is the runtime BepInEx 6 IL2CPP hosts (ADR-002). -->
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <!-- The DLLs are published: without this, each holds the path of its .pdb, which names the Windows user. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
   </PropertyGroup>
   <!-- The installed game, whose interop assemblies a mod's Game/ layer compiles against (ADR-012).
        -p:OthGameFolder wins over the OTH_GAME_FOLDER environment variable, which wins over the Steam path. -->
