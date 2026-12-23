@@ -15,8 +15,8 @@ Every mod here is a BepInEx 6 plugin for the game's IL2CPP build.
 1. Remove the mods these replace, or rename their DLL with `_disabled` at the end (`OTHCarStats.dll_disabled`):
    - `Mods/OTHCarStats.dll`: OTH.GarageStatistics reworks it, and both draw a card in the same place.
    - `Mods/ModConfigurator.dll`: OTH.ModSettings reworks it, and its own Settings tab fails since the game's update of 2026-12-17.
-2. Copy `OTH.GarageStatistics.dll`, `OTH.ModSettings.dll` and `OTH.PebbleMultiplier.dll` from the release to `BepInEx/plugins/`. From v0.1.0, quit the game first and overwrite the two DLLs you have: your settings files are kept.
-3. Launch the game. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, `Mod Settings 0.1.0 loaded in game ...` and `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, or the multiplier you set.
+2. Copy `OTH.GarageStatistics.dll`, `OTH.ModSettings.dll` and `OTH.PebbleMultiplier.dll` from the release to `BepInEx/plugins/`. To update, quit the game first and overwrite the DLLs you have: your settings files are kept. From v0.2.0, only `OTH.ModSettings.dll` changed; the two others are the same files.
+3. Launch the game. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, `Mod Settings 0.2.0 loaded in game ...` and `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, or the multiplier you set.
 4. Press F9 in the main menu: the panel lists every mod and its settings. The "Mods" button of the game's settings menu opens it too.
 
 Each mod's settings, controls and log lines are in the [README](../README.md). The pebble multiplier is set in that panel, or in `BepInEx/config/oth.pebblemultiplier.cfg`: since 0.2.0 it is no longer on OTH Mod Manager's MODS page (F7), which our mods do not need. If you had switched it off on that page, it is on again: turn the mod off in the panel, or set the multiplier to 1.
