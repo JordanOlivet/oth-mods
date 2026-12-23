@@ -26,6 +26,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
 - [ ] R-26 The release build maps the repository's folder out of the DLLs by itself (`PathMap`), typed by hand for v0.2.0 (journal 2026-12-23-v0.2.0-release, E.4)
+- [ ] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified")
 
 ## Dropped
 
