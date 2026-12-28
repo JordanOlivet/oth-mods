@@ -25,7 +25,7 @@ internal sealed class Driver
     {
         this.mailbox = mailbox;
         this.log = log;
-        probe = new GameProbe(frameRate, cost);
+        probe = new GameProbe(frameRate, cost, log);
         runner = new Runner(probe, mailbox.ShotsFolder);
     }
 
