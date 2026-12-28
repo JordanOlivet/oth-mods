@@ -48,8 +48,29 @@ class BenchTest(unittest.TestCase):
             plugin.touch()
             bench.apply([("off", "X.dll")])
             self.assertEqual([path.name for path in plugin.parent.iterdir()], ["X.dll_disabled"])
-            with self.assertRaises(FileNotFoundError):
-                bench.apply([("off", "X.dll")])
+            with self.assertRaises(ValueError):
+                bench.check([("off", "X.dll")])
+
+    def test_the_mods_come_back_from_the_disk_after_a_cut(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            plugin, preferences = folder / "Mods" / "X.dll", folder / bench.PREFERENCES
+            for path in (plugin, preferences):
+                path.parent.mkdir(parents=True)
+            plugin.touch()
+            preferences.write_bytes(PREFERENCES.encode())
+            with mock.patch.object(bench.game, "game_folder", lambda: folder), \
+                    mock.patch.object(bench, "KEPT_MODS", folder / "kept"), \
+                    mock.patch.object(bench.game, "running", lambda: True):
+                bench.keep_mods()
+                bench.apply([("off", "X.dll"), ("set", "Visual", "Lod", "2")])
+                self.assertFalse(bench.put_mods_back())
+                self.assertFalse(plugin.exists())
+                with mock.patch.object(bench.game, "running", lambda: False):
+                    self.assertTrue(bench.put_mods_back())
+                self.assertTrue(plugin.exists())
+                self.assertEqual(preferences.read_bytes(), PREFERENCES.encode())
+                self.assertFalse(bench.KEPT_MODS.exists())
 
     def test_the_power_is_read_between_the_two_times_only(self) -> None:
         log = "\n".join(f"2026/12/28 20:42:0{second}.500, {100 + second}.25, 50" for second in range(5)) + "\n2026/12/28 20:4"
