@@ -51,6 +51,15 @@ public class FrameRecordingTests
         Assert.Equal("VolumetricLight 2", probe.GraphicsApplied);
     }
 
+    [Fact]
+    public void ReadsTheGraphicsWithoutAnOption()
+    {
+        runner.Enqueue("a.cmd", ["graphics"]);
+
+        Assert.Equal(2, runner.Tick(0).Single().Reply.Fields!["lodBias"]);
+        Assert.Null(probe.GraphicsApplied);
+    }
+
     [Theory]
     [InlineData("graphics VolumetricLight high")]
     [InlineData("graphics VolumetricLight -1")]

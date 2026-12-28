@@ -19,9 +19,15 @@
     <GameInterop Include="DistantLands.Cozy.Runtime" />
     <GameInterop Include="Fusion.Runtime" />
     <GameInterop Include="Funselektor.FunCore.Runtime" />
+    <GameInterop Include="GPUInstancerPro.Core" />
+    <GameInterop Include="GPUInstancerPro.TerrainModule" />
     <GameInterop Include="Il2Cppmscorlib" />
     <GameInterop Include="Sirenix.Serialization" />
+    <GameInterop Include="TND.Upscaling.Framework.Runtime.Core" />
+    <GameInterop Include="TND.Upscaling.Framework.Runtime.URP" />
     <GameInterop Include="Unity.InputSystem" />
+    <GameInterop Include="Unity.RenderPipelines.Core.Runtime" />
+    <GameInterop Include="Unity.RenderPipelines.Universal.Runtime" />
     <GameInterop Include="Unity.TextMeshPro" />
     <GameInterop Include="UnityEngine.CoreModule" />
     <GameInterop Include="UnityEngine.DirectorModule" />

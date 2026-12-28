@@ -171,6 +171,8 @@ internal sealed class Runner
                 return Reply.Success();
             case "screenshot" when words.Count == 1:
                 return StartScreenshot(words[0], nowSeconds);
+            case "graphics" when words.Count == 0:
+                return Reply.Success(probe.Graphics());
             case "graphics" when words.Count == 2:
                 return ControlName.IsMatch(words[0]) && int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out int level)
                     ? Reply.Success(probe.ApplyGraphics(words[0], level))
