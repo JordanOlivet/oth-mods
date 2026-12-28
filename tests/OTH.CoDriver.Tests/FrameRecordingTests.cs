@@ -43,6 +43,27 @@ public class FrameRecordingTests
     }
 
     [Fact]
+    public void AppliesALevelOfAGraphicsOption()
+    {
+        runner.Enqueue("a.cmd", ["graphics VolumetricLight 2"]);
+
+        Assert.True(runner.Tick(0).Single().Reply.Ok);
+        Assert.Equal("VolumetricLight 2", probe.GraphicsApplied);
+    }
+
+    [Theory]
+    [InlineData("graphics VolumetricLight high")]
+    [InlineData("graphics VolumetricLight -1")]
+    [InlineData("graphics 2 2")]
+    public void RefusesAGraphicsOptionWithoutANameAndALevel(string line)
+    {
+        runner.Enqueue("a.cmd", [line]);
+
+        Assert.False(runner.Tick(0).Single().Reply.Ok);
+        Assert.Null(probe.GraphicsApplied);
+    }
+
+    [Fact]
     public void KeepsOnlyTheFramesBetweenTheStartAndTheStop()
     {
         var recorder = new FrameRecorder();

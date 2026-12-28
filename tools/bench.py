@@ -7,7 +7,8 @@
     uv run tools/bench.py --variant without=off:OTHPerfFix.dll --variant tuned= --rounds 4
 
 Each variant is a name and its changes to the installed mods, comma separated: `off:<DLL of Mods/>` turns a mod off,
-`<Section>.<Key>=<value>` sets a line of UserData/MelonPreferences.cfg. A round plays every flyby once with every
+`<Section>.<Key>=<value>` sets a line of UserData/MelonPreferences.cfg, `game:<Option>=<level>` applies a level of one
+of the game's graphics options for the run (`game:VolumetricLight=2`). A round plays every flyby once with every
 variant, one start of the game each (about a minute); the order turns from one round to the next, so a drift of the
 machine does not fall on one variant. Nothing else may load the graphics card meanwhile.
 
@@ -63,7 +64,8 @@ def set_preference(text: str, section: str, key: str, value: str) -> str:
 
 
 def parse_variant(text: str) -> tuple[str, list[tuple[str, ...]]]:
-    """A variant's name and its changes, each ("off", dll) or ("set", section, key, value)."""
+    """A variant's name and its changes, each ("off", dll), ("game", option, level) or
+    ("set", section, key, value)."""
     name, equals, rest = text.partition("=")
     if not equals or not re.fullmatch(r"[A-Za-z0-9-]+", name):
         raise ValueError(f"a variant is <name>=<changes>, the name in letters, digits and '-': {text}")
@@ -71,10 +73,12 @@ def parse_variant(text: str) -> tuple[str, list[tuple[str, ...]]]:
     for change in filter(None, rest.split(",")):
         if change.startswith("off:"):
             changes.append(("off", change.removeprefix("off:")))
+        elif match := re.fullmatch(r"game:(\w+)=(\d+)", change):
+            changes.append(("game", *match.groups()))
         elif match := re.fullmatch(r"(\w+)\.(\w+)=(.+)", change):
             changes.append(("set", *match.groups()))
         else:
-            raise ValueError(f"a change is off:<dll> or <Section>.<Key>=<value>: {change}")
+            raise ValueError(f"a change is off:<dll>, game:<Option>=<level> or <Section>.<Key>=<value>: {change}")
     return name, changes
 
 
@@ -133,7 +137,7 @@ def apply(changes: list[tuple[str, ...]]) -> None:
         if kind == "off":
             path = game.game_folder() / "Mods" / rest[0]
             path.rename(game.other_name(path))
-        else:
+        elif kind == "set":
             path = game.game_folder() / PREFERENCES
             text = path.read_bytes().decode("utf-8")
             path.write_bytes(set_preference(text, *rest).encode("utf-8"))
@@ -143,7 +147,8 @@ def measure(variant: str, changes: list[tuple[str, ...]], flyby: int, number: in
     """One start of the game; None when it could not be measured. The mods are left as they were found."""
     name = f"{number:02}-{variant}-{flyby}"
     commands = out / f"{name}.cmd"
-    commands.write_text(f"wait until 120 benchmarkRunning true\nframes {name} {FLYBY_SECONDS[flyby]}\n", encoding="utf-8")
+    options = "".join(f"graphics {change[1]} {change[2]}\n" for change in changes if change[0] == "game")
+    commands.write_text(f"wait until 120 benchmarkRunning true\n{options}frames {name} {FLYBY_SECONDS[flyby]}\n", encoding="utf-8")
     preferences = game.game_folder() / PREFERENCES
     before, names = preferences.read_bytes(), game.mod_files()
     outbox = game.mailbox() / "outbox.jsonl"

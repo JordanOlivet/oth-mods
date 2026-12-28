@@ -14,7 +14,7 @@ Left out from the start: the resolution that follows a target rate, and the expe
 ## Found
 
 - The game has a benchmark, armed by its command line: `-benchmark -benchmarkIndex <1 or 2> -benchmarkTime 13:00 -benchmarkNoQuit`, also `-benchmarkArea`, `-benchmarkWeather`, `-benchmarkOut`, `-benchmarkFreezePose` (its text says the last one makes captures comparable pixel by pixel). It flies the camera over R1A1_Valley along a fixed path and logs that it writes no save.
-- The game's options already hold vegetation density and distance, volumetric light, ambient occlusion, shadows and soft shadows, the terrain's pixel error (`GraphicsSettingsState`). What each does against the mod's settings is not measured yet.
+- The game's options already hold vegetation density and distance, volumetric light, ambient occlusion, shadows and soft shadows, the terrain's pixel error (`GraphicsSettingsState`). They are measured against the mod's settings below.
 - The cap of about 120 frames per second seen in R-5 fits vertical sync on a 120 Hz display, which is on in the player's settings.
 
 ## Measure of 2026-12-28, 20:44 to 21:06
@@ -35,6 +35,39 @@ Left out from the start: the resolution that follows a target rate, and the expe
 - "Image unchanged" gives 2 to 3 % more frames for 1 to 2 % more power, so under 1 % more frames per watt: too little to tell from this measure.
 - The 0.01 % low is not given: 8 500 frames per row make it one frame.
 - Two single runs with "Tuned" before the series (20:41 and 20:42) had slower frames, with a 1 % low of 20.6 on the second flyby by the game's own count. None of the 24 runs shows it again. The cause is not known.
+
+## Each setting of "Tuned" (22:08 to 22:45)
+
+"Tuned" with one setting turned off at a time, 3 rounds: at a steady 120 frames per second, the power that comes back is what the setting saves. Every average is between 119.6 and 120.0.
+
+| Setting | Flyby 1 | Flyby 2 | Against the game alone, on captures |
+|---|---|---|---|
+| Fog grid 12 px | 13 W | 12 W | none told apart from two captures of the same thing |
+| Ambient occlusion at half resolution | 8 W | 4 W | grass edges slightly jagged from the car, seen close |
+| Upscaler input x 0.94 | 8 W | 6 W | none told apart |
+| LOD bias 1.5 | 6 W | 6 W | visible: distant trees become flat shapes |
+| Grass from 70 m | 6 W | 3 W | slight, from the air |
+| Fog history swap and water pre-pass | 1 W | 0 W | not captured |
+
+The captures: the first flyby's camera frozen 8 s in, and the parked car on the same map, clear weather, 13:00, one per setting and two of the game alone for the noise. A still image shows neither shimmer in motion nor dense fog. The 70 m of the grass are beyond what the car's view shows.
+
+## The game's own options (22:59 to 23:14)
+
+2 rounds. OTH.CoDriver applies an option for the run, without saving it (`graphics VolumetricLight 2`): the players have volumetric light at 3, ambient occlusion at 4, vegetation density at 4.
+
+| Variant | W, flyby 1 | W, flyby 2 | Average | 1% low |
+|---|---|---|---|---|
+| Tuned | 238.7 | 216.1 | 120.0 / 120.0 | 119.8 / 119.8 |
+| Tuned, the fog by the game's option at 2 | 239.4 | 216.5 | 119.9 / 119.9 | 112.8 / 114.5 |
+| Tuned, the occlusion by the game's option at 3 | 238.1 | 215.8 | 120.0 / 120.0 | 117.4 / 117.1 |
+| No mod, the three options one level lower | 244.3 | 228.9 | 115.6 / 118.9 | 58.1 / 62.9 |
+
+- The game's options for the fog and the occlusion, one level lower, save the same power as the mod's settings, within 1 W: those two need no mod.
+- The three options alone do not replace "Tuned": 6 and 13 W more, and the 120 not held. What the game's options tried here do not give is the finer upscaler input, the LOD bias and the grass distance.
+- The options were applied just before the recording, so a hitch they cause counts in the lows of their three rows: compare their power, not their lows.
+- "Tuned" had a 1 % low of 111, 110 and 120 on the first flyby in the three series: the lows compare within a series, not between them.
+
+Not measured: the upscaling mode one step lower, the vegetation density alone.
 
 Not verified: driving, other areas, weathers and hours, the processor's power, the look of each setting, multiplayer.
 

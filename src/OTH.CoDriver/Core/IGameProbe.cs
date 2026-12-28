@@ -25,6 +25,14 @@ internal interface IGameProbe
     /// <summary>Whether the capture asked for is written whole.</summary>
     bool ScreenshotWritten(string path);
 
+    /// <summary>
+    /// Applies a level of one of the game's graphics options, named as its settings do (<c>VolumetricLight</c>), without
+    /// saving it to the player's settings, and gives the fields of the <c>graphics</c> reply. Throws an
+    /// <see cref="System.InvalidOperationException"/> outside the game's benchmark, whose settings it uses, and for an
+    /// unknown option.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> ApplyGraphics(string option, int level);
+
     /// <summary>Starts keeping the time of each frame, from the next one on.</summary>
     void StartFrames();
 
