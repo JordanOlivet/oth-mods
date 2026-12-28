@@ -6,7 +6,7 @@
 
     uv run tools/bench.py --variant without=off:OTHPerfFix.dll --variant tuned= --rounds 4
 
-Each variant is a name and its changes to the installed mods, comma separated: `off:<DLL of Mods/>` turns a mod off,
+Each variant is a name and its changes to the installed mods, comma separated: `off:<DLL>` turns a mod off,
 `<Section>.<Key>=<value>` sets a line of UserData/MelonPreferences.cfg, `game:<Option>=<level>` applies a level of one
 of the game's graphics options for the run (`game:VolumetricLight=2`). A round plays every flyby once with every
 variant, one start of the game each (about a minute); the order turns from one round to the next, so a drift of the
@@ -135,7 +135,9 @@ def card_is_free() -> bool:
 def apply(changes: list[tuple[str, ...]]) -> None:
     for kind, *rest in changes:
         if kind == "off":
-            path = game.game_folder() / "Mods" / rest[0]
+            path = next((path for path in game.mod_files() if path.name == rest[0]), None)
+            if path is None:
+                raise FileNotFoundError(f"no mod {rest[0]} is on: a variant without it would measure the same thing twice")
             path.rename(game.other_name(path))
         elif kind == "set":
             path = game.game_folder() / PREFERENCES
