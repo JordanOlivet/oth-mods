@@ -171,6 +171,8 @@ internal sealed class Runner
                 return Reply.Success();
             case "screenshot" when words.Count == 1:
                 return StartScreenshot(words[0], nowSeconds);
+            case "frames" when words.Count == 2:
+                return StartFrames(words[0], words[1], nowSeconds);
             case "wait" when words.Count == 2 && words[0] == "seconds":
                 return StartWaitSeconds(words[1], nowSeconds);
             case "wait" when words.Count >= 3 && words[0] == "until":
@@ -200,6 +202,24 @@ internal sealed class Runner
                 ? Reply.Failure($"the capture was not written after {ScreenshotTimeoutSeconds} s", fields)
                 : null;
         };
+        return null;
+    }
+
+    // The times go to a file: a minute holds thousands of them, too many for a reply line.
+    private Reply? StartFrames(string name, string seconds, double nowSeconds)
+    {
+        if (!ShotName.IsMatch(name))
+        {
+            return Reply.Failure($"a recording name holds letters, digits, '.', '-' and '_' only: {name}");
+        }
+        if (!StatePath.TryParseNumber(seconds, out double duration) || duration <= 0)
+        {
+            return Reply.Failure($"frames are recorded for a number of seconds above 0: {seconds}");
+        }
+        string path = Path.Combine(shotsFolder, name + ".frames.txt");
+        probe.StartFrames();
+        double end = nowSeconds + duration;
+        poll = now => now >= end ? Reply.Success(probe.StopFrames(path)) : null;
         return null;
     }
 

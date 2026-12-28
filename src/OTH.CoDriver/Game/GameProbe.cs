@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using BepInEx.Logging;
 using FunCore.Managers;
 using OTH.CoDriver.Core;
@@ -15,12 +17,15 @@ internal sealed class GameProbe : IGameProbe
 {
     private readonly FrameRate frameRate;
     private readonly UpdateCost cost;
+    private readonly FrameRecorder recorder;
     private readonly ManualLogSource log;
+    private DateTimeOffset recordingStartedAt;
 
-    public GameProbe(FrameRate frameRate, UpdateCost cost, ManualLogSource log)
+    public GameProbe(FrameRate frameRate, UpdateCost cost, FrameRecorder recorder, ManualLogSource log)
     {
         this.frameRate = frameRate;
         this.cost = cost;
+        this.recorder = recorder;
         this.log = log;
     }
 
@@ -39,6 +44,7 @@ internal sealed class GameProbe : IGameProbe
             ["topState"] = top?.GetIl2CppType().Name,
             ["merchant"] = Merchant(merchant),
             ["environment"] = EnvironmentControl.State(log),
+            ["benchmarkRunning"] = BenchmarkRunning(),
             ["codriver"] = new Dictionary<string, object?>
             {
                 ["updateFrames"] = cost.Frames,
@@ -46,6 +52,13 @@ internal sealed class GameProbe : IGameProbe
                 ["updateWorstMs"] = Math.Round(cost.WorstMilliseconds, 3),
             },
         };
+    }
+
+    // The game's own benchmark, armed by its -benchmark arguments: its camera follows a path once this is true.
+    private static bool BenchmarkRunning()
+    {
+        var tool = UnityEngine.Object.FindObjectOfType<FPSBenchmarkTool>();
+        return tool != null && tool.runningPlayableDirector != null;
     }
 
     // The mechanic menu while it is the top state; "open" is false under a popup or once it closed.
@@ -95,6 +108,27 @@ internal sealed class GameProbe : IGameProbe
     public IReadOnlyDictionary<string, object?> SetWeather(string profileName) => EnvironmentControl.SetWeather(profileName);
 
     public IReadOnlyDictionary<string, object?> SetTime(int hours) => EnvironmentControl.SetTime(hours);
+
+    public void StartFrames()
+    {
+        recordingStartedAt = DateTimeOffset.UtcNow;
+        recorder.Start();
+    }
+
+    public IReadOnlyDictionary<string, object?> StopFrames(string path)
+    {
+        DateTimeOffset endedAt = DateTimeOffset.UtcNow;
+        IReadOnlyList<double> milliseconds = recorder.Stop();
+        File.WriteAllLines(path, milliseconds.Select(time => time.ToString("0.####", CultureInfo.InvariantCulture)));
+        log.LogInfo($"{milliseconds.Count} frame times written to {path}");
+        return new Dictionary<string, object?>
+        {
+            ["frames"] = milliseconds.Count,
+            ["path"] = path,
+            ["startedAt"] = recordingStartedAt.ToUnixTimeMilliseconds() / 1000.0,
+            ["endedAt"] = endedAt.ToUnixTimeMilliseconds() / 1000.0,
+        };
+    }
 
     public void StartScreenshot(string path)
     {

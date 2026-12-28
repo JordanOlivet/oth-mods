@@ -20,9 +20,11 @@
     <GameInterop Include="Fusion.Runtime" />
     <GameInterop Include="Funselektor.FunCore.Runtime" />
     <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="Sirenix.Serialization" />
     <GameInterop Include="Unity.InputSystem" />
     <GameInterop Include="Unity.TextMeshPro" />
     <GameInterop Include="UnityEngine.CoreModule" />
+    <GameInterop Include="UnityEngine.DirectorModule" />
     <GameInterop Include="UnityEngine.ScreenCaptureModule" />
     <GameInterop Include="UnityEngine.UI" />
     <GameInterop Include="UnityEngine.UIModule" />
