@@ -74,3 +74,7 @@ Not measured: the upscaling mode one step lower, the vegetation density alone.
 Not verified: driving, other areas, weathers and hours, the processor's power, the look of each setting, multiplayer.
 
 Tests: `tools/bench.py` (its figures, its changes to the preferences, its order) and the `frames` command, unit level; each new test function was seen failing on a planted bug.
+
+## Spec
+
+`docs/specs/PerformanceFixes.md`, written by a reading agent on 2026-12-28 for the three settings only, against ADR-010's whole mod: the measures ruled the rest out first. The orchestrating session read the spec and the agent's report only, scanned the spec for code-like text and private details (none), and checked that the decompiled folder is gone. Nothing in it was observed in the game. The user has not read it yet.
