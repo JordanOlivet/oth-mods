@@ -1,8 +1,10 @@
 """Unit tests of what tools/bench.py computes, without the game. Windows only, as the tool."""
 import sys
+import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
@@ -38,6 +40,16 @@ class BenchTest(unittest.TestCase):
         for wrong in ("tuned", "a b=", "a=Lod=2"):
             with self.assertRaises(ValueError):
                 bench.parse_variant(wrong)
+
+    def test_a_mod_is_turned_off_wherever_it_is_installed(self) -> None:
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(bench.game, "game_folder", lambda: Path(folder)):
+            plugin = Path(folder) / "BepInEx" / "plugins" / "X.dll"
+            plugin.parent.mkdir(parents=True)
+            plugin.touch()
+            bench.apply([("off", "X.dll")])
+            self.assertEqual([path.name for path in plugin.parent.iterdir()], ["X.dll_disabled"])
+            with self.assertRaises(FileNotFoundError):
+                bench.apply([("off", "X.dll")])
 
     def test_the_power_is_read_between_the_two_times_only(self) -> None:
         log = "\n".join(f"2026/12/28 20:42:0{second}.500, {100 + second}.25, 50" for second in range(5)) + "\n2026/12/28 20:4"
