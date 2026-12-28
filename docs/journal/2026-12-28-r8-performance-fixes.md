@@ -91,7 +91,7 @@ It wins over the spec. The user was given the spec's sections 1, 2 and 10 to rea
 - The mod stands aside, and says so, while the original is loaded: the resolution would be reduced twice.
 - Name: OTH.PerformanceTuning, shown as "Performance Tuning".
 
-## Plan of the implementation, waiting for the user's word
+## Plan of the implementation (accepted by the user, 2026-12-28)
 
 1. E.1, the facts the spec only deduces. OTH.CoDriver's `state` gives the LOD bias, the quality level, the pipeline's `renderScale`, the upscaler's input size and the plants' distances. One run without the original and one with it answer the open questions of the spec's section 12 that the design rests on, first of them: does the upscaling framework write its ratio at every frame. If it does not, the approach for the resolution is changed before any code of the mod.
 2. E.2, the core: bounds, what to write and what to put back, why a setting has no effect. Unit tests.
@@ -99,4 +99,29 @@ It wins over the spec. The user was given the spec's sections 1, 2 and 10 to rea
 4. E.4, the measures: `tools/bench.py`, the game with the two options one level lower and the new mod, against "Tuned" and against the game alone; the per-frame cost of the mod.
 5. E.5, the user's play test while driving, the review of the diff, the PR.
 
-Open: how the player is told that a setting has no effect. A `ModSettingTag` only describes, it has no live text (ADR-020). Either the condition stands in the setting's description and the live reason in the log, or the tag gains a live status, which changes OTH.ModSettings too and needs an ADR.
+How the player is told that a setting has no effect: the setting's description gives the conditions, and the log gives the live reason. The user's choice (2026-12-28), over a live status in `ModSettingTag`, which would have changed OTH.ModSettings.
+
+## E.1, the facts (2026-12-28)
+
+Read with OTH.CoDriver's `graphics` (`tests/e2e/r8-e1-facts.cmd`), once without the original and once with it, on its "Tuned" preset, at 3840x2019 in Balanced:
+
+- The upscaling framework writes its ratio and its size at every frame: with the original on, the input stays at 2123x1116 and does not shrink from frame to frame. The spec's approach, following `BeginCameraRendering`, holds.
+- After the game's preset went from Ultra to High with the original on, one reading gave 1995x1049, the setting applied twice. The cause is not known. The rework takes its share from the mode's own factor, not from the value in place, so a second call gives the same result; the same change read 2123x1116 with it.
+- LOD bias: 2 at Ultra, 1 at High, 0.7 below; the engine keeps one per quality level, so a value written at Ultra is found again there.
+- Grass: six kinds of plants, thinning from 200 m, drawn up to 210 m, or 120 m with the vegetation distance at 2. No graphics option and no preset writes the 200 m again; loading a map does.
+
+## E.2 and E.3, the mod (2026-12-28 and 2026-12-29)
+
+`LoweredValue` holds a value of the game under a limit: never raised, given back when the limit goes, and any value it did not write is a new one of the game. `InternalResolution` gives the share. The game layer checks the LOD bias and the grass once a second rather than following the game's preset method, so a new map, a preset and a setting moved in the panel take the same path. The resolution has nothing to give back: the framework writes its own at the next frame.
+
+Seen in the game, on the desktop of its own:
+
+| Check | Evidence |
+|---|---|
+| The upscaler's modes, the vegetation and lighting options and the presets | `r8-e1-facts.cmd` with `LodBias = 1.5`: 2123x1116 in Balanced, 2406x1265 in Quality, the game's own in Performance and Ultra Performance; LOD bias 1.5 at Ultra, 1 and 0.7 kept below; grass at 70 m throughout |
+| The three settings moved in the panel during play, then given back | `r8-e3-live.cmd` passed: 2258x1187, 200 m and 2 read back at the end |
+| A map left and loaded again | `r8-e3-reload.cmd` passed: `200 -> 70 m` logged once per loading |
+| The original loaded too | the warning, and no other line of the mod |
+| The cost per frame | `Update` mean 0.003 ms, worst 2.5 ms (a grass application); the upscaler hook mean 0.002 ms per call, worst 4.2 ms, over a run of 5127 frames |
+
+Unit tests: 13, each test function seen failing on a planted bug.

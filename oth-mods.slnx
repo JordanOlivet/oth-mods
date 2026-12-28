@@ -3,11 +3,13 @@
   <Project Path="src/OTH.GarageStatistics/OTH.GarageStatistics.csproj" />
   <Project Path="src/OTH.ModSettings/OTH.ModSettings.csproj" />
   <Project Path="src/OTH.PebbleMultiplier/OTH.PebbleMultiplier.csproj" />
+  <Project Path="src/OTH.PerformanceTuning/OTH.PerformanceTuning.csproj" />
   <Project Path="stubs/MelonLoader/MelonLoader.csproj" />
   <Project Path="tests/MissingMembers.Tests/MissingMembers.Tests.csproj" />
   <Project Path="tests/OTH.CoDriver.Tests/OTH.CoDriver.Tests.csproj" />
   <Project Path="tests/OTH.GarageStatistics.Tests/OTH.GarageStatistics.Tests.csproj" />
   <Project Path="tests/OTH.ModSettings.Tests/OTH.ModSettings.Tests.csproj" />
   <Project Path="tests/OTH.PebbleMultiplier.Tests/OTH.PebbleMultiplier.Tests.csproj" />
+  <Project Path="tests/OTH.PerformanceTuning.Tests/OTH.PerformanceTuning.Tests.csproj" />
   <Project Path="tools/MissingMembers/MissingMembers.csproj" />
 </Solution>

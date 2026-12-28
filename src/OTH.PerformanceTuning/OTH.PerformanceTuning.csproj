@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>OTH.PerformanceTuning</AssemblyName>
+    <RootNamespace>OTH.PerformanceTuning</RootNamespace>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The installed game's interop assemblies Game/ uses (ADR-012). -->
+    <GameInterop Include="Assembly-CSharp" />
+    <GameInterop Include="GPUInstancerPro.Core" />
+    <GameInterop Include="GPUInstancerPro.TerrainModule" />
+    <GameInterop Include="Il2Cppmscorlib" />
+    <GameInterop Include="TND.Upscaling.Framework.Runtime.Core" />
+    <GameInterop Include="TND.Upscaling.Framework.Runtime.URP" />
+    <GameInterop Include="Unity.RenderPipelines.Core.Runtime" />
+    <GameInterop Include="Unity.RenderPipelines.Universal.Runtime" />
+    <GameInterop Include="UnityEngine.CoreModule" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Source shared by our mods: the tag that describes a setting (ADR-020), the timing of a frame. -->
+    <Compile Include="../../build/ModSettingTag.cs" Link="ModSettingTag.cs" />
+    <Compile Include="../../build/UpdateCost.cs" Link="Core/UpdateCost.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OTH.PerformanceTuning.Tests" />
+  </ItemGroup>
+
+</Project>
