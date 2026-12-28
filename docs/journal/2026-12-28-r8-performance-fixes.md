@@ -77,4 +77,26 @@ Tests: `tools/bench.py` (its figures, its changes to the preferences, its order)
 
 ## Spec
 
-`docs/specs/PerformanceFixes.md`, written by a reading agent on 2026-12-28 for the three settings only, against ADR-010's whole mod: the measures ruled the rest out first. The orchestrating session read the spec and the agent's report only, scanned the spec for code-like text and private details (none), and checked that the decompiled folder is gone. Nothing in it was observed in the game. The user has not read it yet.
+`docs/specs/PerformanceFixes.md`, written by a reading agent on 2026-12-28 for the three settings only, against ADR-010's whole mod: the measures ruled the rest out first. The orchestrating session read the spec and the agent's report only, scanned the spec for code-like text and private details (none), and checked that the decompiled folder is gone. Nothing in it was observed in the game.
+
+## Design settled with the user (2026-12-28, ADR-018)
+
+It wins over the spec. The user was given the spec's sections 1, 2 and 10 to read, and accepted:
+
+- One number per setting and no switch: the game's own value turns the setting off.
+- Defaults: internal resolution 0.94, grass distance 70 m, LOD bias left at the game's value, since its effect shows. It can still be lowered.
+- Names that say what the setting does, not DLSS.
+- The player is told when a setting has no effect.
+- The log gives the game's value and ours at each application and each restoration.
+- The mod stands aside, and says so, while the original is loaded: the resolution would be reduced twice.
+- Name: OTH.PerformanceTuning, shown as "Performance Tuning".
+
+## Plan of the implementation, waiting for the user's word
+
+1. E.1, the facts the spec only deduces. OTH.CoDriver's `state` gives the LOD bias, the quality level, the pipeline's `renderScale`, the upscaler's input size and the plants' distances. One run without the original and one with it answer the open questions of the spec's section 12 that the design rests on, first of them: does the upscaling framework write its ratio at every frame. If it does not, the approach for the resolution is changed before any code of the mod.
+2. E.2, the core: bounds, what to write and what to put back, why a setting has no effect. Unit tests.
+3. E.3, the game layer and the entries with their `ModSettingTag`. Command files for each line of the spec's section 11 that needs no eye.
+4. E.4, the measures: `tools/bench.py`, the game with the two options one level lower and the new mod, against "Tuned" and against the game alone; the per-frame cost of the mod.
+5. E.5, the user's play test while driving, the review of the diff, the PR.
+
+Open: how the player is told that a setting has no effect. A `ModSettingTag` only describes, it has no live text (ADR-020). Either the condition stands in the setting's description and the live reason in the log, or the tag gains a live status, which changes OTH.ModSettings too and needs an ADR.
