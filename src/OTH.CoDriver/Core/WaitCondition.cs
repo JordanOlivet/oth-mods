@@ -6,7 +6,7 @@ namespace OTH.CoDriver.Core;
 
 /// <summary>
 /// The words of <c>wait until [timeout] &lt;path&gt; &lt;value&gt;</c>. The path runs through the <c>state</c>
-/// reply (<c>merchant.open</c>), or names a UI object and one of its fields: <c>ui.&lt;object
+/// reply (<c>merchant.open</c>) or, after <c>graphics.</c>, the <c>graphics</c> reply, or names a UI object and one of its fields: <c>ui.&lt;object
 /// name&gt;.&lt;field&gt;</c>, split at the last dot, so an object name may hold dots
 /// (<c>ui.OTH.GarageStatistics.Card.active</c>).
 /// </summary>

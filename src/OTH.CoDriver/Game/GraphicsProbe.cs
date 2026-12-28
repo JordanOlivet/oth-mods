@@ -35,7 +35,7 @@ internal static class GraphicsProbe
         string method = option == "QualityPreset" ? "ActivateQualityPreset" : "Apply" + option;
         MethodInfo apply = typeof(GraphicsSettingsState).GetMethod(method, [typeof(int)])
             ?? throw new InvalidOperationException($"the game has no graphics option {option}");
-        apply.Invoke(settings, [level]);
+        apply.Invoke(settings, BindingFlags.DoNotWrapExceptions, null, [level], null);
         return new Dictionary<string, object?> { ["option"] = option, ["level"] = level };
     }
 

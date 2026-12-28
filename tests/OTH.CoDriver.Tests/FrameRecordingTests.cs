@@ -60,6 +60,14 @@ public class FrameRecordingTests
         Assert.Null(probe.GraphicsApplied);
     }
 
+    [Fact]
+    public void WaitsForAValueOfTheGraphics()
+    {
+        runner.Enqueue("a.cmd", ["wait until 1 graphics.lodBias 2"]);
+
+        Assert.True(runner.Tick(0).Single().Reply.Ok);
+    }
+
     [Theory]
     [InlineData("graphics VolumetricLight high")]
     [InlineData("graphics VolumetricLight -1")]
