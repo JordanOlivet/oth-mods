@@ -7,13 +7,14 @@
     uv run tools/bench.py --variant without=off:OTHPerfFix.dll --variant tuned= --rounds 4
 
 Each variant is a name and its changes to the installed mods, comma separated: `off:<DLL>` turns a mod off,
-`<Section>.<Key>=<value>` sets a line of UserData/MelonPreferences.cfg, `game:<Option>=<level>` applies a level of one
+`<Section>.<Key>=<value>` sets a line of UserData/MelonPreferences.cfg (the MelonLoader mods only), `game:<Option>=<level>` applies a level of one
 of the game's graphics options for the run (`game:VolumetricLight=2`). A round plays every flyby once with every
 variant, one start of the game each (about a minute); the order turns from one round to the next, so a drift of the
 machine does not fall on one variant. Nothing else may load the graphics card meanwhile.
 
 The runs are kept in the --out folder, one line each in runs.jsonl with the frame times beside it; `--report <folder>`
-prints its table again. Exit code 0 when every run was measured, 1 when one was not, 2 on a wrong request.
+prints its table again. The mods as they were before are kept in %LOCALAPPDATA%/oth-mods/bench-mods/ until they are
+put back: after a bench that was cut, `--restore` puts them back. Exit code 0 when every run was measured, 1 when one was not, 2 on a wrong request.
 """
 from __future__ import annotations
 
@@ -32,6 +33,8 @@ from pathlib import Path
 import game
 
 PREFERENCES = "UserData/MelonPreferences.cfg"
+# The preferences and the names of the DLLs from before a run, on the disk: a bench killed in the middle loses its memory.
+KEPT_MODS = game.TOOL_DATA / "bench-mods"
 # The game's two flybys of its first valley, numbered from 1 as its -benchmarkIndex, and the seconds both spend on
 # their path: the first lasts about 21 s, the second about 19 s (2026-12-28).
 FLYBY_SECONDS = {1: 20, 2: 18}
@@ -132,12 +135,51 @@ def card_is_free() -> bool:
     return int(readings[0]) <= SETTLED_IDLE_PERCENT
 
 
+def installed_mod(name: str) -> Path:
+    path = next((path for path in game.mod_files() if path.name == name), None)
+    if path is None:
+        raise ValueError(f"no mod {name} is on: a variant without it would measure the same thing twice")
+    return path
+
+
+def check(changes: list[tuple[str, ...]]) -> None:
+    """Raises ValueError for a change that could not be applied, before any run."""
+    for kind, *rest in changes:
+        if kind == "off":
+            installed_mod(rest[0])
+        elif kind == "set":
+            set_preference((game.game_folder() / PREFERENCES).read_bytes().decode("utf-8"), *rest)
+
+
+def keep_mods() -> None:
+    writing = KEPT_MODS.with_name(KEPT_MODS.name + ".part")
+    shutil.rmtree(writing, ignore_errors=True)
+    writing.mkdir(parents=True)
+    shutil.copyfile(game.game_folder() / PREFERENCES, writing / "preferences.cfg")
+    (writing / "names.json").write_text(json.dumps([str(path) for path in sorted(game.mod_files())]), encoding="utf-8")
+    # Under its final name once complete only.
+    writing.rename(KEPT_MODS)
+
+
+def put_mods_back() -> bool:
+    """False, and the kept copy stays, when the mods are not as they were."""
+    if game.running():
+        print("bench: the game still runs: close it, then run tools/bench.py --restore")
+        return False
+    names = {Path(text) for text in json.loads((KEPT_MODS / "names.json").read_text(encoding="utf-8"))}
+    try:
+        shutil.copyfile(KEPT_MODS / "preferences.cfg", game.game_folder() / PREFERENCES)
+    finally:
+        named = game.restore_mod_names(names)
+    if named:
+        shutil.rmtree(KEPT_MODS)
+    return named
+
+
 def apply(changes: list[tuple[str, ...]]) -> None:
     for kind, *rest in changes:
         if kind == "off":
-            path = next((path for path in game.mod_files() if path.name == rest[0]), None)
-            if path is None:
-                raise FileNotFoundError(f"no mod {rest[0]} is on: a variant without it would measure the same thing twice")
+            path = installed_mod(rest[0])
             path.rename(game.other_name(path))
         elif kind == "set":
             path = game.game_folder() / PREFERENCES
@@ -151,27 +193,25 @@ def measure(variant: str, changes: list[tuple[str, ...]], flyby: int, number: in
     commands = out / f"{name}.cmd"
     options = "".join(f"graphics {change[1]} {change[2]}\n" for change in changes if change[0] == "game")
     commands.write_text(f"wait until 120 benchmarkRunning true\n{options}frames {name} {FLYBY_SECONDS[flyby]}\n", encoding="utf-8")
-    preferences = game.game_folder() / PREFERENCES
-    before, names = preferences.read_bytes(), game.mod_files()
     outbox = game.mailbox() / "outbox.jsonl"
     start = outbox.stat().st_size if outbox.exists() else 0
     with tempfile.TemporaryFile("w+", encoding="utf-8") as power_log:
         reader = gpu_reader(power_log)
+        keep_mods()
         try:
             apply(changes)
             code = game.run([commands], 200, f"-benchmark -benchmarkIndex {flyby} -benchmarkTime 13:00 -benchmarkNoQuit")
         finally:
             reader.terminate()
             reader.wait()
-            preferences.write_bytes(before)
-            game.restore_mod_names(names)
+            back = put_mods_back()
         power_log.seek(0)
         power = power_log.read()
     with outbox.open("rb") as stream:
         stream.seek(start)
         replies = [json.loads(line) for line in stream.read().splitlines()]
     recorded = next((reply for reply in replies if reply["cmd"].startswith("frames ") and reply["ok"]), None)
-    if code != 0 or recorded is None:
+    if code != 0 or recorded is None or not back:
         return None
     readings = power_between(power, recorded["startedAt"], recorded["endedAt"])
     if not readings:
@@ -200,7 +240,13 @@ def main() -> int:
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--out", type=Path, help="a new folder for the runs")
     parser.add_argument("--report", type=Path, help="print the table of that folder's runs, and measure nothing")
+    parser.add_argument("--restore", action="store_true", help="put the mods back after a bench that was cut")
     arguments = parser.parse_args()
+    if arguments.restore:
+        if not KEPT_MODS.exists():
+            print("bench: no bench was cut: nothing to put back")
+            return 0
+        return game.alone(lambda: 0 if put_mods_back() else 1)
     if arguments.report:
         print_report(arguments.report)
         return 0
@@ -210,12 +256,23 @@ def main() -> int:
         parser.error(str(error))
     if not variants or not arguments.out:
         parser.error("give at least one --variant, and --out")
+    if len(variants) < len(arguments.variant):
+        parser.error("two variants have the same name")
     return game.alone(lambda: play_rounds(variants, arguments.rounds, arguments.out))
 
 
 def play_rounds(variants: dict[str, list[tuple[str, ...]]], rounds: int, out: Path) -> int:
     if game.running() or game.save_backups().left_by_cut_run():
         print("bench: the game is running, or an earlier run was cut: see tools/game.py")
+        return 2
+    if KEPT_MODS.exists():
+        print(f"bench: an earlier bench was cut: --restore puts its mods back; to keep them as they are, delete {KEPT_MODS}")
+        return 2
+    try:
+        for changes in variants.values():
+            check(changes)
+    except ValueError as error:
+        print(f"bench: {error}")
         return 2
     out.mkdir(parents=True)
     number = failures = 0
@@ -232,13 +289,14 @@ def play_rounds(variants: dict[str, list[tuple[str, ...]]], rounds: int, out: Pa
                 if result is None:
                     failures += 1
                     print(f"bench: run {number} was not measured")
-                    if game.running() or game.save_backups().left_by_cut_run():
+                    if game.running() or KEPT_MODS.exists() or game.save_backups().left_by_cut_run():
                         return 1
                     continue
                 print(f"bench: result {json.dumps(result)}")
                 with (out / "runs.jsonl").open("a", encoding="utf-8") as stream:
                     stream.write(json.dumps(result) + "\n")
-    print_report(out)
+    if failures < number:
+        print_report(out)
     return 1 if failures else 0
 
 
