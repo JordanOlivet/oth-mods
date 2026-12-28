@@ -141,7 +141,7 @@ The fixes were seen in the game: `r8-e3-live.cmd` and `r8-e3-reload.cmd` passed 
 
 ## E.4, the measures (2026-12-29, 00:17 to 00:41)
 
-Same machine and flybys as series 1 to 3, nothing else loading the card. "Rework" is OTH.PerformanceTuning at its defaults with the game's volumetric fog option at 2 and ambient occlusion at 3; the game alone, the original on "Tuned" and the rework took turns, three runs each. The two rows with a lower LOD bias are a series of two runs each, just after. "Late" counts the frames over 12.5 ms in a run, a refresh missed at 120 Hz. It and the lows leave out the first 60 frames, where the game's options applied just before the recording hitch.
+Same machine and flybys as series 1 to 3, nothing else loading the card. "Rework" is OTH.PerformanceTuning at its defaults of then, a LOD bias of 2, with the game's volumetric fog option at 2 and ambient occlusion at 3; the game alone, the original on "Tuned" and the rework took turns, three runs each. The two rows with a lower LOD bias are a series of two runs each, just after. "Late" counts the frames over 12.5 ms in a run, a refresh missed at 120 Hz. It and the lows leave out the first 60 frames, where the game's options applied just before the recording hitch.
 
 | Variant | W, flyby 1 / 2 | Average | 1% low | 0.1% low | Late frames per run |
 |---|---|---|---|---|---|
@@ -151,7 +151,20 @@ Same machine and flybys as series 1 to 3, nothing else loading the card. "Rework
 | Rework, LOD bias 1.75 | 240.4 / 219.6 | 119.7 / 119.7 | 104 / 107 | 60 / 60 | 4 / 3 |
 | Rework, LOD bias 1.5 | 238.1 / 217.0 | 119.8 / 119.9 | 117 / 117 | 100 / 96 | 1 / 1 |
 
-- The rework at its defaults saves 9 and 19 W on the game alone. It takes 3 and 6 W more than "Tuned", and misses about 17 refreshes in the 20 s of the heavier flyby.
-- The LOD bias explains the gap: at 1.5 the rework is within 2 W of "Tuned", one way and the other, and misses about one refresh per run.
+- The rework with a LOD bias of 2 saves 9 and 19 W on the game alone. It takes 3 and 6 W more than "Tuned", and misses about 17 refreshes in the 20 s of the heavier flyby.
+- The LOD bias explains the gap: at 1.5 it saves 12 and 24 W on the game alone, the rework is within 2 W of "Tuned", one way and the other, and misses about one refresh per run.
 
 **Decision of the user (2026-12-29): the LOD bias defaults to 1.5**, over the game's own value settled before the measures. It is the value of the original's "Tuned" preset, so the look they already play with.
+
+## Second review and last runs (2026-12-29)
+
+A second agent reviewed the commits made since the first review: six findings, five fixed.
+
+- A LOD bias written but not sent to GPU Instancer was not sent again at the next check. The retry is now in the core (`RetriedCheck`, three tests, each seen failing on a planted bug), and tells the check that the one before it failed.
+- `tools/bench.py` could leave `nvidia-smi` running when the copy of the mods failed.
+- Wrong or stale sentences in the README and in E.4, and a log line without its figures after a retry.
+- Left as it is: the "no effect" log of the LOD bias has no unit test. It is one comparison in the game layer, seen in the game.
+
+On the final code, with the original turned off and the defaults of 0.94, 70 m and 1.5: the lines of `r8-e1-facts.cmd`, `r8-e3-live.cmd` and `r8-e3-reload.cmd` all passed.
+
+Not verified: the user's drive (their play test comes next), multiplayer, other maps, weathers and hours, the upscaler turned off, a check that fails in the game.
