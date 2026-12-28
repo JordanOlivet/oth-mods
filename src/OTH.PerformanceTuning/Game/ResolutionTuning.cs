@@ -54,7 +54,7 @@ internal sealed class ResolutionTuning(TuningSettings settings, ManualLogSource 
             // Only for a camera that was upscaled: the game has others that never are.
             if (logged.Remove(camera.Pointer))
             {
-                log.LogInfo("Internal resolution: no effect, the upscaler is off");
+                log.LogInfo("Internal resolution: no effect, the upscaler is off or draws several views");
             }
             return;
         }
