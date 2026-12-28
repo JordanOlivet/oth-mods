@@ -13,8 +13,24 @@ internal static class EnvironmentControl
     // The terrain shader's global wetness: x is how wet the ground looks.
     private static readonly int WetnessParams = Shader.PropertyToID("_Global_WetnessParams");
 
-    /// <summary>The fields under <c>environment</c>; <c>ready</c> is false outside a map.</summary>
+    /// <summary>
+    /// The fields under <c>environment</c>; <c>ready</c> is false outside a map, and when the read failed, with its
+    /// <c>error</c>. Every <c>wait until</c> on the state reads this while a map loads: a failure here must not fail
+    /// the waits on other fields.
+    /// </summary>
     public static IReadOnlyDictionary<string, object?> State()
+    {
+        try
+        {
+            return Read();
+        }
+        catch (Exception exception)
+        {
+            return new Dictionary<string, object?> { ["ready"] = false, ["error"] = $"{exception.GetType().Name}: {exception.Message}" };
+        }
+    }
+
+    private static Dictionary<string, object?> Read()
     {
         TimeManager? time = Manager();
         if (time == null)
@@ -34,7 +50,7 @@ internal static class EnvironmentControl
 
     public static IReadOnlyDictionary<string, object?> SetWeather(string profileName)
     {
-        TimeManager time = Manager() ?? throw new InvalidOperationException("no weather outside a map");
+        TimeManager time = OwnManager("weather");
         List<WeatherProfile> profiles = Resources.FindObjectsOfTypeAll<WeatherProfile>().ToList();
         WeatherProfile? wanted = profiles.Find(profile => string.Equals(profile.name, profileName, StringComparison.OrdinalIgnoreCase));
         if (wanted == null)
@@ -48,9 +64,16 @@ internal static class EnvironmentControl
 
     public static IReadOnlyDictionary<string, object?> SetTime(int hours)
     {
-        TimeManager time = Manager() ?? throw new InvalidOperationException("no time of day outside a map");
+        TimeManager time = OwnManager("time of day");
         time.Cheat_SetTime(hours, 0);
         return new Dictionary<string, object?> { ["hours"] = hours };
+    }
+
+    // The weather and the hour are networked: a value set without the authority is not the map's.
+    private static TimeManager OwnManager(string what)
+    {
+        TimeManager time = Manager() ?? throw new InvalidOperationException($"no {what} outside a map");
+        return time.HasStateAuthority ? time : throw new InvalidOperationException($"only the host sets the {what}");
     }
 
     // Its networked values throw until its network object is spawned.

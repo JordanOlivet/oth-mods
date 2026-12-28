@@ -481,4 +481,17 @@ public class RunnerTests
         Assert.Equal($"time takes an hour of the day, from 0 to 23: {hours}", reply.Error);
         Assert.Null(probe.HoursSet);
     }
+
+    [Theory]
+    [InlineData("weather")]
+    [InlineData("time")]
+    [InlineData("time 1 2")]
+    public void RefusesAWeatherOrATimeWithTheWrongWordCount(string line)
+    {
+        Enqueue(line);
+
+        Assert.False(runner.Tick(0).Single().Reply.Ok);
+        Assert.Null(probe.WeatherSet);
+        Assert.Null(probe.HoursSet);
+    }
 }
