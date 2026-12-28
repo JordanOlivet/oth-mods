@@ -4,7 +4,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.3.0
 
-- [~] R-8 Rework Performance Fixes: first what the game now does by itself and what the mod still brings, then the spec (moved from v0.4.0 on the user's word, 2026-12-28)
+- [~] R-8 Rework Performance Fixes: first what the game now does by itself and what the mod still brings, then the spec (moved from v0.4.0 on the user's word, 2026-12-28); written as OTH.PerformanceTuning and measured (journal 2026-12-28-r8-performance-fixes); remains: the user's play test while driving
 - [ ] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
 - [ ] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
