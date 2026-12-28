@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using BepInEx.Logging;
 using FunCore.Managers;
 using OTH.CoDriver.Core;
@@ -110,15 +109,9 @@ internal sealed class GameProbe : IGameProbe
 
     public IReadOnlyDictionary<string, object?> SetTime(int hours) => EnvironmentControl.SetTime(hours);
 
-    public IReadOnlyDictionary<string, object?> ApplyGraphics(string option, int level)
-    {
-        GraphicsSettingsState settings = UnityEngine.Object.FindObjectOfType<FPSBenchmarkTool>()?.graphicsSettingsState
-            ?? throw new InvalidOperationException("the graphics options are reached through the game's benchmark, which does not run");
-        MethodInfo apply = typeof(GraphicsSettingsState).GetMethod("Apply" + option, [typeof(int)])
-            ?? throw new InvalidOperationException($"the game has no graphics option {option}");
-        apply.Invoke(settings, [level]);
-        return new Dictionary<string, object?> { ["option"] = option, ["level"] = level };
-    }
+    public IReadOnlyDictionary<string, object?> Graphics() => GraphicsProbe.Read();
+
+    public IReadOnlyDictionary<string, object?> ApplyGraphics(string option, int level) => GraphicsProbe.Apply(option, level);
 
     public void StartFrames()
     {

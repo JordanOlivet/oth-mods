@@ -26,6 +26,12 @@ internal interface IGameProbe
     bool ScreenshotWritten(string path);
 
     /// <summary>
+    /// The fields of the <c>graphics</c> reply: the quality level, the LOD bias, the sizes the upscaler works with and
+    /// the distances of the grass. Apart from <see cref="State"/>, which the waits read ten times a second.
+    /// </summary>
+    IReadOnlyDictionary<string, object?> Graphics();
+
+    /// <summary>
     /// Applies a level of one of the game's graphics options, named as its settings do (<c>VolumetricLight</c>), without
     /// saving it to the player's settings, and gives the fields of the <c>graphics</c> reply. Throws an
     /// <see cref="System.InvalidOperationException"/> outside the game's benchmark, whose settings it uses, and for an

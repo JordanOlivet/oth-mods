@@ -52,6 +52,8 @@ internal sealed class FakeProbe : IGameProbe
 
     public bool ScreenshotWritten(string path) => ShotWritten && path == ShotAsked;
 
+    public IReadOnlyDictionary<string, object?> Graphics() => new Dictionary<string, object?> { ["lodBias"] = 2 };
+
     public string? GraphicsApplied { get; private set; }
 
     public IReadOnlyDictionary<string, object?> ApplyGraphics(string option, int level)
