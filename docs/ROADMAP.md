@@ -12,7 +12,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## v0.4.0
 
-- [ ] R-5 Rework Wet World, last, after the other mods: only what the game does not do by itself (the user's word, 2026-12-28); the spec is written (branch `r5-wet-world`, journal 2026-12-23-r5-wet-world)
+- [ ] R-5 Rework Wet World, last, after the other mods: only what the game does not do by itself (the user's word, 2026-12-28); the spec is written (`docs/specs/WetWorld.md`, journal 2026-12-23-r5-wet-world)
 
 ## Not scheduled
 

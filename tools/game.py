@@ -39,6 +39,7 @@ import subprocess
 import sys
 import time
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 import codriver
@@ -230,7 +231,7 @@ def launch() -> int:
     return code
 
 
-def start() -> tuple[int, game_desktop.Started | None]:
+def start(extra_arguments: str = "") -> tuple[int, game_desktop.Started | None]:
     """Launches the game; returns launch's exit code and the game's process when it is ready."""
     if running():
         print("game: the game is already running: stop it first, or drive it with tools/codriver.py")
@@ -257,7 +258,8 @@ def start() -> tuple[int, game_desktop.Started | None]:
         return 2, None
     started = time.time()
     try:
-        game = game_desktop.start(game_folder() / PROCESS, STEAM_ARGUMENTS, STEAM_ENVIRONMENT)
+        game = game_desktop.start(
+            game_folder() / PROCESS, f"{STEAM_ARGUMENTS} {extra_arguments}".rstrip(), STEAM_ENVIRONMENT)
     except OSError as error:
         print(f"game: could not start the game on its desktop: {error}")
         return 2, None
@@ -334,14 +336,14 @@ def check_log(patterns: list[str]) -> int:
     return 1 if missing else 0
 
 
-def run(files: list[Path], timeout: float) -> int:
+def run(files: list[Path], timeout: float, extra_arguments: str = "") -> int:
     settings = backup_settings()
     names = mod_files()
     result = 0
     named = False
     try:
         for file in files:
-            result = play(file, timeout)
+            result = play(file, timeout, extra_arguments)
             if result != 0:
                 break
     finally:
@@ -353,16 +355,16 @@ def run(files: list[Path], timeout: float) -> int:
     return result or (0 if named else 1)
 
 
-def play(file: Path, timeout: float) -> int:
+def play(file: Path, timeout: float, extra_arguments: str = "") -> int:
     lines = file.read_text(encoding="utf-8").splitlines()
     try:
-        return play_on_borrowed_save(file, lines, timeout)
+        return play_on_borrowed_save(file, lines, timeout, extra_arguments)
     finally:
         put_save_back()
 
 
-def play_on_borrowed_save(file: Path, lines: list[str], timeout: float) -> int:
-    code, game = start()
+def play_on_borrowed_save(file: Path, lines: list[str], timeout: float, extra_arguments: str) -> int:
+    code, game = start(extra_arguments)
     if game is None:
         # start() kills a game it started and could not use; a game already running is the user's, left alone.
         return code
@@ -389,20 +391,26 @@ def main() -> int:
     parser.add_argument("action", choices=["launch", "stop", "run", "backup", "restore", "keep"])
     parser.add_argument("files", nargs="*", type=Path, help="the command files of run, one start of the game each; the zip of restore")
     parser.add_argument("--timeout", type=float, default=300, help="seconds run waits for the file's replies")
+    parser.add_argument("--game-arguments", default="", help="arguments run adds to the game's, such as its -benchmark ones")
     arguments = parser.parse_args()
     if arguments.action == "run" and not arguments.files:
         parser.error("run takes a command file")
     if arguments.action == "restore" and len(arguments.files) > 1:
         parser.error("restore takes one backup")
+    return alone(lambda: act(arguments))
+
+
+def alone(work: Callable[[], int]) -> int:
+    """Does the work while no other tool launches the game, or returns 2 at once."""
     TOOL_DATA.mkdir(parents=True, exist_ok=True)
     # Two of these at once would each take the other's run for a cut one. Windows frees the lock when the process ends.
     with LOCK_FILE.open("w") as lock:
         try:
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            print("game: another game.py is at work: wait until it ends")
+            print("game: another tool is at work on the game: wait until it ends")
             return 2
-        return act(arguments)
+        return work()
 
 
 def act(arguments: argparse.Namespace) -> int:
@@ -429,7 +437,7 @@ def act(arguments: argparse.Namespace) -> int:
         print(f"game: the mods' settings and DLL names may be left changed too; their backups are in {SETTINGS_BACKUP_FOLDER}")
         return 2
     if arguments.action == "run":
-        return run(arguments.files, arguments.timeout)
+        return run(arguments.files, arguments.timeout, arguments.game_arguments)
     backup_settings()
     return launch()
 

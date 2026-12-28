@@ -25,6 +25,16 @@ internal interface IGameProbe
     /// <summary>Whether the capture asked for is written whole.</summary>
     bool ScreenshotWritten(string path);
 
+    /// <summary>Starts keeping the time of each frame, from the next one on.</summary>
+    void StartFrames();
+
+    /// <summary>
+    /// Ends the recording and writes its times to that file, one frame per line, in milliseconds. Gives the fields of
+    /// the <c>frames</c> reply: the count of <c>frames</c>, the <c>path</c>, and when it started and ended
+    /// (<c>startedAt</c>, <c>endedAt</c>, in seconds since 1970, to match another tool's readings).
+    /// </summary>
+    IReadOnlyDictionary<string, object?> StopFrames(string path);
+
     /// <summary>
     /// Plays a click on the active object at that path through the game's UI, and gives the fields of the
     /// <c>click</c> reply: the object's <c>path</c> and the <c>handler</c> that took the click. Throws an

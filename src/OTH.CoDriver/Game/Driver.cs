@@ -18,6 +18,7 @@ internal sealed class Driver
     private readonly Runner runner;
     private readonly FrameRate frameRate = new();
     private readonly UpdateCost cost = new();
+    private readonly FrameRecorder recorder = new();
     private double nextPoll;
     private double nextCostLog = CostLogSeconds;
 
@@ -25,7 +26,7 @@ internal sealed class Driver
     {
         this.mailbox = mailbox;
         this.log = log;
-        probe = new GameProbe(frameRate, cost, log);
+        probe = new GameProbe(frameRate, cost, recorder, log);
         runner = new Runner(probe, mailbox.ShotsFolder);
     }
 
@@ -34,6 +35,7 @@ internal sealed class Driver
         long start = Stopwatch.GetTimestamp();
         double now = Time.realtimeSinceStartupAsDouble;
         frameRate.AddFrame(Time.unscaledDeltaTime);
+        recorder.AddFrame(Time.unscaledDeltaTime);
         if (now >= nextPoll)
         {
             nextPoll = now + InboxPollSeconds;

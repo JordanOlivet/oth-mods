@@ -52,6 +52,18 @@ internal sealed class FakeProbe : IGameProbe
 
     public bool ScreenshotWritten(string path) => ShotWritten && path == ShotAsked;
 
+    public bool FramesStarted { get; private set; }
+
+    public string? FramesWrittenTo { get; private set; }
+
+    public void StartFrames() => FramesStarted = true;
+
+    public IReadOnlyDictionary<string, object?> StopFrames(string path)
+    {
+        FramesWrittenTo = path;
+        return new Dictionary<string, object?> { ["frames"] = 2 };
+    }
+
     public IReadOnlyDictionary<string, object?> Click(UiPath path)
     {
         string objectName = path.Text;
