@@ -153,3 +153,5 @@ Same machine and flybys as series 1 to 3, nothing else loading the card. "Rework
 
 - The rework at its defaults saves 9 and 19 W on the game alone. It takes 3 and 6 W more than "Tuned", and misses about 17 refreshes in the 20 s of the heavier flyby.
 - The LOD bias explains the gap: at 1.5 the rework is within 2 W of "Tuned", one way and the other, and misses about one refresh per run.
+
+**Decision of the user (2026-12-29): the LOD bias defaults to 1.5**, over the game's own value settled before the measures. It is the value of the original's "Tuned" preset, so the look they already play with.

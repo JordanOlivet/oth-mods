@@ -23,7 +23,7 @@ internal sealed class TuningSettings
         grassDistance = Bind(config, "GrassDistance", 70, 20, GameGrassDistance, 5, "Full grass distance (m)", "Distance d'herbe dense (m)",
             "The distance up to which grass keeps its full density; it thins out beyond. 200 is the game's own.",
             "La distance jusqu'à laquelle l'herbe garde toute sa densité ; elle s'éclaircit au-delà. 200 : comme le jeu.");
-        lodBias = Bind(config, "LodBias", GameLodBias, 0.5f, GameLodBias, 0.05, "Distant detail", "Détail au loin",
+        lodBias = Bind(config, "LodBias", 1.5f, 0.5f, GameLodBias, 0.05, "Distant detail", "Détail au loin",
             "How far trees and objects keep their detailed models. 2 is the game's own at Ultra. Lower saves power, and distant trees turn into flat shapes. No effect in a preset already at or under this value (1 at High).",
             "Jusqu'où les arbres et les objets gardent leur modèle détaillé. 2 : comme le jeu en Ultra. Plus bas consomme moins, et les arbres lointains deviennent des aplats. Sans effet si le préréglage est déjà à cette valeur ou dessous (1 en High).");
     }
