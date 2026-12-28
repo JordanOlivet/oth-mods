@@ -38,4 +38,4 @@ These are other authors' mods, on their pages; we only say which version runs wi
 
 Each one loads without an error on the game of 2026-12-17; none was played since that update.
 
-Broken by that update, and to be reworked here: Wet World (two game members it uses are gone) and Performance Fixes (its remote headlight shadows patch does not install). We still run them, as they load, but leave them out if you want only what works; the order of their reworks is in [the roadmap](ROADMAP.md).
+Broken by that update, and to be reworked here: Wet World (two game members it uses are gone) and Performance Fixes (its remote headlight shadows patch does not install). Leave Wet World out for now: with its default settings it keeps the ground dry in the rain, which the game wets by itself (measured on 2026-12-23). We still run Performance Fixes, whose other fixes load; the order of their reworks is in [the roadmap](ROADMAP.md).
