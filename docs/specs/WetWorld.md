@@ -410,7 +410,7 @@ Every other member the mod uses is still present (the missing members tool lists
 
 | Way | How | Notes |
 |-----|-----|-------|
-| Game member, for the test mod | `TimeManager.Instance.SetWeatherImmediately(WeatherProfile)` or `SetWeather(WeatherProfile)` (with the transition) | best candidate for a command file: OTH.CoDriver has no weather command today. The profiles are at hand in `WeatherDetectorConfig.rainyWeatherProfiles`, and their names in `TimeManager.cozyWeatherProfileIds.IdToProfileName` |
+| Game member, for the test mod | `TimeManager.Instance.SetWeatherImmediately(WeatherProfile)` or `SetWeather(WeatherProfile)` (with the transition) | what OTH.CoDriver's `weather` command calls, added after this spec was first written. The profiles are at hand in `WeatherDetectorConfig.rainyWeatherProfiles`, and their names in `TimeManager.cozyWeatherProfileIds.IdToProfileName` |
 | Game member | `CheatsManager.RPC_SetWeather(string nextWeatherProfileName, bool immediate)`, `TimeManager.RPC_SetWeather(int weatherProfileId)` | networked; host |
 | The game's own terminal | `ListWeathers`, `SetWeather <index> <skipTransition>`, `GetCurrentWeather`, `SetTime`, `PauseTime`; `SetWetness <0 to 1>` acts on the car | the commands are in the released game's data; whether the terminal opens in it is not known (`TerminalManager`) |
 | The game's benchmark start | command line `-benchmarkweather` and its neighbors (`BenchmarkBootConfig`, `BenchmarkBootRunner`) | not tried; it starts an area by itself |
