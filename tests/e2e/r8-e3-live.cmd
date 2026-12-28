@@ -1,6 +1,6 @@
 # R-8, E.3: Performance Tuning's settings moved in the panel while a map is on, read back in the game, then given back.
 # Run it with `uv run tools/game.py run tests/e2e/r8-e3-live.cmd`, Performance Fixes off, the game in French at Ultra with
-# the upscaler in Balanced, and the mod's settings at their defaults. It reaches play: game.py puts the save back.
+# the upscaler in Balanced on a 3840x2019 window, and the mod's settings at their defaults. It reaches play: game.py puts the save back.
 # expect-log: Performance Tuning 0.1.0 loaded in game .*: internal resolution 0.94, full grass distance 70 m, LOD bias 2
 # expect-log: Full grass distance: 200 -> 70 m, the game's is 200
 # expect-log: Full grass distance: \d+ -> 200 m, the game's is 200
@@ -52,6 +52,7 @@ pad dpadRight 5
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row3/Value.text 2
 key F9
 wait until 3 ui.OTH.ModSettings.active false
-wait seconds 1.5
-# Everything given back: the game's own 2, 200 and the mode's size.
-graphics
+# Everything given back: the game's own 200, 2 and the mode's size.
+wait until 5 graphics.grass.thinningFrom 200
+wait until 5 graphics.lodBias 2
+wait until 5 graphics.upscaler.input 2258x1187

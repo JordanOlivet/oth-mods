@@ -51,6 +51,11 @@ internal sealed class ResolutionTuning(TuningSettings settings, ManualLogSource 
         UpscalerController_URP? controller = camera.GetComponent<UpscalerController_URP>();
         if (controller == null || !controller.enabled || controller._viewCount > 1)
         {
+            // Only for a camera that was upscaled: the game has others that never are.
+            if (logged.Remove(camera.Pointer))
+            {
+                log.LogInfo("Internal resolution: no effect, the upscaler is off");
+            }
             return;
         }
         UpscalerQuality mode = controller.qualityMode;
