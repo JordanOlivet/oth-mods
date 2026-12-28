@@ -196,8 +196,8 @@ def measure(variant: str, changes: list[tuple[str, ...]], flyby: int, number: in
     outbox = game.mailbox() / "outbox.jsonl"
     start = outbox.stat().st_size if outbox.exists() else 0
     with tempfile.TemporaryFile("w+", encoding="utf-8") as power_log:
-        reader = gpu_reader(power_log)
         keep_mods()
+        reader = gpu_reader(power_log)
         try:
             apply(changes)
             code = game.run([commands], 200, f"-benchmark -benchmarkIndex {flyby} -benchmarkTime 13:00 -benchmarkNoQuit")
