@@ -67,6 +67,8 @@ The captures: the first flyby's camera frozen 8 s in, and the parked car on the 
 - The options were applied just before the recording, so a hitch they cause counts in the lows of their three rows: compare their power, not their lows.
 - "Tuned" had a 1 % low of 111, 110 and 120 on the first flyby in the three series: the lows compare within a series, not between them.
 
+**Decision of the user (2026-12-28): a reduced rework, with three settings: the upscaler's input, the LOD bias, the grass distance.** The fog and the occlusion are left to the game's own options, one level lower. Dropped: the fog history swap, which changes the game's code in memory, and the water pre-pass, for 1 W at most; the terrain renderer; the resolution that follows a target rate; the other players' headlight shadows. The rework is worth its simplicity and its strength against updates, not more power saved than "Tuned". Keeping the original as it is was offered too.
+
 Not measured: the upscaling mode one step lower, the vegetation density alone.
 
 Not verified: driving, other areas, weathers and hours, the processor's power, the look of each setting, multiplayer.
