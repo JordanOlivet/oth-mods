@@ -136,3 +136,20 @@ By an agent without the author's context: nine findings, all taken.
 - The command files assert the values read back (`wait until graphics.<field>`) instead of printing them.
 - OTH.CoDriver: an error the game throws in `graphics` is given as it is, and `state` no longer searches the scene for the benchmark at each read.
 - README and STATUS had nothing on the mod.
+
+The fixes were seen in the game: `r8-e3-live.cmd` and `r8-e3-reload.cmd` passed with their new assertions, `r8-e1-facts.cmd` logged `LOD bias: 1.5 has no effect at quality level 3, the game's is 1 already`. Not seen: a check that fails and is tried again, the upscaler turned off.
+
+## E.4, the measures (2026-12-29, 00:17 to 00:41)
+
+Same machine and flybys as series 1 to 3, nothing else loading the card. "Rework" is OTH.PerformanceTuning at its defaults with the game's volumetric fog option at 2 and ambient occlusion at 3; the game alone, the original on "Tuned" and the rework took turns, three runs each. The two rows with a lower LOD bias are a series of two runs each, just after. "Late" counts the frames over 12.5 ms in a run, a refresh missed at 120 Hz. It and the lows leave out the first 60 frames, where the game's options applied just before the recording hitch.
+
+| Variant | W, flyby 1 / 2 | Average | 1% low | 0.1% low | Late frames per run |
+|---|---|---|---|---|---|
+| Game alone | 250.3 / 240.6 | 105.1 / 114.4 | 60 / 60 | 60 / 60 | 293 / 100 |
+| Original, Tuned (LOD bias 1.5) | 239.1 / 215.4 | 120.0 / 120.0 | 120 / 116 | 120 / 90 | 0 / 1 |
+| Rework, LOD bias 2 (the game's) | 241.6 / 221.7 | 119.0 / 119.9 | 69 / 118 | 60 / 103 | 17 / 0 |
+| Rework, LOD bias 1.75 | 240.4 / 219.6 | 119.7 / 119.7 | 104 / 107 | 60 / 60 | 4 / 3 |
+| Rework, LOD bias 1.5 | 238.1 / 217.0 | 119.8 / 119.9 | 117 / 117 | 100 / 96 | 1 / 1 |
+
+- The rework at its defaults saves 9 and 19 W on the game alone. It takes 3 and 6 W more than "Tuned", and misses about 17 refreshes in the 20 s of the heavier flyby.
+- The LOD bias explains the gap: at 1.5 the rework is within 2 W of "Tuned", one way and the other, and misses about one refresh per run.
