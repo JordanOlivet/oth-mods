@@ -299,6 +299,8 @@ internal sealed class Runner
         return null;
     }
 
+    private const string GraphicsPrefix = "graphics.";
+
     private Reply? StartWaitUntil(IReadOnlyList<string> words, double nowSeconds)
     {
         WaitCondition condition = WaitCondition.Parse(words);
@@ -333,6 +335,11 @@ internal sealed class Runner
         {
             fieldPath = condition.UiField!;
             return probe.Ui(UiPath.Parse(condition.UiObject));
+        }
+        if (condition.Path.StartsWith(GraphicsPrefix, StringComparison.Ordinal))
+        {
+            fieldPath = condition.Path[GraphicsPrefix.Length..];
+            return probe.Graphics();
         }
         fieldPath = condition.Path;
         return probe.State();

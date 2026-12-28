@@ -29,6 +29,10 @@ internal sealed class GameProbe : IGameProbe
         this.log = log;
     }
 
+    private static readonly bool Benchmarking = Environment.GetCommandLineArgs().Contains("-benchmark");
+
+    private FPSBenchmarkTool? benchmark;
+
     public IReadOnlyDictionary<string, object?> State()
     {
         GameStateManager? manager = HybridSingleton<GameStateManager>.Instance;
@@ -55,10 +59,18 @@ internal sealed class GameProbe : IGameProbe
     }
 
     // The game's own benchmark, armed by its -benchmark arguments: its camera follows a path once this is true.
-    private static bool BenchmarkRunning()
+    private bool BenchmarkRunning()
     {
-        var tool = UnityEngine.Object.FindObjectOfType<FPSBenchmarkTool>();
-        return tool != null && tool.runningPlayableDirector != null;
+        // Armed at the game's start only; without the argument, a search of the scene at each read would find nothing.
+        if (!Benchmarking)
+        {
+            return false;
+        }
+        if (benchmark == null)
+        {
+            benchmark = UnityEngine.Object.FindObjectOfType<FPSBenchmarkTool>();
+        }
+        return benchmark != null && benchmark.runningPlayableDirector != null;
     }
 
     // The mechanic menu while it is the top state; "open" is false under a popup or once it closed.
