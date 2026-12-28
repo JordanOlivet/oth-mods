@@ -125,3 +125,14 @@ Seen in the game, on the desktop of its own:
 | The cost per frame | `Update` mean 0.003 ms, worst 2.5 ms (a grass application); the upscaler hook mean 0.002 ms per call, worst 4.2 ms, over a run of 5127 frames |
 
 Unit tests: 13, each test function seen failing on a planted bug.
+
+## Review of the diff (2026-12-29)
+
+By an agent without the author's context: nine findings, all taken.
+
+- `tools/bench.py` kept the preferences and the DLLs' names of before a run in memory only, so a bench killed in the middle lost them: they are on the disk until they are put back, a cut bench refuses the next one, `--restore` puts them back. Every change is checked before the first run, two variants of one name are refused, and a series with no measured run prints no report. Its docstring says that it sets the MelonLoader mods' preferences only.
+- One exception stopped the LOD bias or grass check for the session, with the values left lowered: five in a row are needed, and the warning says that what was lowered stays so.
+- The log now says when a setting has no effect: the LOD bias under the limit already, the upscaler turned off.
+- The command files assert the values read back (`wait until graphics.<field>`) instead of printing them.
+- OTH.CoDriver: an error the game throws in `graphics` is given as it is, and `state` no longer searches the scene for the benchmark at each read.
+- README and STATUS had nothing on the mod.

@@ -9,20 +9,21 @@ namespace OTH.PerformanceTuning.Game;
 
 /// <summary>
 /// The clock of the mod: once a second, the two values the game changes a few times per session at most are checked, and
-/// a setting moved in the panel is applied. A check that fails is given up for the session.
+/// a setting moved in the panel is applied. A check that fails several times in a row is given up for the session.
 /// </summary>
 internal sealed class TuningFrame
 {
     private const string OriginalMod = "OTHPerfFix";
     private const double CheckSeconds = 1;
+    // A map half loaded can fail a check once; a game update fails it each time.
+    private const int FailuresAllowed = 5;
     private const double FirstCostLogSeconds = 60;
     private const double CostLogSeconds = 300;
 
     private readonly ResolutionTuning resolution;
     private readonly ManualLogSource log;
     private readonly UpdateCost cost = new();
-    private Action? lodBias;
-    private Action? grass;
+    private readonly Check[] checks;
     private bool started;
     private double nextCheck;
     private double nextCostLog = FirstCostLogSeconds;
@@ -30,8 +31,7 @@ internal sealed class TuningFrame
     public TuningFrame(ResolutionTuning resolution, LodBiasTuning lodBias, GrassTuning grass, ManualLogSource log)
     {
         this.resolution = resolution;
-        this.lodBias = lodBias.Check;
-        this.grass = grass.Check;
+        checks = [new Check("LOD bias", lodBias.Check), new Check("Full grass distance", grass.Check)];
         this.log = log;
     }
 
@@ -47,8 +47,10 @@ internal sealed class TuningFrame
         if (now >= nextCheck)
         {
             nextCheck = now + CheckSeconds;
-            Run(ref lodBias, "LOD bias");
-            Run(ref grass, "Full grass distance");
+            foreach (Check check in checks)
+            {
+                Run(check);
+            }
         }
         cost.Add((Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
         if (now >= nextCostLog)
@@ -63,24 +65,39 @@ internal sealed class TuningFrame
     {
         if (AppDomain.CurrentDomain.GetAssemblies().Any(assembly => assembly.GetName().Name == OriginalMod))
         {
-            lodBias = null;
-            grass = null;
+            nextCheck = double.PositiveInfinity;
             log.LogWarning($"Performance Fixes ({OriginalMod}.dll) is loaded and sets the same values: this mod does nothing. Turn one of the two off, then restart the game.");
             return;
         }
         resolution.Enabled = true;
     }
 
-    private void Run(ref Action? check, string name)
+    private void Run(Check check)
     {
+        if (check.Failures >= FailuresAllowed)
+        {
+            return;
+        }
         try
         {
-            check?.Invoke();
+            check.Work();
+            check.Failures = 0;
         }
         catch (Exception exception)
         {
-            check = null;
-            log.LogWarning($"{name}: off for this session after an error: {exception}");
+            check.Failures++;
+            log.LogWarning(check.Failures < FailuresAllowed
+                ? $"{check.Name}: failed, tried again in {CheckSeconds} s: {exception.Message}"
+                : $"{check.Name}: given up for this session, what was already lowered stays so until the game restarts: {exception}");
         }
+    }
+
+    private sealed class Check(string name, Action work)
+    {
+        public string Name => name;
+
+        public Action Work => work;
+
+        public int Failures { get; set; }
     }
 }

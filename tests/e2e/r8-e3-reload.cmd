@@ -1,6 +1,7 @@
 # R-8, E.3: a map left and loaded again: the grass comes back with the game's distance, and is lowered again.
 # Run it with `uv run tools/game.py run tests/e2e/r8-e3-reload.cmd`, Performance Fixes off and the mod at its defaults.
 # It reaches play: game.py puts the save back. The log shows `Full grass distance: 200 -> 70 m` once per loading.
+# expect-log: Full grass distance: 200 -> 70 m, the game's is 200
 wait until 120 topState StateMainMenu
 wait seconds 2
 pad device xbox
@@ -17,7 +18,7 @@ wait seconds 1
 pad buttonSouth
 wait until 40 topState StateGame
 wait seconds 6
-graphics
+wait until 5 graphics.grass.thinningFrom 70
 key Escape
 wait until 5 topState StatePauseMenu
 wait seconds 1
@@ -41,4 +42,4 @@ wait seconds 1
 pad buttonSouth
 wait until 40 topState StateGame
 wait seconds 6
-graphics
+wait until 5 graphics.grass.thinningFrom 70

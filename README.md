@@ -67,6 +67,20 @@ The footer of the card shows the hints of the device used last, with the game's 
 
 To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
 
+## OTH.PerformanceTuning
+
+Three settings that lower the graphics card's work, and so its power at the same frame rate, where the game's own options have no setting for it. They are in OTH.ModSettings' panel (F9), where a change applies at once, and in `BepInEx/config/oth.performancetuning.cfg`, read at the next start. Each one only lowers the game's value, and gives it back at the end of its range.
+
+| Setting | Default | The game's own | What it does |
+|---------|---------|----------------|--------------|
+| `InternalResolution` | 0.94 | 1 | What the upscaler (DLSS, FSR) starts from, on each side, as a share of what its mode gives. No effect with upscaling off, in native mode, and in Performance and Ultra Performance. |
+| `GrassDistance` | 70 | 200 | The distance in metres up to which grass keeps its full density. |
+| `LodBias` | 2 | 2 at Ultra | How far trees and objects keep their detailed models. It is left alone by default, since its effect shows: distant trees turn into flat shapes. |
+
+It is a rework of [Performance Fixes](https://www.nexusmods.com/overthehill/mods/68) by Hansenbansen, written here from a description of its behavior and none of its code (`docs/specs/PerformanceFixes.md`). The idea of these settings and their values are Hansenbansen's; thanks to them. The original does more: only what the measures showed to matter is here, and the game's own options for the volumetric fog and the ambient occlusion, one level lower, replace two others. Remove or disable Performance Fixes before installing it: while both are loaded, this mod does nothing and says so in the log.
+
+To test it, copy `OTH.PerformanceTuning.dll` to `BepInEx/plugins/` and enter a map. `BepInEx/LogOutput.log` shows `Performance Tuning 0.1.0 loaded in game ...`, then `Full grass distance: 200 -> 70 m, the game's is 200` and `Internal resolution: Balanced starts from 2123x1116, the game's is 2258x1187`, with the sizes of your screen and mode; a setting without effect says so there. It changes only what the local player sees; not tested in multiplayer.
+
 ## After a game update: what broke
 
 ```sh
