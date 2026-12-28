@@ -33,6 +33,7 @@ class BenchTest(unittest.TestCase):
 
     def test_a_variant_reads_its_changes(self) -> None:
         self.assertEqual(bench.parse_variant("a=off:X.dll,Visual.Lod=2"), ("a", [("off", "X.dll"), ("set", "Visual", "Lod", "2")]))
+        self.assertEqual(bench.parse_variant("b=game:VolumetricLight=2"), ("b", [("game", "VolumetricLight", "2")]))
         self.assertEqual(bench.parse_variant("tuned="), ("tuned", []))
         for wrong in ("tuned", "a b=", "a=Lod=2"):
             with self.assertRaises(ValueError):

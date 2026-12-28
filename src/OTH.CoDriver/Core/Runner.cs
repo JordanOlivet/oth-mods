@@ -171,6 +171,10 @@ internal sealed class Runner
                 return Reply.Success();
             case "screenshot" when words.Count == 1:
                 return StartScreenshot(words[0], nowSeconds);
+            case "graphics" when words.Count == 2:
+                return ControlName.IsMatch(words[0]) && int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out int level)
+                    ? Reply.Success(probe.ApplyGraphics(words[0], level))
+                    : Reply.Failure($"graphics takes an option's name and its level, 0 or more: {words[0]} {words[1]}");
             case "frames" when words.Count == 2:
                 return StartFrames(words[0], words[1], nowSeconds);
             case "wait" when words.Count == 2 && words[0] == "seconds":
