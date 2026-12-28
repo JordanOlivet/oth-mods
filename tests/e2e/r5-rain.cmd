@@ -19,11 +19,14 @@ pad buttonSouth
 wait until 40 topState StateGame
 wait seconds 6
 weather Clear_Canada
+wait until 5 environment.weather Clear_Canada
 time 13
+wait until 5 environment.hours 13
 wait seconds 10
 state
 screenshot r5-1-dry
 weather Heavy_Precipitation_Canada
+wait until 5 environment.weather Heavy_Precipitation_Canada
 wait seconds 30
 state
 screenshot r5-2-rain30
@@ -31,7 +34,9 @@ wait seconds 80
 state
 screenshot r5-3-rain110
 weather Clear_Canada
+wait until 5 environment.weather Clear_Canada
 time 13
+wait until 5 environment.hours 13
 wait seconds 10
 state
 screenshot r5-4-after10
