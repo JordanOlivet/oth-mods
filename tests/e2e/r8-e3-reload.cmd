@@ -1,6 +1,6 @@
 # R-8, E.3: a map left and loaded again: the grass comes back with the game's distance, and is lowered again.
 # Run it with `uv run tools/game.py run tests/e2e/r8-e3-reload.cmd`, Performance Fixes off and the mod at its defaults.
-# It reaches play: game.py puts the save back. The log shows `Full grass distance: 200 -> 70 m` once per loading.
+# Not in the same call as r8-e3-live.cmd, which leaves the settings at the game's own values. It reaches play: game.py puts the save back. The log shows `Full grass distance: 200 -> 70 m` once per loading.
 # expect-log: Full grass distance: 200 -> 70 m, the game's is 200
 wait until 120 topState StateMainMenu
 wait seconds 2
