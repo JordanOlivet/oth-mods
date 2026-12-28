@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using BepInEx.Logging;
 using DistantLands.Cozy.Data;
 using OTH.CoDriver.Core;
 using UnityEngine;
@@ -13,20 +14,31 @@ internal static class EnvironmentControl
     // The terrain shader's global wetness: x is how wet the ground looks.
     private static readonly int WetnessParams = Shader.PropertyToID("_Global_WetnessParams");
 
+    // Waits read the state ten times a second: a failure is logged once, until it changes or ends.
+    private static string? loggedError;
+
     /// <summary>
     /// The fields under <c>environment</c>; <c>ready</c> is false outside a map, and when the read failed, with its
     /// <c>error</c>. Every <c>wait until</c> on the state reads this while a map loads: a failure here must not fail
     /// the waits on other fields.
     /// </summary>
-    public static IReadOnlyDictionary<string, object?> State()
+    public static IReadOnlyDictionary<string, object?> State(ManualLogSource log)
     {
         try
         {
-            return Read();
+            IReadOnlyDictionary<string, object?> fields = Read();
+            loggedError = null;
+            return fields;
         }
         catch (Exception exception)
         {
-            return new Dictionary<string, object?> { ["ready"] = false, ["error"] = $"{exception.GetType().Name}: {exception.Message}" };
+            string error = $"{exception.GetType().Name}: {exception.Message}";
+            if (error != loggedError)
+            {
+                log.LogWarning($"Cannot read the environment, state gives it as not ready: {error}");
+                loggedError = error;
+            }
+            return new Dictionary<string, object?> { ["ready"] = false, ["error"] = error };
         }
     }
 

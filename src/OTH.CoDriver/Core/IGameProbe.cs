@@ -84,10 +84,10 @@ internal interface IGameProbe
     /// <summary>
     /// Sets the weather of that profile name at once, without the game's transition, and gives the fields of the
     /// <c>weather</c> reply: the <c>profile</c> set. Throws an <see cref="System.InvalidOperationException"/> outside a
-    /// map, and one that lists the known names when none is that one.
+    /// map or on a client, which has no authority over it, and one that lists the known names when none is that one.
     /// </summary>
     IReadOnlyDictionary<string, object?> SetWeather(string profileName);
 
-    /// <summary>Sets the time of day, with the fields of the <c>time</c> reply: <c>hours</c>. Throws as <see cref="SetWeather"/> outside a map.</summary>
+    /// <summary>Sets the time of day, with the fields of the <c>time</c> reply: <c>hours</c>. Throws as <see cref="SetWeather"/> outside a map or on a client.</summary>
     IReadOnlyDictionary<string, object?> SetTime(int hours);
 }

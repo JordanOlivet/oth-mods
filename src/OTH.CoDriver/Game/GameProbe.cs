@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using BepInEx.Logging;
 using FunCore.Managers;
 using OTH.CoDriver.Core;
 using OTH.Shared;
@@ -14,11 +15,13 @@ internal sealed class GameProbe : IGameProbe
 {
     private readonly FrameRate frameRate;
     private readonly UpdateCost cost;
+    private readonly ManualLogSource log;
 
-    public GameProbe(FrameRate frameRate, UpdateCost cost)
+    public GameProbe(FrameRate frameRate, UpdateCost cost, ManualLogSource log)
     {
         this.frameRate = frameRate;
         this.cost = cost;
+        this.log = log;
     }
 
     public IReadOnlyDictionary<string, object?> State()
@@ -35,7 +38,7 @@ internal sealed class GameProbe : IGameProbe
             ["screen"] = new Dictionary<string, object?> { ["width"] = Screen.width, ["height"] = Screen.height },
             ["topState"] = top?.GetIl2CppType().Name,
             ["merchant"] = Merchant(merchant),
-            ["environment"] = EnvironmentControl.State(),
+            ["environment"] = EnvironmentControl.State(log),
             ["codriver"] = new Dictionary<string, object?>
             {
                 ["updateFrames"] = cost.Frames,
