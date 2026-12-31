@@ -9,7 +9,7 @@ namespace OTH.GarageStatistics.Game;
 
 /// <summary>
 /// The cars' icons of the game's list, as the side views of the Driving tab: each read once per session, when its car
-/// first shows there. The game's textures cannot be read from the processor, so the icon is copied through a render
+/// first shows there; one that failed to be read is tried again the next time. The game's textures cannot be read from the processor, so the icon is copied through a render
 /// texture, in white, which the card tints.
 /// </summary>
 internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
@@ -19,13 +19,22 @@ internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
     /// <summary>The car's side view, null when its icon gives none: the card then draws its box on wheels.</summary>
     public Silhouette? Shape(CatalogCar car)
     {
-        if (!icons.TryGetValue(car.Id, out var icon))
+        if (icons.TryGetValue(car.Id, out var known))
         {
-            icon = Read(car);
-            icons[car.Id] = icon;
+            return known?.Shape;
         }
 
-        return icon?.Shape;
+        try
+        {
+            var icon = Read(car);
+            icons[car.Id] = icon;
+            return icon?.Shape;
+        }
+        catch (Exception exception)
+        {
+            warnings.Warn($"{car.Id}: its icon could not be read ({exception.GetType().Name}: {exception.Message}); the Driving tab draws a box in its place until it can");
+            return null;
+        }
     }
 
     /// <summary>The picture of a car <see cref="Shape"/> gave a side view for.</summary>
@@ -33,39 +42,31 @@ internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
 
     private (Silhouette Shape, Sprite Picture)? Read(CatalogCar car)
     {
-        try
+        Sprite? sprite = car.Info.Icon;
+        if (sprite == null)
         {
-            Sprite? sprite = car.Info.Icon;
-            if (sprite == null)
-            {
-                warnings.Warn($"{car.Id}: the car has no icon; the Driving tab draws a box in its place");
-                return null;
-            }
-
-            Rect area = sprite.textureRect;
-            int width = (int)area.width, height = (int)area.height;
-            Il2CppStructArray<Color32> pixels = Copy(sprite.texture, area, width, height);
-            var alpha = new byte[width * height];
-            for (int index = 0; index < alpha.Length; index++)
-            {
-                alpha[index] = pixels[index].a;
-                pixels[index] = new Color32(255, 255, 255, alpha[index]);
-            }
-
-            if (Silhouette.Find(alpha, width, height) is not { } shape)
-            {
-                warnings.Warn($"{car.Id}: no two wheels found in its icon ({width}x{height}); the Driving tab draws a box in its place");
-                return null;
-            }
-
-            log.LogInfo($"Side view of {car.Id} read from its icon: {width}x{height}, axles at {shape.RearAxleX:0.#} and {shape.FrontAxleX:0.#} of {shape.Left}..{shape.Right}");
-            return (shape, Make(car.Id, pixels, width, height));
-        }
-        catch (Exception exception)
-        {
-            warnings.Warn($"{car.Id}: its icon could not be read ({exception.GetType().Name}: {exception.Message}); the Driving tab draws a box in its place");
+            warnings.Warn($"{car.Id}: the car has no icon; the Driving tab draws a box in its place");
             return null;
         }
+
+        Rect area = sprite.textureRect;
+        int width = (int)area.width, height = (int)area.height;
+        Il2CppStructArray<Color32> pixels = Copy(sprite.texture, area, width, height);
+        var alpha = new byte[width * height];
+        for (int index = 0; index < alpha.Length; index++)
+        {
+            alpha[index] = pixels[index].a;
+            pixels[index] = new Color32(255, 255, 255, alpha[index]);
+        }
+
+        if (Silhouette.Find(alpha, width, height) is not { } shape)
+        {
+            warnings.Warn($"{car.Id}: no two wheels found in its icon ({width}x{height}); the Driving tab draws a box in its place");
+            return null;
+        }
+
+        log.LogInfo($"Side view of {car.Id} read from its icon: {width}x{height}, axles at {shape.RearAxleX:0.#} and {shape.FrontAxleX:0.#} of {shape.Left}..{shape.Right}");
+        return (shape, Make(car.Id, pixels, width, height));
     }
 
     private static Il2CppStructArray<Color32> Copy(Texture source, Rect area, int width, int height)
@@ -105,7 +106,7 @@ internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
         };
         texture.SetPixels32(pixels);
         texture.Apply(true, true);
-        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f));
+        Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
         sprite.name = texture.name;
         sprite.hideFlags = HideFlags.HideAndDontSave;
         return sprite;

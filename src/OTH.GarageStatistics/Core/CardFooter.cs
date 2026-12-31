@@ -10,10 +10,10 @@ namespace OTH.GarageStatistics.Core;
 internal sealed record KeyCap(string Text, string? Icon = null, double IconAspect = 1);
 
 /// <summary>
-/// One control hint of the footer (spec 4.10): its key caps, then its label; a held one starts with the word "hold".
+/// One control hint of the footer (spec 4.10): its key cap, then its label; a held one starts with the word "hold".
 /// <paramref name="Key"/> names its objects ("Footer.Compare.Label").
 /// </summary>
-internal sealed record FooterHint(string Key, IReadOnlyList<KeyCap> Caps, string Label, bool Held = false);
+internal sealed record FooterHint(string Key, KeyCap Cap, string Label, bool Held = false);
 
 /// <summary>
 /// Places the footer's hints on one row under a divider (spec 4.10). The row is built left to right, then scaled down
@@ -22,7 +22,6 @@ internal sealed record FooterHint(string Key, IReadOnlyList<KeyCap> Caps, string
 internal sealed class CardFooter
 {
     public const string Separator = "·";
-    public const string CapSeparator = "/";
 
     private const double MinIconAspect = 0.8;
     private const double MaxIconAspect = 2.4;
@@ -89,18 +88,7 @@ internal sealed class CardFooter
             x += 0.3 * fs;
         }
 
-        for (int index = 0; index < hint.Caps.Count; index++)
-        {
-            if (index > 0)
-            {
-                x += 0.15 * fs;
-                Text($"{name}.Slash{index}", CapSeparator, dim);
-                x += 0.15 * fs;
-            }
-
-            Cap($"{name}.Cap{index}", hint.Caps[index]);
-        }
-
+        Cap(name + ".Cap", hint.Cap);
         x += 0.3 * fs;
         Text(name + ".Label", hint.Label, primary);
     }

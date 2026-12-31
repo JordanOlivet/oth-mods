@@ -52,13 +52,20 @@ public class CardTextsTests
         Assert.Equal("Autobloquant", French.Differential(DifferentialKind.LimitedSlip));
     }
 
+    [Theory]
+    [InlineData(CompareStep.Pin, "Pin car", "Épingler")]
+    [InlineData(CompareStep.Resume, "Compare", "Comparer")]
+    [InlineData(CompareStep.Stop, "Stop comparing", "Ne plus comparer")]
+    internal void SaysWhatAPressOfTheCompareKeyDoes(CompareStep step, string english, string french) =>
+        Assert.Equal((english, french), (CardTexts.English.CompareHint(step), CardTexts.French.CompareHint(step)));
+
     [Fact]
     public void LabelsTheWholeCardInFrench()
     {
         CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), French, "Test", null, false, null, false) with
         {
             WaterResistant = true,
-            Hints = [new FooterHint("PinCog", [new KeyCap("R3")], CardTexts.French.PinCenterOfGravity, Held: true)],
+            Hints = [new FooterHint("PinCog", new KeyCap("R3"), CardTexts.French.PinCenterOfGravity, Held: true)],
         };
 
         string[] performance = Texts(model);

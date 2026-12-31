@@ -27,8 +27,8 @@ public class CompareAndFooterTests
 
     private static readonly FooterHint[] KeyboardHints =
     [
-        new("Tabs", [new KeyCap("1"), new KeyCap("2")], "Tabs"),
-        new("Compare", [new KeyCap("C")], "Compare"),
+        new("Tabs", new KeyCap("V"), "Tabs"),
+        new("Compare", new KeyCap("C"), "Compare"),
     ];
 
     private static double Measure(string text, TextStyle style) => 10 * text.Length;
@@ -155,48 +155,46 @@ public class CompareAndFooterTests
     }
 
     // An empty Performance body is its divider and gaps, 18.8: row at 121.8 under a divider at 113.8; caps 25 wide (at least
-    // the row), "/" with 3 each side, labels 6 after the caps.
+    // the row), labels 6 after their cap.
     [Fact]
     public void LaysTheHintsOutLeftToRight()
     {
         CardDisplay display = Layout(Model with { Compare = null, Bars = [], Rows = [], Hints = KeyboardHints });
 
         AssertRect(new CardRect(22, 113.8, 541, 2), Element(display, "Footer.Divider").Rect);
-        AssertRect(new CardRect(22, 121.8, 25, 25), Element(display, "Footer.Tabs.Cap0").Rect);
-        Assert.Equal(CardColors.KeyCap, ((CardBox)Element(display, "Footer.Tabs.Cap0")).Color);
-        Assert.Equal("1", ((CardText)Element(display, "Footer.Tabs.Cap0.Label")).Text);
-        AssertRect(new CardRect(50, 121.8, 10, 25), Element(display, "Footer.Tabs.Slash1").Rect);
-        Assert.Equal(63, Element(display, "Footer.Tabs.Cap1").Rect.X, Precision);
+        AssertRect(new CardRect(22, 121.8, 25, 25), Element(display, "Footer.Tabs.Cap").Rect);
+        Assert.Equal(CardColors.KeyCap, ((CardBox)Element(display, "Footer.Tabs.Cap")).Color);
+        Assert.Equal("V", ((CardText)Element(display, "Footer.Tabs.Cap.Label")).Text);
         var label = (CardText)Element(display, "Footer.Tabs.Label");
         Assert.Equal(("Tabs", Primary, 16.0), (label.Text, label.Color, label.Style.Size));
-        AssertRect(new CardRect(94, 121.8, 40, 25), label.Rect);
+        AssertRect(new CardRect(53, 121.8, 40, 25), label.Rect);
         var separator = (CardText)Element(display, "Footer.Separator1");
         Assert.Equal(("·", CardColors.Dim(Primary)), (separator.Text, separator.Color));
-        Assert.Equal(140, separator.Rect.X, Precision);
-        Assert.Equal(156, Element(display, "Footer.Compare.Cap0").Rect.X, Precision);
-        Assert.Equal(187, Element(display, "Footer.Compare.Label").Rect.X, Precision);
+        Assert.Equal(99, separator.Rect.X, Precision);
+        Assert.Equal(115, Element(display, "Footer.Compare.Cap").Rect.X, Precision);
+        Assert.Equal(146, Element(display, "Footer.Compare.Label").Rect.X, Precision);
         Assert.Equal(168.8, display.Height, Precision);
     }
 
     [Fact]
     public void StartsAHeldHintWithHoldAndWidensAWideCap()
     {
-        FooterHint[] hints = [new("CompareOff", [new KeyCap("View", "SelectButton", 3)], "Off", Held: true), new("Wide", [new KeyCap("Backspace")], "x")];
+        FooterHint[] hints = [new("CompareOff", new KeyCap("View", "SelectButton", 3), "Off", Held: true), new("Wide", new KeyCap("Backspace"), "x")];
 
         CardDisplay display = Layout(Model with { Compare = null, Bars = [], Rows = [], Hints = hints });
 
         var hold = (CardText)Element(display, "Footer.CompareOff.Hold");
         Assert.Equal(("hold", CardColors.Dim(Primary), 22.0), (hold.Text, hold.Color, hold.Rect.X));
-        var icon = (CardIcon)Element(display, "Footer.CompareOff.Cap0");
+        var icon = (CardIcon)Element(display, "Footer.CompareOff.Cap");
         Assert.Equal("SelectButton", icon.Icon);
         AssertRect(new CardRect(68, 121.8, 60, 25), icon.Rect); // the aspect clamped to 2.4
-        Assert.Equal(104, Element(display, "Footer.Wide.Cap0").Rect.Width, Precision); // 90 + 0.7 fs
+        Assert.Equal(104, Element(display, "Footer.Wide.Cap").Rect.Width, Precision); // 90 + 0.7 fs
     }
 
     [Fact]
     public void ShrinksARowWiderThanTheCardAsAWhole()
     {
-        FooterHint[] hints = [new("Long", [new KeyCap("C")], new string('x', 60))];
+        FooterHint[] hints = [new("Long", new KeyCap("C"), new string('x', 60))];
         double scale = 541.0 / 631; // 25 + 6 + 600
 
         CardDisplay display = Layout(Model with { Compare = null, Bars = [], Rows = [], Hints = hints });
@@ -216,7 +214,7 @@ public class CompareAndFooterTests
 
         double rowsBottom = Element(display, "Row.Power.Name").Rect.Bottom;
         Assert.Equal(rowsBottom + 6, Element(display, "Footer.Divider").Rect.Y, Precision);
-        Assert.Equal(rowsBottom + 6 + 2 + 6, Element(display, "Footer.Tabs.Cap0").Rect.Y, Precision);
+        Assert.Equal(rowsBottom + 6 + 2 + 6, Element(display, "Footer.Tabs.Cap").Rect.Y, Precision);
     }
 
     [Fact]
