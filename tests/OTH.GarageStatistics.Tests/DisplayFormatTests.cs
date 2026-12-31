@@ -5,8 +5,8 @@ namespace OTH.GarageStatistics.Tests;
 
 public class DisplayFormatTests
 {
-    private static readonly DisplayFormat Metric = new(Units.Metric);
-    private static readonly DisplayFormat Imperial = new(Units.Imperial);
+    private static readonly DisplayFormat Metric = new(Units.Metric, CardTexts.English);
+    private static readonly DisplayFormat Imperial = new(Units.Imperial, CardTexts.English);
 
     [Theory]
     [InlineData(2.5, 0, "3")]
@@ -19,7 +19,7 @@ public class DisplayFormatTests
     [InlineData(double.NegativeInfinity, 1, "—")]
     public void FormatsNumbers(double value, int decimals, string expected)
     {
-        Assert.Equal(expected, DisplayFormat.Number(value, decimals));
+        Assert.Equal(expected, Metric.Number(value, decimals));
     }
 
     [Fact]
@@ -58,13 +58,13 @@ public class DisplayFormatTests
     {
         Assert.Equal("—", Metric.Power(double.NaN));
         Assert.Equal("—", Imperial.Length(double.PositiveInfinity));
-        Assert.Equal("—", DisplayFormat.Angle(double.NaN));
+        Assert.Equal("—", Metric.Angle(double.NaN));
     }
 
     [Fact]
     public void FormatsAnglesInWholeDegrees()
     {
-        Assert.Equal("46°", DisplayFormat.Angle(45.5));
+        Assert.Equal("46°", Metric.Angle(45.5));
     }
 
     [Theory]
@@ -73,7 +73,7 @@ public class DisplayFormatTests
     [InlineData(double.NaN, "—")]
     public void FormatsTiresInInchesAndCentimetres(double diameter, string expected)
     {
-        Assert.Equal(expected, DisplayFormat.Tires(diameter));
+        Assert.Equal(expected, Metric.Tires(diameter));
     }
 
     [Fact]
@@ -99,7 +99,7 @@ public class DisplayFormatTests
     [InlineData(double.NaN, "—")]
     public void FormatsTheWeightSplit(double front, string expected)
     {
-        Assert.Equal(expected, DisplayFormat.WeightSplit(front));
+        Assert.Equal(expected, Metric.WeightSplit(front));
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public class DisplayFormatTests
     [InlineData(DriveKind.FourWheelFullTime, false, true, "4x4 FT")]
     public void NamesTheDrivetrain(object drive, bool lowRange, bool shortForm, string expected)
     {
-        Assert.Equal(expected, DisplayFormat.Drivetrain((DriveKind)drive, lowRange, shortForm));
+        Assert.Equal(expected, Metric.Drivetrain((DriveKind)drive, lowRange, shortForm));
     }
 
     [Theory]
@@ -120,7 +120,7 @@ public class DisplayFormatTests
     [InlineData(DifferentialKind.LimitedSlip, "Limited-slip")]
     public void NamesTheDifferential(object differential, string expected)
     {
-        Assert.Equal(expected, DisplayFormat.Differential((DifferentialKind)differential));
+        Assert.Equal(expected, Metric.Differential((DifferentialKind)differential));
     }
 
     [Theory]

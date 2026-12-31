@@ -10,7 +10,7 @@ namespace OTH.GarageStatistics.Tests;
 /// </summary>
 public class DrivingModelTests
 {
-    private static readonly DisplayFormat Metric = new(Units.Metric);
+    private static readonly DisplayFormat Metric = new(Units.Metric, CardTexts.English);
 
     private static DrivingModel Driving(CarSpec car, CarSpec? preview = null, CarSpec? compare = null, DisplayFormat? format = null) =>
         DrivingModels.Of(
@@ -56,7 +56,7 @@ public class DrivingModelTests
             [("1L", "19"), ("2L", "38"), ("3L", "75"), ("1H", "47"), ("2H", "94"), ("3H", "188")],
             driving.Gears.Select(chip => (chip.Label, chip.Value)));
         Assert.Equal("MAX SPEED PER GEAR (km/h)", driving.GearHeading);
-        Assert.Equal("MAX SPEED PER GEAR (mph)", Driving(CardTestCars.Car, format: new DisplayFormat(Units.Imperial)).GearHeading);
+        Assert.Equal("MAX SPEED PER GEAR (mph)", Driving(CardTestCars.Car, format: new DisplayFormat(Units.Imperial, CardTexts.English)).GearHeading);
     }
 
     [Fact]

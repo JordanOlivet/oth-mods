@@ -240,7 +240,7 @@ public class CompareAndFooterTests
         var scale = new StatScale { PowerToWeight = new StatRange(0, 200) };
 
         CardModel model = CardModels.Of(
-            car, scale, new DisplayFormat(Units.Metric), "Test", null, false, null, false, (car with { MassKg = 4000 }, "Heavy"));
+            car, scale, new DisplayFormat(Units.Metric, CardTexts.English), "Test", null, false, null, false, (car with { MassKg = 4000 }, "Heavy"));
 
         BarRow acceleration = Assert.Single(model.Bars, bar => bar.Key == "Acceleration");
         Assert.Equal((33, 16), (acceleration.Value, acceleration.Compare!.Value)); // 65.5 then 32.75 kW/t
@@ -259,7 +259,7 @@ public class CompareAndFooterTests
     {
         CarSpec car = CardTestCars.Car;
         CardModel model = CardModels.Of(
-            car, new StatScale(), new DisplayFormat(Units.Metric), "Test", null, true, car with { Drive = DriveKind.FourWheelFullTime }, false,
+            car, new StatScale(), new DisplayFormat(Units.Metric, CardTexts.English), "Test", null, true, car with { Drive = DriveKind.FourWheelFullTime }, false,
             (car with { MassKg = 4000 }, "Heavy"));
 
         DataRow drivetrain = Assert.Single(model.Rows, row => row.Key == "Drivetrain");

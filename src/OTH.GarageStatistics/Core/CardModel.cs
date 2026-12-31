@@ -26,12 +26,15 @@ internal sealed record BarRow(string Key, string Label, int Value, int? Preview 
 internal sealed record DataRow(
     string Key, string Label, string Value, string? Preview = null, RowTone Tone = RowTone.Neutral, string? Compare = null);
 
-/// <summary>The car the card compares with (F7): its name, with " (stock)" when it is shown so, its index and class.</summary>
+/// <summary>The car the card compares with (F7): its name, with its stock suffix when it is shown so, its index and class.</summary>
 internal sealed record CompareCar(string Name, int PerformanceIndex, char ClassLetter);
 
 /// <summary>What the card shows for one car, before any layout (spec 4.5, 4.7).</summary>
 internal sealed record CardModel
 {
+    /// <summary>The words of the card's language.</summary>
+    public CardTexts Texts { get; init; } = CardTexts.English;
+
     public string CarName { get; init; } = "";
 
     public int PerformanceIndex { get; init; }
@@ -78,8 +81,6 @@ internal sealed record CardModel
 
 internal static class CardModels
 {
-    public const string StockSuffix = " (stock)";
-
     /// <summary>
     /// The model of a sanitized spec on the scale; the name already carries " (stock)" when it should.
     /// <paramref name="preview"/> is the sanitized car after a highlighted part, null without one; the badges are its own.
@@ -93,7 +94,8 @@ internal static class CardModels
         bool shortForm = compare is not null;
         PhysicalStats stats = PhysicalStatsCalculator.Compute(spec);
         PerformanceBars bars = scale.Bars(stats);
-        BarRow[] barRows = Bars(bars);
+        CardTexts texts = format.Texts;
+        BarRow[] barRows = Bars(bars, texts);
         DataRow[] rows = Rows(spec, stats, format, shortForm);
         PhysicalStats? previewStats = preview is null ? null : PhysicalStatsCalculator.Compute(preview);
         PhysicalStats? compareStats = compare is null ? null : PhysicalStatsCalculator.Compute(compare.Value.Spec);
@@ -103,7 +105,7 @@ internal static class CardModels
         if (compare is { } compared && compareStats is not null)
         {
             PerformanceBars compareBars = scale.Bars(compareStats);
-            BarRow[] compareBarRows = Bars(compareBars);
+            BarRow[] compareBarRows = Bars(compareBars, texts);
             DataRow[] compareRows = Rows(compared.Spec, compareStats, format, shortForm);
             barRows = [.. barRows.Select((bar, index) => bar with { Compare = compareBarRows[index].Value })];
             rows = [.. rows.Select((row, index) => row with { Compare = compareRows[index].Value })];
@@ -113,6 +115,7 @@ internal static class CardModels
         CarSpec badges = preview ?? spec;
         var model = new CardModel
         {
+            Texts = texts,
             CarName = name,
             PerformanceIndex = bars.PerformanceIndex,
             ClassLetter = bars.ClassLetter,
@@ -132,7 +135,7 @@ internal static class CardModels
         }
 
         PerformanceBars previewBars = scale.Bars(previewStats);
-        BarRow[] previewBarRows = Bars(previewBars);
+        BarRow[] previewBarRows = Bars(previewBars, texts);
         DataRow[] previewRows = Rows(preview, previewStats, format, shortForm);
         bool indexChanged = previewBars.PerformanceIndex != bars.PerformanceIndex;
         return model with
@@ -144,23 +147,23 @@ internal static class CardModels
         };
     }
 
-    private static BarRow[] Bars(PerformanceBars bars) =>
+    private static BarRow[] Bars(PerformanceBars bars, CardTexts texts) =>
     [
-        new("TopSpeed", "Top Speed", bars.TopSpeed),
-        new("Acceleration", "Acceleration", bars.Acceleration),
-        new("Climbing", "Climbing", bars.Climbing),
-        new("Handling", "Handling", bars.Handling),
-        new("Offroad", "Off-road", bars.Offroad),
+        new("TopSpeed", texts.TopSpeed, bars.TopSpeed),
+        new("Acceleration", texts.Acceleration, bars.Acceleration),
+        new("Climbing", texts.Climbing, bars.Climbing),
+        new("Handling", texts.Handling, bars.Handling),
+        new("Offroad", texts.Offroad, bars.Offroad),
     ];
 
     private static DataRow[] Rows(CarSpec spec, PhysicalStats stats, DisplayFormat format, bool shortForm) =>
     [
-        new("Power", "Power", format.Power(stats.PeakPowerKw)),
-        new("Torque", "Torque", format.Torque(stats.PeakTorqueNm)),
-        new("Weight", "Weight", format.Weight(spec.MassKg)),
-        new("Drivetrain", "Drivetrain", DisplayFormat.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm)),
-        new("Gears", "Gears", spec.ForwardGearRatios.Count.ToString(CultureInfo.InvariantCulture)),
-        new("Tires", "Tires", DisplayFormat.Tires(stats.WheelDiameterM)),
+        new("Power", format.Texts.Power, format.Power(stats.PeakPowerKw)),
+        new("Torque", format.Texts.Torque, format.Torque(stats.PeakTorqueNm)),
+        new("Weight", format.Texts.Weight, format.Weight(spec.MassKg)),
+        new("Drivetrain", format.Texts.Drivetrain, format.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm)),
+        new("Gears", format.Texts.Gears, spec.ForwardGearRatios.Count.ToString(CultureInfo.InvariantCulture)),
+        new("Tires", format.Texts.Tires, format.Tires(stats.WheelDiameterM)),
     ];
 
     private static DataRow WithPreview(DataRow row, string preview)
@@ -203,5 +206,6 @@ internal static class CarDamage
     }
 
     /// <summary>"Damage: −X% torque".</summary>
-    public static string Line(int percent) => $"Damage: {DisplayFormat.Minus}{percent.ToString(CultureInfo.InvariantCulture)}% torque";
+    public static string Line(int percent, CardTexts texts) =>
+        texts.Damage(DisplayFormat.Minus + percent.ToString(CultureInfo.InvariantCulture));
 }

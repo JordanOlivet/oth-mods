@@ -44,7 +44,7 @@ internal sealed record DrivingModel
     public IReadOnlyList<DataRow> TipRows { get; init; } = [];
 
     /// <summary>"MAX SPEED PER GEAR (km/h)", the unit left out when the first gear's speed has none.</summary>
-    public string GearHeading { get; init; } = DrivingModels.GearHeadingPrefix;
+    public string GearHeading { get; init; } = CardTexts.English.GearHeading;
 
     /// <summary>Low range first, when the car has one, then high range.</summary>
     public IReadOnlyList<GearChip> Gears { get; init; } = [];
@@ -55,8 +55,6 @@ internal sealed record DrivingModel
 
 internal static class DrivingModels
 {
-    public const string GearHeadingPrefix = "MAX SPEED PER GEAR";
-
     // A lift moves the CoG by centimetres; a smaller difference is the arithmetic's, not a part's.
     private const double SameHeightM = 1e-6;
 
@@ -70,7 +68,7 @@ internal static class DrivingModels
         (CarSpec Spec, PhysicalStats Stats)? compare)
     {
         bool shortForm = compare is not null;
-        DataRow[] tips = TipRows(stats);
+        DataRow[] tips = TipRows(stats, format);
         DataRow[] rows = Rows(spec, stats, format, shortForm);
         GearChip[] gears = [.. stats.GearSpeeds.Select(speed => new GearChip(speed.Label, format.SpeedNumber(speed.Kmh)))];
         var schematic = new SchematicModel
@@ -80,11 +78,11 @@ internal static class DrivingModels
             CogHeightM = spec.CogHeightM,
             CogToRearAxleM = spec.CogToRearAxleM,
             HeightText = format.Length(spec.CogHeightM),
-            WeightSplit = DisplayFormat.WeightSplit(stats.FrontWeightPercent),
+            WeightSplit = format.WeightSplit(stats.FrontWeightPercent),
         };
         if (preview is { } after)
         {
-            tips = [.. tips.Zip(TipRows(after.Stats), (row, next) => next.Value == row.Value ? row : row with { Preview = next.Value })];
+            tips = [.. tips.Zip(TipRows(after.Stats, format), (row, next) => next.Value == row.Value ? row : row with { Preview = next.Value })];
             rows = [.. rows.Zip(Rows(after.Spec, after.Stats, format, shortForm), (row, next) => next.Value == row.Value ? row : row with { Preview = next.Value })];
             Dictionary<string, string> speeds = Numbers(after.Stats, format);
             gears = [.. gears.Select(chip => speeds.TryGetValue(chip.Label, out string? next) && next != chip.Value ? chip with { Preview = next } : chip)];
@@ -96,7 +94,7 @@ internal static class DrivingModels
 
         if (compare is { } compared)
         {
-            tips = [.. tips.Zip(TipRows(compared.Stats), WithCompare)];
+            tips = [.. tips.Zip(TipRows(compared.Stats, format), WithCompare)];
             rows = [.. rows.Zip(Rows(compared.Spec, compared.Stats, format, shortForm), WithCompare)];
             Dictionary<string, string> speeds = Numbers(compared.Stats, format);
             gears = [.. gears.Select(chip => speeds.TryGetValue(chip.Label, out string? other) ? chip with { Compare = other } : chip)];
@@ -107,28 +105,28 @@ internal static class DrivingModels
         {
             Schematic = schematic,
             TipRows = tips,
-            GearHeading = unit ? $"{GearHeadingPrefix} ({format.SpeedUnit})" : GearHeadingPrefix,
+            GearHeading = unit ? $"{format.Texts.GearHeading} ({format.SpeedUnit})" : format.Texts.GearHeading,
             Gears = gears,
             Rows = rows,
         };
     }
 
-    private static DataRow[] TipRows(PhysicalStats stats) =>
+    private static DataRow[] TipRows(PhysicalStats stats, DisplayFormat format) =>
     [
-        new("TipSide", "Side", DisplayFormat.Angle(stats.TipSideDeg)),
-        new("TipUphill", "Uphill", DisplayFormat.Angle(stats.TipUphillDeg)),
-        new("TipDownhill", "Downhill", DisplayFormat.Angle(stats.TipDownhillDeg)),
+        new("TipSide", format.Texts.TipSide, format.Angle(stats.TipSideDeg)),
+        new("TipUphill", format.Texts.TipUphill, format.Angle(stats.TipUphillDeg)),
+        new("TipDownhill", format.Texts.TipDownhill, format.Angle(stats.TipDownhillDeg)),
     ];
 
     private static DataRow[] Rows(CarSpec spec, PhysicalStats stats, DisplayFormat format, bool shortForm) =>
     [
-        new("GroundClearance", "Ground clearance", format.Length(stats.GroundClearanceM)),
-        new("Tires", "Tires", format.TiresWithWidth(stats.WheelDiameterM, spec.TireWidthM)),
-        new("Drivetrain", "Drivetrain", DisplayFormat.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm)),
-        new("CenterDiff", "Center diff", DisplayFormat.Differential(spec.CenterDifferential)),
-        new("InterAxleDiff", "Inter-axle diff", DisplayFormat.Differential(spec.InterAxleDifferential)),
-        new("TurningRadius", "Turning radius", format.TurningRadius(stats.TurningRadiusM)),
-        new("Winch", "Winch", format.Winch(spec.WinchMaxTensionN, spec.WinchRangeM)),
+        new("GroundClearance", format.Texts.GroundClearance, format.Length(stats.GroundClearanceM)),
+        new("Tires", format.Texts.Tires, format.TiresWithWidth(stats.WheelDiameterM, spec.TireWidthM)),
+        new("Drivetrain", format.Texts.Drivetrain, format.Drivetrain(spec.Drive, spec.LowRangeRatio is not null, shortForm)),
+        new("CenterDiff", format.Texts.CenterDifferential, format.Differential(spec.CenterDifferential)),
+        new("InterAxleDiff", format.Texts.InterAxleDifferential, format.Differential(spec.InterAxleDifferential)),
+        new("TurningRadius", format.Texts.TurningRadius, format.TurningRadius(stats.TurningRadiusM)),
+        new("Winch", format.Texts.Winch, format.Winch(spec.WinchMaxTensionN, spec.WinchRangeM)),
     ];
 
     private static DataRow WithCompare(DataRow row, DataRow other) => row with { Compare = other.Value };

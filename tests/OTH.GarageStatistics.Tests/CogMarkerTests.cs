@@ -32,8 +32,8 @@ public class CogMarkerTests
     [Fact]
     public void WritesTheHeightAndThePreviewInTheAccentColor()
     {
-        Assert.Equal("Center of gravity \u00B7 52 cm", CogMarkerLayout.TagText("52 cm", null));
-        Assert.Equal("Center of gravity \u00B7 52 cm \u2192 <#F2CF3C>58 cm</color>", CogMarkerLayout.TagText("52 cm", "58 cm"));
+        Assert.Equal("Center of gravity \u00B7 52 cm", CogMarkerLayout.TagText(CardTexts.English, "52 cm", null));
+        Assert.Equal("Center of gravity \u00B7 52 cm \u2192 <#F2CF3C>58 cm</color>", CogMarkerLayout.TagText(CardTexts.English, "52 cm", "58 cm"));
     }
 
     [Theory]

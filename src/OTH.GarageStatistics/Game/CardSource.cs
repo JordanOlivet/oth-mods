@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using OTH.GarageStatistics.Core;
+using UnityEngine.Localization.Settings;
 
 namespace OTH.GarageStatistics.Game;
 
@@ -14,14 +15,14 @@ internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds
 /// <summary>
 /// Decides which car the card shows (spec 4.3) from the menu's state, and builds its model: the live car following
 /// the parts the inventory mounted (6.7), a car off the live car in its owned configuration (6.6), and the preview of
-/// a highlighted part (F5), with the car it is compared with (F7), in the units of the settings (F11).
+/// a highlighted part (F5), with the car it is compared with (F7), in the units of the settings (F11) and the game's language.
 /// </summary>
 internal sealed class CardSource(
     Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, PartsReader parts, GarageSettings settings, WarnOnce warnings)
 {
     private const string SelectVehicleSubMenu = "SelectVehicle";
 
-    private DisplayFormat format = new(Units.Metric);
+    private DisplayFormat format = new(Units.Metric, CardTexts.English);
     private (CarSpec Spec, string Name)? compare;
     private string? comparedId;
 
@@ -33,7 +34,8 @@ internal sealed class CardSource(
             return new CardBuild(null, null, "no stats scale");
         }
 
-        format = new DisplayFormat(DisplayFormat.ParseUnits(settings.Units.Value));
+        format = new DisplayFormat(
+            DisplayFormat.ParseUnits(settings.Units.Value), CardTexts.ForLocale(LocalizationSettings.SelectedLocale?.Identifier.Code));
         comparedId = compareId;
 
         bool onCarSelection = menu.currentSubMenu.ToString() == SelectVehicleSubMenu;
@@ -183,7 +185,7 @@ internal sealed class CardSource(
         return new CardBuild(CardModels.Of(car.Spec, statScale, format, car.Name, null, false, null, false, compare), null, $"{id} {car.Source}");
     }
 
-    /// <summary>A car as the player has it: its owned configuration, else stock with " (stock)"; null without a stock spec.</summary>
+    /// <summary>A car as the player has it: its owned configuration, else stock, said after its name; null without a stock spec.</summary>
     private (CarSpec Spec, string Name, string Source)? Configured(string id)
     {
         if (catalog.Find(id) is not { } car || scale.Stock(id) is not { } stock)
@@ -203,7 +205,7 @@ internal sealed class CardSource(
             _ => owned!.IsEmpty ? $"owned, {mounted!.Count} part(s) mounted, none changing it" : $"owned, configured from {mounted!.Count} mounted part(s)",
         };
         CarSpec spec = Sanitized(owned is null ? stock.Spec : owned.ApplyTo(stock.Spec));
-        return (spec, owned is null ? car.Name + CardModels.StockSuffix : car.Name, source);
+        return (spec, owned is null ? car.Name + format.Texts.StockSuffix : car.Name, source);
     }
 
     // The compared car shows as the player has it, as the others do; one without a stock spec is not compared with.

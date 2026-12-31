@@ -170,7 +170,7 @@ public class CardLayoutTests
     [Fact]
     public void BuildsTheModelOfACar()
     {
-        CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), new DisplayFormat(Units.Metric), "Test (stock)", 12, previewPossible: true, preview: null, effectUnknown: false);
+        CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), new DisplayFormat(Units.Metric, CardTexts.English), "Test (stock)", 12, previewPossible: true, preview: null, effectUnknown: false);
         Assert.Equal("Test (stock)", model.CarName);
         Assert.Equal(1000, model.PerformanceIndex); // every range empty puts every bar at 100
         Assert.Equal('S', model.ClassLetter);

@@ -186,7 +186,7 @@ public class PartTests
             HasWaterResistance = true,
         };
         var scale = new StatScale { PowerToWeight = new StatRange(0, 200) };
-        CardModel model = CardModels.Of(car, scale, new DisplayFormat(Units.Metric), "Test", null, true, stronger, effectUnknown: false);
+        CardModel model = CardModels.Of(car, scale, new DisplayFormat(Units.Metric, CardTexts.English), "Test", null, true, stronger, effectUnknown: false);
 
         BarRow acceleration = Assert.Single(model.Bars, bar => bar.Key == "Acceleration");
         Assert.Equal((33, 65), (acceleration.Value, acceleration.Preview!.Value)); // 65.5 then 131 kW/t
@@ -203,7 +203,7 @@ public class PartTests
     public void TheModelHasNoPreviewWhenThePartChangesNothingShown()
     {
         CarSpec car = CardTestCars.Car;
-        CardModel model = CardModels.Of(car, new StatScale(), new DisplayFormat(Units.Metric), "Test", null, true, car with { WinchRangeM = 50 }, true);
+        CardModel model = CardModels.Of(car, new StatScale(), new DisplayFormat(Units.Metric, CardTexts.English), "Test", null, true, car with { WinchRangeM = 50 }, true);
         Assert.All(model.Bars, bar => Assert.Null(bar.Preview));
         Assert.All(model.Rows, row => Assert.Null(row.Preview));
         Assert.Null(model.PreviewPerformanceIndex);

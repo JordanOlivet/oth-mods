@@ -208,7 +208,7 @@ internal sealed class CardController(
 
         if (view is not null && markerTarget is not null && CogMarkerLayout.Wanted(shown, true, controls.Tab, controls.Pinned))
         {
-            marker.Tick(nowSeconds, markerTarget, menu!.dummyChosenCarGameObject, model!.Driving.Schematic, view);
+            marker.Tick(nowSeconds, markerTarget, menu!.dummyChosenCarGameObject, model!.Driving.Schematic, model.Texts, view);
         }
         else
         {
@@ -264,7 +264,7 @@ internal sealed class CardController(
         {
             build = source.Build(menu!, highlighted, controls.CompareId);
             listedCarId = build.ListedCarId;
-            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints(listedCarId) };
+            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints(listedCarId, build.Model.Texts) };
             markerTarget = model is null ? null : build.Marker;
             if (build.RetrySeconds is { } retry)
             {

@@ -10,10 +10,10 @@ internal enum Units
 }
 
 /// <summary>
-/// The card's texts for numbers (spec 6.11): invariant culture, no thousands separator, rounding half away from
+/// The card's texts for numbers (spec 6.11): the language's decimal separator, no thousands separator, rounding half away from
 /// zero, the minus sign U+2212, −0 shown as 0, and "—" with no unit for a value that is not finite.
 /// </summary>
-internal sealed class DisplayFormat(Units units)
+internal sealed class DisplayFormat(Units units, CardTexts texts)
 {
     public const string Unknown = "—";
     public const string Minus = "−";
@@ -30,6 +30,9 @@ internal sealed class DisplayFormat(Units units)
 
     public Units Units { get; } = units;
 
+    /// <summary>The words of the card's language.</summary>
+    public CardTexts Texts { get; } = texts;
+
     private bool Imperial => Units == Units.Imperial;
 
     /// <summary>"Imperial" in any case gives imperial units; any other text metric (spec 5).</summary>
@@ -37,7 +40,7 @@ internal sealed class DisplayFormat(Units units)
         string.Equals(text?.Trim(), "Imperial", StringComparison.OrdinalIgnoreCase) ? Units.Imperial : Units.Metric;
 
     /// <summary>A number with the given decimals, or "—" when it is not finite.</summary>
-    public static string Number(double value, int decimals)
+    public string Number(double value, int decimals)
     {
         if (!double.IsFinite(value))
         {
@@ -51,12 +54,13 @@ internal sealed class DisplayFormat(Units units)
         }
 
         string text = rounded.ToString(decimals == 0 ? "0" : "0." + new string('0', decimals), CultureInfo.InvariantCulture);
+        text = text.Replace('.', Texts.DecimalSeparator);
         return text.StartsWith('-') ? Minus + text[1..] : text;
     }
 
     public string Power(double kilowatts) => Imperial
         ? WithUnit(kilowatts * KilowattToHorsepower, 0, " hp")
-        : WithUnit(kilowatts * KilowattToMetricHorsepower, 0, " PS");
+        : WithUnit(kilowatts * KilowattToMetricHorsepower, 0, Texts.MetricHorsepower);
 
     public string Torque(double newtonMetres) => Imperial
         ? WithUnit(newtonMetres * NewtonMetreToPoundFoot, 0, " lb-ft")
@@ -91,10 +95,10 @@ internal sealed class DisplayFormat(Units units)
         ? WithUnit(metres * MetreToFoot, 0, " ft")
         : WithUnit(metres, 0, " m");
 
-    public static string Angle(double degrees) => WithUnit(degrees, 0, "°");
+    public string Angle(double degrees) => WithUnit(degrees, 0, "°");
 
     /// <summary>The wheel diameter in inches and centimetres, the same in both unit systems: "31.5″ (80 cm)".</summary>
-    public static string Tires(double diameterMetres)
+    public string Tires(double diameterMetres)
     {
         if (!double.IsFinite(diameterMetres))
         {
@@ -102,7 +106,7 @@ internal sealed class DisplayFormat(Units units)
         }
 
         string inches = Number(diameterMetres * MetreToInch, 1);
-        if (inches.EndsWith(".0", StringComparison.Ordinal))
+        if (inches.EndsWith(Texts.DecimalSeparator + "0", StringComparison.Ordinal))
         {
             inches = inches[..^2];
         }
@@ -127,7 +131,7 @@ internal sealed class DisplayFormat(Units units)
     }
 
     /// <summary>"F 52% / R 48%" from the front share in percent, "—" when it is not finite.</summary>
-    public static string WeightSplit(double frontPercent)
+    public string WeightSplit(double frontPercent)
     {
         if (!double.IsFinite(frontPercent))
         {
@@ -135,30 +139,30 @@ internal sealed class DisplayFormat(Units units)
         }
 
         int front = (int)Math.Round(frontPercent, MidpointRounding.AwayFromZero);
-        return string.Create(CultureInfo.InvariantCulture, $"F {front}% / R {100 - front}%");
+        return Texts.WeightSplit(Number(front, 0), Number(100 - front, 0));
     }
 
     /// <summary>"4x4 part-time + low range", or its short form "4x4 PT + low" while comparing.</summary>
-    public static string Drivetrain(DriveKind drive, bool hasLowRange, bool shortForm)
+    public string Drivetrain(DriveKind drive, bool hasLowRange, bool shortForm)
     {
         string text = drive switch
         {
-            DriveKind.FourWheelPartTime => shortForm ? "4x4 PT" : "4x4 part-time",
-            DriveKind.FourWheelFullTime => shortForm ? "4x4 FT" : "4x4 full-time",
+            DriveKind.FourWheelPartTime => Texts.PartTime(shortForm),
+            DriveKind.FourWheelFullTime => Texts.FullTime(shortForm),
             _ => "4x2",
         };
-        return hasLowRange ? text + (shortForm ? " + low" : " + low range") : text;
+        return hasLowRange ? text + Texts.LowRange(shortForm) : text;
     }
 
-    public static string Differential(DifferentialKind differential) => differential switch
+    public string Differential(DifferentialKind differential) => differential switch
     {
-        DifferentialKind.Open => "Open",
-        DifferentialKind.Locked => "Locked",
-        DifferentialKind.LimitedSlip => "Limited-slip",
+        DifferentialKind.Open => Texts.DifferentialOpen,
+        DifferentialKind.Locked => Texts.DifferentialLocked,
+        DifferentialKind.LimitedSlip => Texts.DifferentialLimitedSlip,
         _ => Unknown,
     };
 
-    private static string WithUnit(double value, int decimals, string unit)
+    private string WithUnit(double value, int decimals, string unit)
     {
         string number = Number(value, decimals);
         return number == Unknown ? Unknown : number + unit;

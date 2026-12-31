@@ -32,7 +32,7 @@ public class SchematicTests
     private static List<CardElement> Place(SchematicModel model)
     {
         var elements = new List<CardElement>();
-        SchematicLayout.Place(model, Area, CardMetrics.For(20), Primary, elements);
+        SchematicLayout.Place(model, CardTexts.English, Area, CardMetrics.For(20), Primary, elements);
         return elements;
     }
 
