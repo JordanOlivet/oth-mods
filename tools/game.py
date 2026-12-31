@@ -193,6 +193,7 @@ def restore_settings(source: Path) -> None:
             path = game_folder() / name
             before = archive.read(name)
             if not path.is_file() or path.read_bytes() != before:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(before)
                 restored.append(name)
     print(f"game: mods' settings put back: {', '.join(restored) or 'none had changed'}")
@@ -350,8 +351,10 @@ def run(files: list[Path], timeout: float, extra_arguments: str = "") -> int:
         if running():
             print(f"game: the game still runs: the mods' settings and DLL names are not put back; the settings are in {settings}")
         else:
-            restore_settings(settings)
-            named = restore_mod_names(names)
+            try:
+                restore_settings(settings)
+            finally:
+                named = restore_mod_names(names)
     return result or (0 if named else 1)
 
 
