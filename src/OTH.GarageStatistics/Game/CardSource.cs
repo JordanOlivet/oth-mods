@@ -7,13 +7,14 @@ namespace OTH.GarageStatistics.Game;
 /// <summary>
 /// A card model, or none with the seconds after which to try again (null: at the next event). <paramref name="Marker"/>
 /// is the live car the card shows, which the center-of-gravity marker draws over; null for any other car.
+/// <paramref name="ListedCarId"/> is the car shown while the menu's car list is open, null on its other pages.
 /// </summary>
-internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds, string Description, MarkerTarget? Marker = null);
+internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds, string Description, MarkerTarget? Marker = null, string? ListedCarId = null);
 
 /// <summary>
 /// Decides which car the card shows (spec 4.3) from the menu's state, and builds its model: the live car following
 /// the parts the inventory mounted (6.7), a car off the live car in its owned configuration (6.6), and the preview of
-/// a highlighted part (F5), with the stock car it is compared with (F7), in the units of the settings (F11).
+/// a highlighted part (F5), with the car it is compared with (F7), in the units of the settings (F11).
 /// </summary>
 internal sealed class CardSource(
     Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, PartsReader parts, GarageSettings settings, WarnOnce warnings)
@@ -22,6 +23,7 @@ internal sealed class CardSource(
 
     private DisplayFormat format = new(Units.Metric);
     private (CarSpec Spec, string Name)? compare;
+    private string? comparedId;
 
     /// <summary>The model of the menu's state; <paramref name="compareId"/> is the catalog car compared with, or null.</summary>
     public CardBuild Build(StateMerchantMenu menu, UIMerchantButtonSelector? highlighted, string? compareId)
@@ -32,7 +34,7 @@ internal sealed class CardSource(
         }
 
         format = new DisplayFormat(DisplayFormat.ParseUnits(settings.Units.Value));
-        compare = Compared(compareId);
+        comparedId = compareId;
 
         bool onCarSelection = menu.currentSubMenu.ToString() == SelectVehicleSubMenu;
         Highlight highlight = onCarSelection ? HighlightOf(menu, highlighted) : new Highlight.None();
@@ -50,16 +52,29 @@ internal sealed class CardSource(
 
         string? liveId = live?.Info is { } info ? catalog.Find(info.name)?.Id : null;
         string? menuCarId = menu.currentCar?.CarInfo?.name;
-        bool stockVsStock = compare is not null && settings.CompareStockVsStock.Value;
-        CardSubject subject = CardSubject.Choose(highlight, liveId, live is not null, menu.isGarage, menuCarId, stockVsStock);
-        return subject switch
+        CardSubject subject = CardSubject.Choose(highlight, liveId, live is not null, menu.isGarage, menuCarId);
+        string? shownId = subject switch
+        {
+            CardSubject.Live shown => shown.Id,
+            CardSubject.OffTheCar shown => shown.Id,
+            _ => null,
+        };
+        compare = shownId is null || IsCompared(shownId) ? null : Compared(compareId);
+        CardBuild build = subject switch
         {
             CardSubject.Live shown => LiveModel(shown.Id, live!, statScale, previewPossible: !onCarSelection, part),
-            CardSubject.OffTheCar shown => OffTheCarModel(shown.Id, shown.ForcedStock, statScale),
+            CardSubject.OffTheCar shown => OffTheCarModel(shown.Id, statScale),
             CardSubject.Hidden hidden => new CardBuild(null, hidden.RetrySeconds, $"hidden ({highlight.GetType().Name} highlighted, live car {liveId ?? "none"})"),
             _ => throw new InvalidOperationException($"unknown card subject {subject}"),
         };
+        return build with
+        {
+            Model = build.Model is null || shownId is null ? build.Model : build.Model with { IsComparedCar = IsCompared(shownId) },
+            ListedCarId = onCarSelection ? shownId : null,
+        };
     }
+
+    private bool IsCompared(string id) => string.Equals(id, comparedId, StringComparison.OrdinalIgnoreCase);
 
     private static Highlight HighlightOf(StateMerchantMenu menu, UIMerchantButtonSelector? button)
     {
@@ -156,38 +171,42 @@ internal sealed class CardSource(
         return (read, "live as read");
     }
 
-    /// <summary>A car off the live car (spec 4.3 step 5): its owned configuration, else stock with " (stock)".</summary>
-    private CardBuild OffTheCarModel(string id, bool forcedStock, StatScale statScale)
+    /// <summary>A car off the live car (spec 4.3 step 5).</summary>
+    private CardBuild OffTheCarModel(string id, StatScale statScale)
     {
-        if (catalog.Find(id) is not { } car || scale.Stock(id) is not { } stock)
+        if (Configured(id) is not { } car)
         {
             warnings.Warn($"{id}: no stock spec for this car; the card stays off for it");
             return new CardBuild(null, null, $"{id} without stock spec");
         }
 
-        SpecDelta? owned = null;
-        string source = "stock vs stock";
-        if (!forcedStock)
-        {
-            bool? isOwned = parts.Owned(car.Info);
-            List<CarPart>? mounted = isOwned == true ? parts.Inventory(car.Info) : null;
-            owned = mounted is null ? null : PartDeltas.Owned(stock.Spec, mounted, stock.Parts);
-            source = isOwned switch
-            {
-                null => "ownership unknown",
-                false => "not owned",
-                true when mounted is null => "owned, mounted parts unreadable",
-                true when owned is null => "owned, a part's effect unknown",
-                _ => owned!.IsEmpty ? $"owned, {mounted!.Count} part(s) mounted, none changing it" : $"owned, configured from {mounted!.Count} mounted part(s)",
-            };
-        }
-
-        CarSpec spec = Sanitized(owned is null ? stock.Spec : owned.ApplyTo(stock.Spec));
-        string name = owned is null ? car.Name + CardModels.StockSuffix : car.Name;
-        return new CardBuild(CardModels.Of(spec, statScale, format, name, null, false, null, false, compare), null, $"{id} {source}");
+        return new CardBuild(CardModels.Of(car.Spec, statScale, format, car.Name, null, false, null, false, compare), null, $"{id} {car.Source}");
     }
 
-    // The compared car is always its stock view (spec 4.3 step 8); one without a stock spec is not compared with.
+    /// <summary>A car as the player has it: its owned configuration, else stock with " (stock)"; null without a stock spec.</summary>
+    private (CarSpec Spec, string Name, string Source)? Configured(string id)
+    {
+        if (catalog.Find(id) is not { } car || scale.Stock(id) is not { } stock)
+        {
+            return null;
+        }
+
+        bool? isOwned = parts.Owned(car.Info);
+        List<CarPart>? mounted = isOwned == true ? parts.Inventory(car.Info) : null;
+        SpecDelta? owned = mounted is null ? null : PartDeltas.Owned(stock.Spec, mounted, stock.Parts);
+        string source = isOwned switch
+        {
+            null => "ownership unknown",
+            false => "not owned",
+            true when mounted is null => "owned, mounted parts unreadable",
+            true when owned is null => "owned, a part's effect unknown",
+            _ => owned!.IsEmpty ? $"owned, {mounted!.Count} part(s) mounted, none changing it" : $"owned, configured from {mounted!.Count} mounted part(s)",
+        };
+        CarSpec spec = Sanitized(owned is null ? stock.Spec : owned.ApplyTo(stock.Spec));
+        return (spec, owned is null ? car.Name + CardModels.StockSuffix : car.Name, source);
+    }
+
+    // The compared car shows as the player has it, as the others do; one without a stock spec is not compared with.
     private (CarSpec Spec, string Name)? Compared(string? compareId)
     {
         if (compareId is null)
@@ -195,13 +214,13 @@ internal sealed class CardSource(
             return null;
         }
 
-        if (catalog.Find(compareId) is not { } car || scale.Stock(compareId) is not { } stock)
+        if (Configured(compareId) is not { } car)
         {
             warnings.Warn($"{compareId}: no stock spec for the car to compare with; the card shows no comparison");
             return null;
         }
 
-        return (Sanitized(stock.Spec), car.Name);
+        return (car.Spec, car.Name);
     }
 
     private CarSpec Sanitized(CarSpec spec)

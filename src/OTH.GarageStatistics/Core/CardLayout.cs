@@ -18,6 +18,7 @@ internal sealed class CardLayout
     public const string EffectUnknown = "effect unknown";
     public const string Arrow = "→";
     public const string ComparePrefix = "vs ";
+    public const string ComparedCar = "Pinned for comparison";
 
     private const double Left = CardMetrics.Padding;
     private const double Right = CardMetrics.Padding + CardMetrics.InnerWidth;
@@ -159,23 +160,34 @@ internal sealed class CardLayout
 
     // The height the comparison row and the Performance tab's rows and gaps take unscaled.
     private double PerformanceNeed(CardModel model) =>
-        (model.Compare is null ? 0 : metrics.SpecRow)
+        (HasCompareRow(model) ? metrics.SpecRow : 0)
         + model.Bars.Count * metrics.BarRow + 1.4 * metrics.Gap + CardMetrics.DividerHeight
         + model.Rows.Count * metrics.SpecRow
         + (model.EffectUnknown ? 0.6 * metrics.Gap + metrics.SpecRow : 0)
         + (model.SkidPlates || model.WaterResistant ? 0.6 * metrics.Gap + metrics.PillHeight : 0)
         + (model.DamagePercent is null ? 0 : 0.6 * metrics.Gap + metrics.SpecRow);
 
-    /// <summary>"vs NAME (stock)", the compared car's class and PI under the header's (spec 4.6); gives its bottom.</summary>
+    /// <summary>The row under the header shows: while comparing, and on the car the others are compared with.</summary>
+    public static bool HasCompareRow(CardModel model) => model.Compare is not null || model.IsComparedCar;
+
+    /// <summary>"vs NAME", the compared car's class and PI under the header's (spec 4.6), or that it is this car; gives its bottom.</summary>
     private double CompareRow(CardModel model, double top, double height)
     {
+        if (model.IsComparedCar)
+        {
+            elements.Add(new CardText(
+                "Compare.Self", new CardRect(Left, top, CardMetrics.InnerWidth, height), ComparedCar,
+                new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Left));
+            return top + height;
+        }
+
         if (model.Compare is not { } compare)
         {
             return top;
         }
 
         elements.Add(new CardText(
-            "Compare.Name", new CardRect(Left, top, badgeX - NameRightMargin, height), ComparePrefix + compare.Name + CardModels.StockSuffix,
+            "Compare.Name", new CardRect(Left, top, badgeX - NameRightMargin, height), ComparePrefix + compare.Name,
             new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Left));
         double side = Math.Min(height, metrics.Units(1.2));
         var square = new CardRect(badgeX + (badgeSize - side) / 2, top + (height - side) / 2, side, side);
@@ -269,7 +281,7 @@ internal sealed class CardLayout
         {
             double compareWidth = metrics.Units(2.2);
             right -= compareWidth + ColumnGap;
-            if (bar.Compare is { } compared && compared != bar.Value)
+            if (bar.Compare is { } compared)
             {
                 elements.Add(new CardText(
                     name + ".Compare", new CardRect(Right - compareWidth, y, compareWidth, height), Number(compared), numberStyle,

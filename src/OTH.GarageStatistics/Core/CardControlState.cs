@@ -7,19 +7,34 @@ namespace OTH.GarageStatistics.Core;
 /// <summary>What a key or a pad gesture asks of the card (spec 4.11).</summary>
 internal enum CardAction
 {
-    ShowPerformance,
-    ShowDriving,
     SwitchTab,
-    ToggleCompare,
+
+    /// <summary>The compare key or a tap on the pad's compare button: <see cref="CompareStep"/> says what it does.</summary>
+    Compare,
+
     CompareOff,
-    PreviousCompareCar,
-    NextCompareCar,
     TogglePin,
 }
 
+/// <summary>What the compare key does now, which the footer's hint says before it is pressed.</summary>
+internal enum CompareStep
+{
+    /// <summary>Compares with the car highlighted in the menu's car list.</summary>
+    Pin,
+
+    /// <summary>Compares again with the last compared car.</summary>
+    Resume,
+
+    Stop,
+
+    /// <summary>No car is highlighted and none is remembered.</summary>
+    None,
+}
+
 /// <summary>
-/// The card's tab and its comparison, kept for the game session (spec 4.11, F12). The comparison starts off; the car
-/// last compared with is remembered apart, so turning the comparison on again picks it. The center-of-gravity marker's
+/// The card's tab and its comparison, kept for the game session (spec 4.11, F12). The compared car is pinned from the
+/// menu's car list; on the menu's other pages the comparison is turned off, and on again with the same car. The
+/// comparison starts off, with the last compared car remembered. The center-of-gravity marker's
 /// pin is taken from the settings at each menu opening (spec 5).
 /// </summary>
 internal sealed class CardControlState
@@ -51,45 +66,52 @@ internal sealed class CardControlState
     public string? ActiveCompareId(IReadOnlyList<string> carIds) => Comparing ? Find(carIds, CompareId) : null;
 
     /// <summary>
-    /// Applies an action over the catalog's car ids; true when the card has to change. The pin changes the marker only,
-    /// which reads it each frame.
+    /// What the compare key does: over the menu's car list, <paramref name="listedCarId"/> is the car shown there; it is
+    /// null on the menu's other pages.
     /// </summary>
-    public bool Apply(CardAction action, IReadOnlyList<string> carIds)
+    public CompareStep Step(IReadOnlyList<string> carIds, string? listedCarId)
+    {
+        string? active = ActiveCompareId(carIds);
+        if (listedCarId is not null)
+        {
+            return string.Equals(active, listedCarId, StringComparison.OrdinalIgnoreCase) ? CompareStep.Stop : CompareStep.Pin;
+        }
+
+        if (active is not null)
+        {
+            return CompareStep.Stop;
+        }
+
+        return Find(carIds, CompareId) is null ? CompareStep.None : CompareStep.Resume;
+    }
+
+    /// <summary>
+    /// Applies an action over the catalog's car ids, with <paramref name="listedCarId"/> as in <see cref="Step"/>; true
+    /// when the card has to change. The marker's pin changes the marker only, which reads it each frame.
+    /// </summary>
+    public bool Apply(CardAction action, IReadOnlyList<string> carIds, string? listedCarId)
     {
         switch (action)
         {
-            case CardAction.ShowPerformance:
-                return SetTab(CardTab.Performance);
-            case CardAction.ShowDriving:
-                return SetTab(CardTab.Driving);
             case CardAction.SwitchTab:
-                return SetTab(Tab == CardTab.Performance ? CardTab.Driving : CardTab.Performance);
+                Tab = Tab == CardTab.Performance ? CardTab.Driving : CardTab.Performance;
+                return true;
             case CardAction.CompareOff:
                 return TurnOff();
-            case CardAction.ToggleCompare:
-                if (Comparing)
+            case CardAction.Compare:
+                return Step(carIds, listedCarId) switch
                 {
-                    return TurnOff();
-                }
-
-                return CompareWith(Find(carIds, CompareId) ?? Ring(carIds).FirstOrDefault());
-            case CardAction.NextCompareCar:
-                return Step(carIds, 1);
-            case CardAction.PreviousCompareCar:
-                return Step(carIds, -1);
+                    CompareStep.Pin => CompareWith(Find(carIds, listedCarId!)),
+                    CompareStep.Resume => CompareWith(Find(carIds, CompareId)),
+                    CompareStep.Stop => TurnOff(),
+                    _ => false,
+                };
             case CardAction.TogglePin:
                 Pinned = !Pinned;
                 return false;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, "unknown card action");
         }
-    }
-
-    private bool SetTab(CardTab tab)
-    {
-        bool changed = Tab != tab;
-        Tab = tab;
-        return changed;
     }
 
     private bool TurnOff()
@@ -111,24 +133,6 @@ internal sealed class CardControlState
         CompareId = id;
         return changed;
     }
-
-    // The ring is the cars sorted by id with "off" as one more position: off, first, ..., last, off.
-    private bool Step(IReadOnlyList<string> carIds, int direction)
-    {
-        List<string> ring = Ring(carIds);
-        if (ring.Count == 0)
-        {
-            return TurnOff();
-        }
-
-        string? current = ActiveCompareId(carIds);
-        int position = current is null ? ring.Count : ring.IndexOf(current);
-        int next = (position + direction + ring.Count + 1) % (ring.Count + 1);
-        return next == ring.Count ? TurnOff() : CompareWith(ring[next]);
-    }
-
-    private static List<string> Ring(IReadOnlyList<string> carIds) =>
-        [.. carIds.OrderBy(id => id, StringComparer.OrdinalIgnoreCase)];
 
     private static string? Find(IReadOnlyList<string> carIds, string id) =>
         id.Length == 0 ? null : carIds.FirstOrDefault(carId => string.Equals(carId, id, StringComparison.OrdinalIgnoreCase));

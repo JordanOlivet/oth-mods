@@ -62,7 +62,7 @@ internal static class DrivingModels
 
     /// <summary>
     /// The Driving tab of a sanitized spec. <paramref name="preview"/> is the car after a highlighted part, null without one;
-    /// <paramref name="compare"/> the compared stock car, null when not comparing, which also gives the drivetrain its short form.
+    /// <paramref name="compare"/> the compared car, null when not comparing, which also gives the drivetrain its short form.
     /// Every preview takes the neutral tone: no Driving row is better one way (spec 4.8, 6.10).
     /// </summary>
     public static DrivingModel Of(
@@ -131,7 +131,7 @@ internal static class DrivingModels
         new("Winch", "Winch", format.Winch(spec.WinchMaxTensionN, spec.WinchRangeM)),
     ];
 
-    private static DataRow WithCompare(DataRow row, DataRow other) => other.Value == row.Value ? row : row with { Compare = other.Value };
+    private static DataRow WithCompare(DataRow row, DataRow other) => row with { Compare = other.Value };
 
     private static Dictionary<string, string> Numbers(PhysicalStats stats, DisplayFormat format) =>
         stats.GearSpeeds.ToDictionary(speed => speed.Label, speed => format.SpeedNumber(speed.Kmh), StringComparer.Ordinal);

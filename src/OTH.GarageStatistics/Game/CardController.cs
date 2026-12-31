@@ -34,6 +34,7 @@ internal sealed class CardController(
     private CardView? view;
     private CardModel? model;
     private MarkerTarget? markerTarget;
+    private string? listedCarId;
     private bool dirty;
     private double? retryAt;
     private bool failedThisVisit;
@@ -185,7 +186,7 @@ internal sealed class CardController(
                 controls.Appeared();
             }
 
-            dirty |= controls.Tick(context, nowSeconds);
+            dirty |= controls.Tick(context, nowSeconds, listedCarId);
         }
 
         if (wanted && (dirty || retryAt <= nowSeconds))
@@ -237,6 +238,7 @@ internal sealed class CardController(
             // The visit is forgotten even when writing the settings throws: the guard then turns the mod off.
             menu = null;
             highlighted = null;
+            listedCarId = null;
             highlightLost = contextSeen = wasTop = dirty = failedThisVisit = partChanged = shown = false;
             partRefreshUntil = 0;
             retryAt = null;
@@ -261,7 +263,8 @@ internal sealed class CardController(
         try
         {
             build = source.Build(menu!, highlighted, controls.CompareId);
-            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints() };
+            listedCarId = build.ListedCarId;
+            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints(listedCarId) };
             markerTarget = model is null ? null : build.Marker;
             if (build.RetrySeconds is { } retry)
             {
@@ -298,6 +301,7 @@ internal sealed class CardController(
                 + string.Join("/", Array.ConvertAll([.. model.Bars], bar => bar.Preview ?? bar.Value)) : "")
             + (model.EffectUnknown ? ", effect unknown" : "")
             + (model.Compare is { } compared ? $", compared with {compared.Name} PI {compared.PerformanceIndex} {compared.ClassLetter}" : "")
+            + (model.IsComparedCar ? ", the compared car" : "")
             + (model.Tab == CardTab.Performance ? "" : $", {model.Tab} tab"));
     }
 

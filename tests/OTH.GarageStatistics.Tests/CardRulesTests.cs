@@ -36,8 +36,8 @@ internal static class CardTestCars
 
 public class CardRulesTests
 {
-    private static CardSubject Choose(Highlight highlight, string? live, bool liveExists = false, bool garage = true, string? menuCar = null, bool stockVsStock = false) =>
-        CardSubject.Choose(highlight, live, liveExists || live is not null, garage, menuCar, stockVsStock);
+    private static CardSubject Choose(Highlight highlight, string? live, bool liveExists = false, bool garage = true, string? menuCar = null) =>
+        CardSubject.Choose(highlight, live, liveExists || live is not null, garage, menuCar);
 
     [Fact]
     public void ShowsTheHighlightedCarLiveWhenItIsTheLiveCar()
@@ -48,14 +48,8 @@ public class CardRulesTests
     [Fact]
     public void ShowsAnotherHighlightedCarOffTheCar()
     {
-        Assert.Equal(new CardSubject.OffTheCar("Car_B", false), Choose(new Highlight.Car("Car_B"), "Car_A"));
-        Assert.Equal(new CardSubject.OffTheCar("Car_B", false), Choose(new Highlight.Car("Car_B"), null));
-    }
-
-    [Fact]
-    public void ForcesStockWhenComparingStockVersusStock()
-    {
-        Assert.Equal(new CardSubject.OffTheCar("Car_A", true), Choose(new Highlight.Car("Car_A"), "Car_A", stockVsStock: true));
+        Assert.Equal(new CardSubject.OffTheCar("Car_B"), Choose(new Highlight.Car("Car_B"), "Car_A"));
+        Assert.Equal(new CardSubject.OffTheCar("Car_B"), Choose(new Highlight.Car("Car_B"), null));
     }
 
     [Fact]
@@ -74,7 +68,7 @@ public class CardRulesTests
     [Fact]
     public void ShowsTheMenusCarInAGarageWithoutALiveCar()
     {
-        Assert.Equal(new CardSubject.OffTheCar("Car_C", false), Choose(new Highlight.None(), null, menuCar: "Car_C"));
+        Assert.Equal(new CardSubject.OffTheCar("Car_C"), Choose(new Highlight.None(), null, menuCar: "Car_C"));
     }
 
     [Theory]

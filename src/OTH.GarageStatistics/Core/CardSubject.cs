@@ -24,8 +24,8 @@ internal abstract record CardSubject
     /// <summary>The car the local player drives, read from the car itself.</summary>
     public sealed record Live(string Id) : CardSubject;
 
-    /// <summary>A catalog car shown from its data; in stock form, labelled so, when <paramref name="ForcedStock"/>.</summary>
-    public sealed record OffTheCar(string Id, bool ForcedStock) : CardSubject;
+    /// <summary>A catalog car shown from its data: its owned configuration, else its stock form.</summary>
+    public sealed record OffTheCar(string Id) : CardSubject;
 
     public const double UnreadableRetrySeconds = 1;
     public const double UnresolvedRetrySeconds = 5;
@@ -33,10 +33,10 @@ internal abstract record CardSubject
     /// <summary>
     /// The decision of spec 4.3, steps 1 to 4, over plain inputs. <paramref name="liveCarId"/> is the live car's
     /// catalog id, null when there is no live car or it has no catalog entry; <paramref name="liveCarExists"/> tells
-    /// those two apart. <paramref name="stockVsStock"/> is on when a comparison runs with stock-vs-stock set.
+    /// those two apart.
     /// </summary>
     public static CardSubject Choose(
-        Highlight highlight, string? liveCarId, bool liveCarExists, bool isGarage, string? menuCarId, bool stockVsStock)
+        Highlight highlight, string? liveCarId, bool liveCarExists, bool isGarage, string? menuCarId)
     {
         switch (highlight)
         {
@@ -46,7 +46,7 @@ internal abstract record CardSubject
                 return new Hidden(null);
             case Highlight.Car car:
                 bool isLive = liveCarId is not null && string.Equals(car.Id, liveCarId, System.StringComparison.OrdinalIgnoreCase);
-                return isLive && !stockVsStock ? new Live(liveCarId!) : new OffTheCar(car.Id, stockVsStock);
+                return isLive ? new Live(liveCarId!) : new OffTheCar(car.Id);
         }
 
         if (liveCarId is not null)
@@ -59,6 +59,6 @@ internal abstract record CardSubject
             return new Hidden(UnresolvedRetrySeconds);
         }
 
-        return new OffTheCar(menuCarId, false);
+        return new OffTheCar(menuCarId);
     }
 }

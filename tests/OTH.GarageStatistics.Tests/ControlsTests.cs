@@ -131,88 +131,90 @@ public class ControlsTests
     }
 
     [Fact]
-    public void SwitchesAndShowsTabs()
+    public void SwitchesTheTabBackAndForth()
     {
         var state = new CardControlState();
 
-        Assert.False(state.Apply(CardAction.ShowPerformance, Cars));
-        Assert.True(state.Apply(CardAction.SwitchTab, Cars));
+        Assert.True(state.Apply(CardAction.SwitchTab, Cars, null));
         Assert.Equal(CardTab.Driving, state.Tab);
-        Assert.False(state.Apply(CardAction.ShowDriving, Cars));
-        Assert.True(state.Apply(CardAction.ShowPerformance, Cars));
+        Assert.True(state.Apply(CardAction.SwitchTab, Cars, null));
         Assert.Equal(CardTab.Performance, state.Tab);
     }
 
     [Fact]
-    public void TurnsTheComparisonOnWithTheFirstCarByIdWhenNoneIsRemembered()
+    public void PinsTheCarHighlightedInTheListThenAnotherOne()
     {
         var state = new CardControlState();
-        Assert.Null(state.ActiveCompareId(Cars));
+        Assert.Equal(CompareStep.Pin, state.Step(Cars, "BRICK"));
 
-        Assert.True(state.Apply(CardAction.ToggleCompare, Cars));
-
+        Assert.True(state.Apply(CardAction.Compare, Cars, "BRICK"));
         Assert.Equal("brick", state.ActiveCompareId(Cars));
-        Assert.True(state.Apply(CardAction.ToggleCompare, Cars));
-        Assert.Null(state.ActiveCompareId(Cars));
-        Assert.Equal("brick", state.CompareId);
+        Assert.Equal(CompareStep.Pin, state.Step(Cars, "Bull"));
+
+        Assert.True(state.Apply(CardAction.Compare, Cars, "Bull"));
+        Assert.Equal("Bull", state.ActiveCompareId(Cars));
     }
 
     [Fact]
-    public void TurnsTheComparisonOnWithTheRememberedCarInTheCatalogsSpelling()
+    public void StopsComparingOnTheComparedCarItself()
+    {
+        var state = new CardControlState();
+        state.Apply(CardAction.Compare, Cars, "Bull");
+        Assert.Equal(CompareStep.Stop, state.Step(Cars, "Bull"));
+
+        Assert.True(state.Apply(CardAction.Compare, Cars, "Bull"));
+
+        Assert.Null(state.ActiveCompareId(Cars));
+        Assert.Equal("Bull", state.CompareId);
+    }
+
+    [Fact]
+    public void StopsAndResumesWithTheSameCarOutsideTheCarList()
+    {
+        var state = new CardControlState();
+        state.Apply(CardAction.Compare, Cars, "Bull");
+        Assert.Equal(CompareStep.Stop, state.Step(Cars, null));
+
+        Assert.True(state.Apply(CardAction.Compare, Cars, null));
+        Assert.Null(state.ActiveCompareId(Cars));
+        Assert.Equal(CompareStep.Resume, state.Step(Cars, null));
+
+        Assert.True(state.Apply(CardAction.Compare, Cars, null));
+        Assert.Equal("Bull", state.ActiveCompareId(Cars));
+    }
+
+    [Fact]
+    public void ResumesWithTheRememberedCarInTheCatalogsSpelling()
     {
         var state = new CardControlState();
         state.Remember(" DING ", pinned: false);
 
-        state.Apply(CardAction.ToggleCompare, Cars);
+        state.Apply(CardAction.Compare, Cars, null);
 
         Assert.Equal("Ding", state.ActiveCompareId(Cars));
     }
 
-    [Fact]
-    public void FallsBackOnTheFirstCarWhenTheRememberedOneLeftTheCatalog()
+    [Theory]
+    [InlineData("")]
+    [InlineData("Tinny")]
+    public void DoesNothingOutsideTheCarListWithNoCarToResume(string remembered)
     {
         var state = new CardControlState();
-        state.Remember("Tinny", pinned: false);
+        state.Remember(remembered, pinned: false);
 
-        state.Apply(CardAction.ToggleCompare, Cars);
-
-        Assert.Equal("brick", state.ActiveCompareId(Cars));
-    }
-
-    [Fact]
-    public void CyclesForwardThroughTheCarsByIdAndOff()
-    {
-        var state = new CardControlState();
-        var seen = new System.Collections.Generic.List<string>();
-        for (int step = 0; step < 5; step++)
-        {
-            state.Apply(CardAction.NextCompareCar, Cars);
-            seen.Add(state.ActiveCompareId(Cars) ?? "off");
-        }
-
-        Assert.Equal(["brick", "Bull", "Ding", "off", "brick"], seen);
-    }
-
-    [Fact]
-    public void CyclesBackwardFromOffToTheLastCar()
-    {
-        var state = new CardControlState();
-
-        state.Apply(CardAction.PreviousCompareCar, Cars);
-        Assert.Equal("Ding", state.ActiveCompareId(Cars));
-        state.Apply(CardAction.PreviousCompareCar, Cars);
-        Assert.Equal("Bull", state.ActiveCompareId(Cars));
+        Assert.Equal(CompareStep.None, state.Step(Cars, null));
+        Assert.False(state.Apply(CardAction.Compare, Cars, null));
+        Assert.Null(state.ActiveCompareId(Cars));
     }
 
     [Fact]
     public void AHoldTurnsTheComparisonOffAndKeepsTheCar()
     {
         var state = new CardControlState();
-        state.Apply(CardAction.NextCompareCar, Cars);
-        state.Apply(CardAction.NextCompareCar, Cars);
+        state.Apply(CardAction.Compare, Cars, "Bull");
 
-        Assert.True(state.Apply(CardAction.CompareOff, Cars));
-        Assert.False(state.Apply(CardAction.CompareOff, Cars));
+        Assert.True(state.Apply(CardAction.CompareOff, Cars, "Ding"));
+        Assert.False(state.Apply(CardAction.CompareOff, Cars, "Ding"));
 
         Assert.Null(state.ActiveCompareId(Cars));
         Assert.Equal("Bull", state.CompareId);
@@ -222,7 +224,7 @@ public class ControlsTests
     public void AnEmptyRememberedCarTurnsTheComparisonOffAndAnotherKeepsItOn()
     {
         var state = new CardControlState();
-        state.Apply(CardAction.ToggleCompare, Cars);
+        state.Apply(CardAction.Compare, Cars, "brick");
 
         state.Remember("Ding", pinned: false);
         Assert.Equal("Ding", state.ActiveCompareId(Cars));
@@ -236,9 +238,9 @@ public class ControlsTests
     {
         var state = new CardControlState();
 
-        Assert.False(state.Apply(CardAction.TogglePin, []));
+        Assert.False(state.Apply(CardAction.TogglePin, [], null));
         Assert.True(state.Pinned);
-        Assert.False(state.Apply(CardAction.TogglePin, []));
+        Assert.False(state.Apply(CardAction.TogglePin, [], null));
         Assert.False(state.Pinned);
 
         state.Remember("", pinned: true);
@@ -250,8 +252,7 @@ public class ControlsTests
     {
         var state = new CardControlState();
 
-        Assert.False(state.Apply(CardAction.ToggleCompare, []));
-        Assert.False(state.Apply(CardAction.NextCompareCar, []));
+        Assert.False(state.Apply(CardAction.Compare, [], "Ding"));
         Assert.Null(state.ActiveCompareId([]));
     }
 }
