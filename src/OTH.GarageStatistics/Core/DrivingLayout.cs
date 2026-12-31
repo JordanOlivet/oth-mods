@@ -9,8 +9,6 @@ namespace OTH.GarageStatistics.Core;
 /// </summary>
 internal sealed class DrivingLayout
 {
-    public const string TipHeading = "TIP-OVER ANGLES (STATIC)";
-
     private const double Left = CardMetrics.Padding;
     private const double Right = CardMetrics.Padding + CardMetrics.InnerWidth;
     private const double HeadingSpacing = 3;
@@ -25,6 +23,7 @@ internal sealed class DrivingLayout
     private readonly Rgba dim;
     private readonly List<CardElement> elements;
     private readonly DrivingModel model;
+    private readonly CardTexts texts;
     private readonly bool comparing;
     private readonly bool compareRow;
     private readonly bool effectUnknown;
@@ -35,6 +34,7 @@ internal sealed class DrivingLayout
         CardModel card, bool schematic, CardMetrics metrics, Rgba primary, Func<string, TextStyle, double> measure, List<CardElement> elements)
     {
         model = card.Driving;
+        texts = card.Texts;
         comparing = card.Compare is not null;
         compareRow = CardLayout.HasCompareRow(card);
         effectUnknown = card.EffectUnknown;
@@ -79,7 +79,7 @@ internal sealed class DrivingLayout
         {
             double notice = metrics.SpecRow * scale;
             elements.Add(new CardText(
-                "Notice.EffectUnknown", new CardRect(Left, y, CardMetrics.InnerWidth, notice), CardLayout.EffectUnknown,
+                "Notice.EffectUnknown", new CardRect(Left, y, CardMetrics.InnerWidth, notice), texts.EffectUnknown,
                 new TextStyle(CardFont.Body, 0.9 * Fs), CardColors.Accent, TextAlign.Left));
             y += notice;
         }
@@ -87,11 +87,11 @@ internal sealed class DrivingLayout
         if (schematic)
         {
             double height = SchematicLayout.Height(metrics);
-            SchematicLayout.Place(model.Schematic, new CardRect(Left, y, CardMetrics.InnerWidth, height), metrics, primary, elements);
+            SchematicLayout.Place(model.Schematic, texts, new CardRect(Left, y, CardMetrics.InnerWidth, height), metrics, primary, elements);
             y += height + SchematicSpace * gap;
         }
 
-        y = Heading("Driving.Heading.Tip", TipHeading, y, headingHeight);
+        y = Heading("Driving.Heading.Tip", texts.TipHeading, y, headingHeight);
         y = Rows(model.TipRows, y, rowHeight);
         y = Divider("Divider.Driving.Gears", y, gap);
         y = Heading("Driving.Heading.Gears", model.GearHeading, y, headingHeight);

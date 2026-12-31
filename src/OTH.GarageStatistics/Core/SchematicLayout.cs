@@ -9,8 +9,6 @@ namespace OTH.GarageStatistics.Core;
 /// </summary>
 internal static class SchematicLayout
 {
-    public const string FrontLabel = "FRONT →";
-
     private const double MinWheelbase = 0.5;
     private const double MaxWheelbase = 8;
     private const double DefaultWheelbase = 2.6;
@@ -53,7 +51,7 @@ internal static class SchematicLayout
     public static double Height(CardMetrics metrics) => metrics.Units(5.5);
 
     /// <summary>Adds the schematic's elements, drawn in <paramref name="area"/>.</summary>
-    public static void Place(SchematicModel model, CardRect area, CardMetrics metrics, Rgba primary, List<CardElement> elements)
+    public static void Place(SchematicModel model, CardTexts texts, CardRect area, CardMetrics metrics, Rgba primary, List<CardElement> elements)
     {
         double wheelbase = Clamped(model.WheelbaseM, MinWheelbase, MaxWheelbase, DefaultWheelbase);
         double radius = Clamped(model.WheelRadiusM, MinRadius, MaxRadius, DefaultRadius);
@@ -107,7 +105,7 @@ internal static class SchematicLayout
         double topRow = metrics.Units(1.2);
         elements.Add(new CardText("Schematic.WeightSplit", new CardRect(area.X, area.Y, SplitWidth, topRow), model.WeightSplit, style, primary, TextAlign.Left));
         elements.Add(new CardText(
-            "Schematic.Front", new CardRect(area.X + area.Width - FrontFromRight, area.Y, FrontWidth, topRow), FrontLabel, style, primary, TextAlign.Right));
+            "Schematic.Front", new CardRect(area.X + area.Width - FrontFromRight, area.Y, FrontWidth, topRow), texts.Front, style, primary, TextAlign.Right));
     }
 
     private static void Dashes(double x, double top, double bottom, List<CardElement> elements)

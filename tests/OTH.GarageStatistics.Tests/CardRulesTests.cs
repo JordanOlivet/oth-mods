@@ -104,7 +104,7 @@ public class CardRulesTests
     [Fact]
     public void WritesTheDamageLineWithTheMinusSign()
     {
-        Assert.Equal("Damage: −25% torque", CarDamage.Line(25));
+        Assert.Equal("Damage: −25% torque", CarDamage.Line(25, CardTexts.English));
     }
 
     [Fact]

@@ -45,7 +45,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
     private bool hiddenLogged;
 
     /// <summary>Draws the marker over <paramref name="target"/>, or over the garage's <paramref name="copy"/> of it, for this frame.</summary>
-    public void Tick(double nowSeconds, MarkerTarget target, GameObject? copy, SchematicModel schematic, CardView card)
+    public void Tick(double nowSeconds, MarkerTarget target, GameObject? copy, SchematicModel schematic, CardTexts texts, CardView card)
     {
         if (failed)
         {
@@ -54,7 +54,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
 
         try
         {
-            if (!Draw(nowSeconds, target, copy, schematic, card))
+            if (!Draw(nowSeconds, target, copy, schematic, texts, card))
             {
                 Hide();
             }
@@ -85,7 +85,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
         nextCameraSearch = nextGroundMeasure = 0;
     }
 
-    private bool Draw(double nowSeconds, MarkerTarget target, GameObject? copy, SchematicModel schematic, CardView card)
+    private bool Draw(double nowSeconds, MarkerTarget target, GameObject? copy, SchematicModel schematic, CardTexts texts, CardView card)
     {
         VPVehicleController vehicle = target.Vehicle;
         if (vehicle == null)
@@ -116,7 +116,7 @@ internal sealed class CogMarker(ManualLogSource log, WarnOnce warnings)
 
         Ensure(card);
         double unit = CogMarkerLayout.Unit(Screen.height);
-        string text = card.Glyphs.Apply(CogMarkerLayout.TagText(schematic.HeightText, schematic.PreviewHeightText));
+        string text = card.Glyphs.Apply(CogMarkerLayout.TagText(texts, schematic.HeightText, schematic.PreviewHeightText));
         if (text != measuredText || unit != measuredUnit)
         {
             tagText!.fontSize = (float)(CogMarkerLayout.TagTextSize * unit);

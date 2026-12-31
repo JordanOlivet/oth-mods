@@ -11,14 +11,7 @@ namespace OTH.GarageStatistics.Core;
 /// </summary>
 internal sealed class CardLayout
 {
-    public const string PerformanceTab = "PERFORMANCE";
-    public const string DrivingTab = "DRIVING";
-    public const string SkidPlates = "Skid plates";
-    public const string WaterResistant = "Water resistant";
-    public const string EffectUnknown = "effect unknown";
     public const string Arrow = "→";
-    public const string ComparePrefix = "vs ";
-    public const string ComparedCar = "Pinned for comparison";
 
     private const double Left = CardMetrics.Padding;
     private const double Right = CardMetrics.Padding + CardMetrics.InnerWidth;
@@ -78,7 +71,7 @@ internal sealed class CardLayout
 
         if (model.Hints.Count > 0)
         {
-            bottom = CardFooter.Place(model.Hints, bottom, metrics, primary, measure, layout.elements);
+            bottom = CardFooter.Place(model.Hints, model.Texts.Hold, bottom, metrics, primary, measure, layout.elements);
         }
 
         return new CardDisplay(layout.elements, Math.Min(CardMetrics.MaxHeight, bottom + CardMetrics.Padding));
@@ -92,7 +85,7 @@ internal sealed class CardLayout
     {
         var tabStyle = new TextStyle(CardFont.Title, 0.78 * Fs, TabSpacing);
         double x = Left;
-        foreach ((string label, CardTab tab) in new[] { (PerformanceTab, CardTab.Performance), (DrivingTab, CardTab.Driving) })
+        foreach ((string label, CardTab tab) in new[] { (model.Texts.PerformanceTab, CardTab.Performance), (model.Texts.DrivingTab, CardTab.Driving) })
         {
             bool active = model.Tab == tab;
             double width = Math.Ceiling(measure(label, tabStyle) + Fs);
@@ -176,7 +169,7 @@ internal sealed class CardLayout
         if (model.IsComparedCar)
         {
             elements.Add(new CardText(
-                "Compare.Self", new CardRect(Left, top, CardMetrics.InnerWidth, height), ComparedCar,
+                "Compare.Self", new CardRect(Left, top, CardMetrics.InnerWidth, height), model.Texts.PinnedForComparison,
                 new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Left));
             return top + height;
         }
@@ -187,7 +180,7 @@ internal sealed class CardLayout
         }
 
         elements.Add(new CardText(
-            "Compare.Name", new CardRect(Left, top, badgeX - NameRightMargin, height), ComparePrefix + compare.Name,
+            "Compare.Name", new CardRect(Left, top, badgeX - NameRightMargin, height), $"vs {compare.Name}",
             new TextStyle(CardFont.Body, 0.95 * Fs), CardColors.CompareText, TextAlign.Left));
         double side = Math.Min(height, metrics.Units(1.2));
         var square = new CardRect(badgeX + (badgeSize - side) / 2, top + (height - side) / 2, side, side);
@@ -244,7 +237,7 @@ internal sealed class CardLayout
         {
             y += 0.6 * gap;
             elements.Add(new CardText(
-                "Notice.EffectUnknown", new CardRect(Left, y, CardMetrics.InnerWidth, specRow), EffectUnknown,
+                "Notice.EffectUnknown", new CardRect(Left, y, CardMetrics.InnerWidth, specRow), model.Texts.EffectUnknown,
                 new TextStyle(CardFont.Body, 0.9 * Fs), CardColors.Accent, TextAlign.Left));
             y += specRow;
         }
@@ -260,7 +253,7 @@ internal sealed class CardLayout
         {
             y += 0.6 * gap;
             elements.Add(new CardText(
-                "Damage", new CardRect(Left, y, CardMetrics.InnerWidth, specRow), CarDamage.Line(damage),
+                "Damage", new CardRect(Left, y, CardMetrics.InnerWidth, specRow), CarDamage.Line(damage, model.Texts),
                 new TextStyle(CardFont.Body, 0.9 * Fs), CardColors.LossFill, TextAlign.Left));
             y += specRow;
         }
@@ -345,8 +338,8 @@ internal sealed class CardLayout
         double x = Left;
         foreach ((string key, string label, bool shown) in new[]
         {
-            ("SkidPlates", SkidPlates, model.SkidPlates),
-            ("WaterResistant", WaterResistant, model.WaterResistant),
+            ("SkidPlates", model.Texts.SkidPlates, model.SkidPlates),
+            ("WaterResistant", model.Texts.WaterResistant, model.WaterResistant),
         })
         {
             if (!shown)

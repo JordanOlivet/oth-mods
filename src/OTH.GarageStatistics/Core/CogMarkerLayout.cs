@@ -45,7 +45,6 @@ internal static class CogMarkerLayout
     public const double TagHeight = 26;
     public const double TagPadding = 7;
     public const double TagTextSize = 18;
-    public const string TagPrefix = "Center of gravity \u00B7 ";
 
     public static readonly Rgba DashColor = Rgba.White(0.95);
     public static readonly Rgba OutlineColor = Rgba.Black(0.75);
@@ -70,8 +69,8 @@ internal static class CogMarkerLayout
     public static double Unit(double screenHeight) => Math.Max(MinUnit, screenHeight / ReferenceHeight);
 
     /// <summary>"Center of gravity · 52 cm", with " → 58 cm" in the accent color while a part moves it.</summary>
-    public static string TagText(string heightText, string? previewHeightText) =>
-        TagPrefix + heightText + (previewHeightText is null ? "" : $" \u2192 <{CardColors.Accent.Hex}>{previewHeightText}</color>");
+    public static string TagText(CardTexts texts, string heightText, string? previewHeightText) =>
+        $"{texts.CenterOfGravity} \u00B7 {heightText}" + (previewHeightText is null ? "" : $" \u2192 <{CardColors.Accent.Hex}>{previewHeightText}</color>");
 
     /// <summary>
     /// The ground's height in the car's frame: the wheels' contacts when they gave one, else the CoG's height less the
