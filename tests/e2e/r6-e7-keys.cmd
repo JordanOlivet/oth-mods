@@ -58,13 +58,7 @@ wait seconds 0.3
 key G
 wait until 2 ui.OTH.ModSettings/Content/Settings/Row7/Value.text G
 ui OTH.ModSettings/Content/Description
-# OTH.GarageStatistics' first pad button, seven settings below.
-key DownArrow
-wait seconds 0.15
-key DownArrow
-wait seconds 0.15
-key DownArrow
-wait seconds 0.15
+# OTH.GarageStatistics' first pad button, four settings below.
 key DownArrow
 wait seconds 0.15
 key DownArrow

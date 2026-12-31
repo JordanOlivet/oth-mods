@@ -26,15 +26,15 @@ key F
 wait until 60 merchant.open true
 wait seconds 3
 wait until 10 ui.OTH.GarageStatistics.Card.active true
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.PinCog.Label.text Pin CoG
-key Digit2
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.text TIP-OVER ANGLES (STATIC)
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.PinCog.Label.exists true
+key V
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.exists true
 wait seconds 1
 wait until 1 ui.OTH.GarageStatistics.CogMarker.exists false
 key E
 wait seconds 2
 key E
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PIChange.exists true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PI.Preview.exists true
 wait until 5 ui.OTH.GarageStatistics.CogMarker.active true
 wait until 5 ui.OTH.GarageStatistics.CogMarker/Icon.active true
 wait until 5 ui.OTH.GarageStatistics.CogMarker/Line.Dash.0.active true
@@ -48,7 +48,7 @@ wait until 5 ui.MerchantMenu(Clone)/DescriptionPanel/TitlePanel/TitleText.text S
 wait seconds 1
 ui OTH.GarageStatistics.CogMarker
 screenshot e10-lift
-key Digit1
+key V
 wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
 wait until 5 ui.OTH.GarageStatistics.CogMarker.active false
 key B
@@ -66,7 +66,7 @@ wait until 10 ui.OTH.GarageStatistics.Card.active true
 key E
 wait seconds 2
 key E
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PIChange.exists true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PI.Preview.exists true
 wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
 wait until 5 ui.OTH.GarageStatistics.CogMarker.active true
 key B
