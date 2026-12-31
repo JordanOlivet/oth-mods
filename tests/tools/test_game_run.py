@@ -93,6 +93,15 @@ class SettingsTest(GameRunTest):
         self.assertTrue(made.exists())
         self.assertIn("put back: BepInEx/config/a.cfg, UserData/MelonPreferences.cfg\n", self.printed.getvalue())
 
+    def test_a_setting_comes_back_with_its_folder(self) -> None:
+        nested = self.config.parent / "sub" / "b.txt"
+        self.write(nested, "before")
+        backup = game.backup_settings()
+        nested.unlink()
+        nested.parent.rmdir()
+        game.restore_settings(backup)
+        self.assertEqual("before", nested.read_text(encoding="utf-8"))
+
     def test_only_the_newest_backups_are_kept(self) -> None:
         names = [f"20261231-1200{second:02}.zip" for second in range(game.SETTINGS_BACKUPS_KEPT + 2)]
         for name in names:
@@ -183,6 +192,12 @@ class RunTest(GameRunTest):
         with self.assertRaises(KeyboardInterrupt):
             game.run([Path("0.cmd")], 1)
         self.assert_put_back()
+
+    def test_the_mods_get_their_names_back_when_their_settings_do_not(self) -> None:
+        self.replace(restore_settings=mock.Mock(side_effect=PermissionError("locked")))
+        with self.assertRaises(PermissionError):
+            self.run_files(0)
+        self.assertTrue(self.plugin.exists())
 
     def test_nothing_is_put_back_under_a_running_game(self) -> None:
         self.game_runs = True

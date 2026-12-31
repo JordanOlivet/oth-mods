@@ -175,6 +175,12 @@ class RunTest(CodriverTest):
         self.assertEqual([], list(self.inbox.iterdir()))
         self.assertAlmostEqual(3, self.clock.seconds, delta=2 * codriver.POLL_SECONDS)
 
+    def test_a_file_never_taken_is_withdrawn_at_a_shorter_timeout(self) -> None:
+        code, printed = self.run_with(["quit"], timeout=2, take_deadline=10)
+        self.assertEqual(2, code)
+        self.assertIn(f"{SENT} not taken after 2 s", printed)
+        self.assertEqual([], list(self.inbox.iterdir()))
+
     def test_a_file_taken_has_the_whole_timeout(self) -> None:
         code, printed = self.run_with(["state", "wait seconds 60"], self.take, lambda: self.append(line_of()), timeout=8, take_deadline=3)
         self.assertEqual(1, code)
