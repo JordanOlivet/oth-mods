@@ -49,23 +49,24 @@ A mod of your own can describe its settings to the panel, without a reference to
 
 ## OTH.GarageStatistics
 
-A performance card in the mechanic menu: the car's class (D to S) and performance index, five bars on one scale shared by every car (Top Speed, Acceleration, Climbing, Handling, Off-road), its power, torque, weight, drivetrain, gears and tires, and on a second tab its driving data: a side view with the center of gravity, the tip-over angles, the ground clearance, the top speed of each gear, the turning radius and the winch. A highlighted part previews the car after its purchase, the car selection screen shows the highlighted car, any stock car can be compared in blue, and a marker can show the center of gravity on the car itself. The values are computed from the game's physics data; the mod changes nothing in the game, the save or the network.
+A performance card in the mechanic menu: the car's class (D to S) and performance index, five bars on one scale shared by every car (Top Speed, Acceleration, Climbing, Handling, Off-road), its power, torque, weight, drivetrain, gears and tires, and on a second tab its driving data: the car's side view with its center of gravity, the tip-over angles, the ground clearance, the top speed of each gear, the turning radius and the winch. A highlighted part shows each value before and after its purchase, the car selection screen shows the highlighted car, any car of that list can be pinned to compare the others with it in blue, each with the parts it carries when you own it, and a marker can show the center of gravity on the car itself. The values are computed from the game's physics data; the mod changes nothing in the game, the save or the network. The card is in French in a French game, in English otherwise.
 
-It is a rework of [OTHCarStats](https://www.nexusmods.com/overthehill/mods/95) by KoZi (MIT), broken since the 2026-12-17 game update, written here from a description of its behavior and none of its code (`docs/specs/OTHCarStats.md`). The card, its texts and its controls are KoZi's design; thanks to them. Remove or disable OTHCarStats before installing it: both draw a card in the same place.
+It is a rework of [OTHCarStats](https://www.nexusmods.com/overthehill/mods/95) by KoZi (MIT), broken since the 2026-12-17 game update, written here from a description of its behavior and none of its code (`docs/specs/OTHCarStats.md`). The card and its computations come from KoZi's design; thanks to them. Remove or disable OTHCarStats before installing it: both draw a card in the same place.
 
 1. Copy `OTH.GarageStatistics.dll` to `BepInEx/plugins/`.
 2. Open the mechanic menu: the card shows at the top right. The first opening of a session takes about a second, while the mod reads every car of the game.
 
 | Control | Keyboard | Pad |
 |---------|----------|-----|
-| Performance or Driving tab | 1, 2 | tap the right stick |
-| Compare with the next or previous stock car | . and , | tap View (Share on PlayStation) |
-| Comparison on or off | C | hold View: off |
+| Performance or Driving tab | V | tap the right stick |
+| Compare with the car highlighted in the car list; on that car, stop | C | tap View (Share on PlayStation) |
+| On the other pages, stop comparing or compare again with the same car | C | tap View |
+| Stop comparing, wherever you are | | hold View |
 | Show the center of gravity marker on both tabs | B | hold the right stick |
 
-The footer of the card shows the hints of the device used last, with the game's button icons. The settings are in OTH.ModSettings' panel (F9) when it is installed, where a change applies at once, and in `BepInEx/config/oth.garagestatistics.cfg`, read at the next start: `Card.Enabled`, `Card.Units` (`Metric` or `Imperial`), `Card.CompareStockVsStock`, the keys (`Keys`, names of Unity's `Key` enumeration) and the pad buttons (`Pad`, names of Unity's `Gamepad` controls, and `HoldSeconds`, 0.5 by default). The mod writes `Remembered.LastCompareCarId` and `Remembered.CogMarkerPinned` when the menu closes.
+The footer of the card shows the hints of the device used last, with the game's button icons. The settings are in OTH.ModSettings' panel (F9) when it is installed, where a change applies at once, and in `BepInEx/config/oth.garagestatistics.cfg`, read at the next start: `Card.Enabled`, `Card.Units` (`Metric` or `Imperial`), the keys (`Keys`, names of Unity's `Key` enumeration) and the pad buttons (`Pad`, names of Unity's `Gamepad` controls, and `HoldSeconds`, 0.5 by default). The mod writes `Remembered.LastCompareCarId` and `Remembered.CogMarkerPinned` when the menu closes.
 
-To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `Garage Statistics 0.2.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
+To test it, open the mechanic menu. `BepInEx/LogOutput.log` shows `Garage Statistics 0.3.0 loaded in game ...`, then at the first opening `Stats scale built from 21/21 car(s)` with the five ranges, and one `Card shows <car> ...: PI <n> <class>, bars ...` line each time the card changes. The mod reads the local player's car only, so in multiplayer each player sees their own; not tested in multiplayer yet.
 
 ## OTH.PerformanceTuning
 

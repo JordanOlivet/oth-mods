@@ -21,7 +21,7 @@ wait until 10 ui.OTH.GarageStatistics.Card.active true
 key E
 wait seconds 2
 key E
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PIChange.exists true
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Header.PI.Preview.exists true
 pad device xbox
 pad rightStickButton 1
 wait until 5 ui.OTH.GarageStatistics.CogMarker.active true
@@ -49,14 +49,6 @@ key DownArrow
 wait seconds 0.15
 key DownArrow
 wait seconds 0.15
-key DownArrow
-wait seconds 0.15
-key DownArrow
-wait seconds 0.15
-key DownArrow
-wait seconds 0.15
-key DownArrow
-wait seconds 0.15
 wait until 2 ui.OTH.ModSettings/Content/Description/Name.text Durée d'un appui maintenu (s)
 key Enter
 wait seconds 0.3
@@ -68,7 +60,7 @@ key F9
 wait until 3 ui.OTH.ModSettings.active false
 wait seconds 0.5
 pad rightStickButton 1
-wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.text TIP-OVER ANGLES (STATIC)
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.exists true
 pad rightStickButton
 wait until 5 ui.OTH.GarageStatistics.Card/Content/Bar.TopSpeed.Name.exists true
 pad rightStickButton 2.5
