@@ -167,4 +167,6 @@ A second agent reviewed the commits made since the first review: six findings, f
 
 On the final code, with the original turned off and the defaults of 0.94, 70 m and 1.5: the lines of `r8-e1-facts.cmd`, `r8-e3-live.cmd` and `r8-e3-reload.cmd` all passed.
 
-Not verified: the user's drive (their play test comes next), multiplayer, other maps, weathers and hours, the upscaler turned off, a check that fails in the game.
+Not verified: the user's drive, multiplayer, other maps, weathers and hours, the upscaler turned off, a check that fails in the game.
+
+**The user accepted the mod for the merge without a play test (2026-12-31).** The look and the smoothness while driving stay unseen by them.
