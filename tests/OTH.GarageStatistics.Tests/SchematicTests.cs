@@ -93,13 +93,14 @@ public class SchematicTests
     }
 
     [Fact]
-    public void LabelsTheHeightMidwayDownTheLineAndTheSplitAndFrontAtTheTop()
+    public void WritesTheSplitAndTheHeightAtTheTopLeftAndTheFrontAtTheTopRight()
     {
         List<CardElement> elements = Place(Car);
-        CardRect cog = Element<CardShape>(elements, "Schematic.Cog").Rect;
+        CardShape symbol = Element<CardShape>(elements, "Schematic.Height.Symbol");
+        Assert.Equal((DrawnSprite.Cog, new CardRect(22, 126, 20, 20)), (symbol.Sprite, symbol.Rect));
         CardText height = Element<CardText>(elements, "Schematic.Height");
         Assert.Equal("80 cm", height.Text);
-        Assert.Equal(new CardRect(CenterX(cog) + 8, (cog.Bottom + GroundY) / 2 - 11, 150, 22), height.Rect);
+        Assert.Equal(new CardRect(48, 124, 144, 24), height.Rect);
         Assert.Equal(new TextStyle(CardFont.Body, 17), height.Style);
         CardText split = Element<CardText>(elements, "Schematic.WeightSplit");
         Assert.Equal(("F 40% / R 60%", new CardRect(22, 100, 170, 24)), (split.Text, split.Rect));
@@ -107,11 +108,31 @@ public class SchematicTests
         Assert.Equal(("FRONT →", new CardRect(451, 100, 110, 24), TextAlign.Right), (front.Text, front.Rect, front.Align));
     }
 
+    // An icon 100 x 60 whose car fills 10..90 and 5..45, its axles at 26 and 74: 48 pixels for 2.5 m. The car is 4.17 m long
+    // and 2.08 m high, so the area's height sets the scale, 100 units for its 40 pixels.
     [Fact]
-    public void KeepsTheHeightLabelAboveTheGround()
+    public void StandsTheCarsIconOnTheGroundWithItsWheelsAWheelbaseApart()
     {
-        CardText height = Element<CardText>(Place(Car with { CogHeightM = 0.05 }), "Schematic.Height");
-        Assert.Equal(GroundY, height.Rect.Bottom, Precision);
+        List<CardElement> elements = Place(Car with { CarId = "Car_A", Silhouette = new Silhouette(100, 60, 10, 90, 5, 45, 26, 74) });
+
+        CardCar car = Element<CardCar>(elements, "Schematic.Car");
+        Assert.Equal("Car_A", car.CarId);
+        Assert.Equal((250.0, 150.0), (car.Rect.Width, car.Rect.Height));
+        Assert.Equal(GroundY + 5 * 2.5, car.Rect.Bottom, Precision);
+        Assert.Equal(22 + 541 / 2.0, car.Rect.X + 50 * 2.5, Precision);
+        double metre = 48 * 2.5 / 2.5;
+        CardRect cog = Element<CardShape>(elements, "Schematic.Cog").Rect;
+        Assert.Equal(car.Rect.X + 26 * 2.5 + 1.0 * metre, CenterX(cog), Precision);
+        Assert.Equal(GroundY - 0.8 * metre, CenterY(cog), Precision);
+        Assert.DoesNotContain(elements, element => element.Name is "Schematic.Body" or "Schematic.Cab" or "Schematic.Wheel.Rear");
+    }
+
+    [Fact]
+    public void KeepsALongCarsIconClearOfTheTexts()
+    {
+        CardCar car = Element<CardCar>(Place(Car with { Silhouette = new Silhouette(100, 60, 0, 100, 0, 20, 26, 74) }), "Schematic.Car");
+        Assert.Equal(22 + 150, car.Rect.X, Precision);
+        Assert.Equal(541 - 300, car.Rect.Width, Precision);
     }
 
     [Fact]

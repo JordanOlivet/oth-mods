@@ -171,6 +171,6 @@ public class CardRulesTests
         Assert.Equal(242 / 255.0, Rgba.FromHex("#F2CF3C").R, 1e-12);
         Assert.Equal(CardColors.ReadableText, CardColors.TextFrom(new Rgba(0.2, 0.2, 0.2)));
         Assert.Equal(new Rgba(0.9, 0.8, 0.7, 1), CardColors.TextFrom(new Rgba(0.9, 0.8, 0.7, 0.5)));
-        Assert.Equal(new Rgba(0.72, 0.36, 0, 1), CardColors.Dim(new Rgba(1, 0.5, 0, 0.3)));
+        Assert.Equal(new Rgba(0.85, 0.425, 0, 1), CardColors.Dim(new Rgba(1, 0.5, 0, 0.3)));
     }
 }

@@ -14,6 +14,12 @@ internal sealed record GearChip(string Label, string Value, string? Preview = nu
 /// <summary>What the side-view schematic draws (spec 4.8): the geometry in metres as read, before its clamps, and its texts.</summary>
 internal sealed record SchematicModel
 {
+    /// <summary>The car drawn, whose picture <see cref="Silhouette"/> describes.</summary>
+    public string CarId { get; init; } = "";
+
+    /// <summary>The car's side view, null to draw a box on wheels in its place.</summary>
+    public Silhouette? Silhouette { get; init; }
+
     public double WheelbaseM { get; init; } = double.NaN;
 
     public double WheelRadiusM { get; init; } = double.NaN;

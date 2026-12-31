@@ -60,5 +60,8 @@ internal enum DrawnSprite
 /// <summary>A sprite the mod draws, stretched to the rectangle (nine-sliced when it has a border) and tinted.</summary>
 internal sealed record CardShape(string Name, CardRect Rect, DrawnSprite Sprite, Rgba Tint) : CardElement(Name, Rect);
 
+/// <summary>A car's side view, taken from its icon and stretched to the rectangle, tinted.</summary>
+internal sealed record CardCar(string Name, CardRect Rect, string CarId, Rgba Tint) : CardElement(Name, Rect);
+
 /// <summary>The card as a list of objects to draw, in drawing order, and the card's height.</summary>
 internal sealed record CardDisplay(IReadOnlyList<CardElement> Elements, double Height);

@@ -11,7 +11,7 @@ public sealed class Plugin : BasePlugin
 {
     public const string Id = "oth.garagestatistics";
     public const string Name = "Garage Statistics";
-    public const string Version = "0.2.0";
+    public const string Version = "0.3.0";
 
     public override void Load()
     {
@@ -23,8 +23,9 @@ public sealed class Plugin : BasePlugin
         CardController? controller = null;
         var guard = new ModGuard(Name, Log.LogWarning, () => controller?.Close());
         var controls = new CardControls(settings, catalog, new CardInput(settings, warnings), new PadIcons(Log, warnings), Log);
-        var source = new CardSource(catalog, scale, new LiveCarReader(engines, warnings), new PartsReader(Log, warnings), settings, warnings);
-        controller = new CardController(source, settings, controls, new CogMarker(Log, warnings), Log, warnings);
+        var icons = new CarIcons(Log, warnings);
+        var source = new CardSource(catalog, scale, new LiveCarReader(engines, warnings), new PartsReader(Log, warnings), settings, icons, warnings);
+        controller = new CardController(source, icons, settings, controls, new CogMarker(Log, warnings), Log, warnings);
         Config.SettingChanged += (_, _) => controller.SettingChanged();
         if (MerchantHooks.Install(new Harmony(Id), controller, scale, guard, Log))
         {

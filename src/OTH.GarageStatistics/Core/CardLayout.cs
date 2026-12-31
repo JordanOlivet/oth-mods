@@ -54,6 +54,8 @@ internal sealed class CardLayout
 
     private double Fs => metrics.Fs;
 
+    private TextStyle IndexStyle => new(CardFont.Title, 1.55 * Fs);
+
     /// <summary>
     /// The display list of a model; <paramref name="primary"/> is the game's body text color. <paramref name="schematic"/>
     /// false leaves the Driving tab's side view out, once it could not be drawn.
@@ -120,6 +122,8 @@ internal sealed class CardLayout
     /// </summary>
     private double PreviewIndex(CardModel model, int previewIndex)
     {
+        double arrowWidth = metrics.Units(1.6);
+        double arrowSlack = 0;
         Rgba tone = previewIndex > model.PerformanceIndex ? CardColors.GainText : CardColors.LossText;
         double after = piX;
         if (model.PreviewClassLetter is { } letter && letter != model.ClassLetter)
@@ -129,12 +133,13 @@ internal sealed class CardLayout
         }
         else
         {
+            // The number leaves its column's left empty: the arrow takes that room too, to stand halfway between the two.
             IndexNumber("Header.PI.Preview", piX, previewIndex, tone);
+            arrowSlack = Math.Max(0, piWidth - measure(Number(previewIndex), IndexStyle));
         }
 
-        double arrowWidth = metrics.Units(1.6);
         elements.Add(new CardText(
-            "Header.PI.Arrow", new CardRect(after - arrowWidth, badgeY, arrowWidth, badgeSize), Arrow,
+            "Header.PI.Arrow", new CardRect(after - arrowWidth, badgeY, arrowWidth + arrowSlack, badgeSize), Arrow,
             new TextStyle(CardFont.Title, 1.3 * Fs), dim, TextAlign.Center));
         return after - arrowWidth - piWidth - BadgeGap - badgeSize;
     }
@@ -149,7 +154,7 @@ internal sealed class CardLayout
     }
 
     private void IndexNumber(string name, double left, int index, Rgba color) => elements.Add(new CardText(
-        name, new CardRect(left, badgeY, piWidth, badgeSize), Number(index), new TextStyle(CardFont.Title, 1.55 * Fs), color, TextAlign.Right));
+        name, new CardRect(left, badgeY, piWidth, badgeSize), Number(index), IndexStyle, color, TextAlign.Right));
 
     // The height the comparison row and the Performance tab's rows and gaps take unscaled.
     private double PerformanceNeed(CardModel model) =>

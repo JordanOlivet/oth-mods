@@ -13,7 +13,7 @@ namespace OTH.GarageStatistics.Game;
 /// shows, its keys and pad buttons are read (4.11), and the center-of-gravity marker drawn over the live car (4.12).
 /// </summary>
 internal sealed class CardController(
-    CardSource source, GarageSettings settings, CardControls controls, CogMarker marker, ManualLogSource log, WarnOnce warnings)
+    CardSource source, CarIcons icons, GarageSettings settings, CardControls controls, CogMarker marker, ManualLogSource log, WarnOnce warnings)
 {
     private const double TopStateRetrySeconds = 1;
     private const double PartChangeRefreshSeconds = 1.5;
@@ -262,9 +262,9 @@ internal sealed class CardController(
         CardBuild build;
         try
         {
-            build = source.Build(menu!, highlighted, controls.CompareId);
+            build = source.Build(menu!, highlighted, controls.CompareId, controls.Tab);
             listedCarId = build.ListedCarId;
-            model = build.Model is null ? null : build.Model with { Tab = controls.Tab, Hints = controls.Hints(listedCarId, build.Model.Texts) };
+            model = build.Model is null ? null : build.Model with { Hints = controls.Hints(listedCarId, build.Model.Texts) };
             markerTarget = model is null ? null : build.Marker;
             if (build.RetrySeconds is { } retry)
             {
@@ -285,7 +285,7 @@ internal sealed class CardController(
 
         try
         {
-            view ??= CardView.Create(context, controls.Sprite, log, warnings);
+            view ??= CardView.Create(context, controls.Sprite, icons, log, warnings);
             view.Show(model);
         }
         catch (Exception exception)

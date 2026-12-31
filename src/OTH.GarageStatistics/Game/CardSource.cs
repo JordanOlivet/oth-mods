@@ -18,7 +18,7 @@ internal readonly record struct CardBuild(CardModel? Model, double? RetrySeconds
 /// a highlighted part (F5), with the car it is compared with (F7), in the units of the settings (F11) and the game's language.
 /// </summary>
 internal sealed class CardSource(
-    Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, PartsReader parts, GarageSettings settings, WarnOnce warnings)
+    Catalog catalog, ScaleBuilder scale, LiveCarReader liveReader, PartsReader parts, GarageSettings settings, CarIcons icons, WarnOnce warnings)
 {
     private const string SelectVehicleSubMenu = "SelectVehicle";
 
@@ -26,8 +26,11 @@ internal sealed class CardSource(
     private (CarSpec Spec, string Name)? compare;
     private string? comparedId;
 
-    /// <summary>The model of the menu's state; <paramref name="compareId"/> is the catalog car compared with, or null.</summary>
-    public CardBuild Build(StateMerchantMenu menu, UIMerchantButtonSelector? highlighted, string? compareId)
+    /// <summary>
+    /// The model of the menu's state for a tab of the card; <paramref name="compareId"/> is the catalog car compared
+    /// with, or null.
+    /// </summary>
+    public CardBuild Build(StateMerchantMenu menu, UIMerchantButtonSelector? highlighted, string? compareId, CardTab tab)
     {
         if (scale.Scale is not { } statScale)
         {
@@ -61,7 +64,7 @@ internal sealed class CardSource(
             CardSubject.OffTheCar shown => shown.Id,
             _ => null,
         };
-        compare = shownId is null || IsCompared(shownId) ? null : Compared(compareId);
+        compare = shownId is null || IsCompared(shownId) ? null : Compared(compareId, liveId, live);
         CardBuild build = subject switch
         {
             CardSubject.Live shown => LiveModel(shown.Id, live!, statScale, previewPossible: !onCarSelection, part),
@@ -71,9 +74,22 @@ internal sealed class CardSource(
         };
         return build with
         {
-            Model = build.Model is null || shownId is null ? build.Model : build.Model with { IsComparedCar = IsCompared(shownId) },
+            Model = build.Model is null || shownId is null ? build.Model : Finished(build.Model, shownId, tab),
             ListedCarId = onCarSelection ? shownId : null,
         };
+    }
+
+    // The side view is read for the tab that draws it only: reading an icon waits on the graphics card.
+    private CardModel Finished(CardModel model, string shownId, CardTab tab)
+    {
+        model = model with { Tab = tab, IsComparedCar = IsCompared(shownId) };
+        if (tab != CardTab.Driving || catalog.Find(shownId) is not { } car)
+        {
+            return model;
+        }
+
+        SchematicModel schematic = model.Driving.Schematic with { CarId = car.Id, Silhouette = icons.Shape(car) };
+        return model with { Driving = model.Driving with { Schematic = schematic } };
     }
 
     private bool IsCompared(string id) => string.Equals(id, comparedId, StringComparison.OrdinalIgnoreCase);
@@ -108,28 +124,20 @@ internal sealed class CardSource(
             return new CardBuild(null, CardSubject.UnresolvedRetrySeconds, "live car without stock spec");
         }
 
-        LiveSpec read;
-        try
+        if (Read(live, car, stock) is not { } read)
         {
-            read = liveReader.Read(live, car, stock);
-        }
-        catch (Exception exception)
-        {
-            warnings.Warn($"{id}: the live car could not be read ({exception.GetType().Name}: {exception.Message}); the card hides and retries in 5 s");
             return new CardBuild(null, CardSubject.UnresolvedRetrySeconds, "live car unreadable");
         }
 
         PartContext context = stock.Parts;
-        List<CarPart>? inventory = parts.Inventory(car.Info);
-        (CarSpec followed, string source) = Followed(id, read.Spec, live, inventory, stock, context);
-        CarSpec spec = Sanitized(followed);
+        CarSpec spec = read.Spec;
         CarSpec? preview = null;
         bool effectUnknown = false;
         string previewText = "";
         if (previewPossible && highlightedPart is not null)
         {
             CarPart part = PartsReader.Of(highlightedPart);
-            switch (PartDeltas.Preview(part, inventory ?? parts.Carried(live), spec, context))
+            switch (PartDeltas.Preview(part, read.Inventory ?? parts.Carried(live), spec, context))
             {
                 case PartPreview.Change change:
                     preview = Sanitized(change.Delta.ApplyTo(spec));
@@ -143,8 +151,27 @@ internal sealed class CardSource(
         }
 
         return new CardBuild(
-            CardModels.Of(spec, statScale, format, car.Name, read.DamagePercent, previewPossible, preview, effectUnknown, compare), null,
-            $"{id} {source} via {live.Route}{previewText}", new MarkerTarget(live.Vehicle, read.Spec.CogHeightM));
+            CardModels.Of(spec, statScale, format, car.Name, read.AsRead.DamagePercent, previewPossible, preview, effectUnknown, compare), null,
+            $"{id} {read.Source} via {live.Route}{previewText}", new MarkerTarget(live.Vehicle, read.AsRead.Spec.CogHeightM));
+    }
+
+    /// <summary>The live car's sanitized spec following its mounted parts, with what it was read from; null when it cannot be read.</summary>
+    private (CarSpec Spec, string Source, LiveSpec AsRead, List<CarPart>? Inventory)? Read(LiveCar live, CatalogCar car, StockCar stock)
+    {
+        LiveSpec asRead;
+        try
+        {
+            asRead = liveReader.Read(live, car, stock);
+        }
+        catch (Exception exception)
+        {
+            warnings.Warn($"{car.Id}: the live car could not be read ({exception.GetType().Name}: {exception.Message})");
+            return null;
+        }
+
+        List<CarPart>? inventory = parts.Inventory(car.Info);
+        (CarSpec followed, string source) = Followed(car.Id, asRead.Spec, live, inventory, stock, stock.Parts);
+        return (Sanitized(followed), source, asRead, inventory);
     }
 
     /// <summary>
@@ -208,12 +235,19 @@ internal sealed class CardSource(
         return (spec, owned is null ? car.Name + format.Texts.StockSuffix : car.Name, source);
     }
 
-    // The compared car shows as the player has it, as the others do; one without a stock spec is not compared with.
-    private (CarSpec Spec, string Name)? Compared(string? compareId)
+    // The compared car shows as the player has it, as the others do: the live car is read from the car itself, whose values
+    // differ a little from its configuration's. One without a stock spec is not compared with.
+    private (CarSpec Spec, string Name)? Compared(string? compareId, string? liveId, LiveCar? live)
     {
         if (compareId is null)
         {
             return null;
+        }
+
+        if (live is not null && liveId is not null && IsCompared(liveId) && catalog.Find(liveId) is { } liveCar
+            && scale.Stock(liveId) is { } stock && Read(live, liveCar, stock) is { } read)
+        {
+            return (read.Spec, liveCar.Name);
         }
 
         if (Configured(compareId) is not { } car)
