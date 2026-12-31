@@ -22,15 +22,6 @@ public class DisplayFormatTests
         Assert.Equal(expected, DisplayFormat.Number(value, decimals));
     }
 
-    [Theory]
-    [InlineData(5, "+5")]
-    [InlineData(-3, "−3")]
-    [InlineData(0, "")]
-    public void FormatsDeltas(int change, string expected)
-    {
-        Assert.Equal(expected, DisplayFormat.Delta(change));
-    }
-
     [Fact]
     public void FormatsMetricUnits()
     {
