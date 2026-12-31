@@ -90,8 +90,8 @@ public class CompareAndFooterTests
         CardDisplay display = Layout(model);
 
         Assert.Equal(519, Element(display, "Bar.TopSpeed.Compare").Rect.X, Precision);
-        AssertRect(new CardRect(465, 117, 48, 31), Element(display, "Bar.TopSpeed.Change").Rect);
-        Assert.Equal(415, Element(display, "Bar.TopSpeed.Value").Rect.X, Precision);
+        AssertRect(new CardRect(453, 117, 60, 31), Element(display, "Bar.TopSpeed.Change").Rect);
+        Assert.Equal(403, Element(display, "Bar.TopSpeed.Value").Rect.X, Precision);
     }
 
     // Bars end at 117 + 2 × 31 = 179, the divider at 187.4, the rows from 197.8. Name 135, value 233, a gap of 20.

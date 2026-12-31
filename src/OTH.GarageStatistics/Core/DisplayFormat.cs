@@ -54,14 +54,6 @@ internal sealed class DisplayFormat(Units units)
         return text.StartsWith('-') ? Minus + text[1..] : text;
     }
 
-    /// <summary>"+N" or "−N", nothing for 0.</summary>
-    public static string Delta(int change) => change switch
-    {
-        > 0 => "+" + change.ToString(CultureInfo.InvariantCulture),
-        < 0 => Minus + (-(long)change).ToString(CultureInfo.InvariantCulture),
-        _ => "",
-    };
-
     public string Power(double kilowatts) => Imperial
         ? WithUnit(kilowatts * KilowattToHorsepower, 0, " hp")
         : WithUnit(kilowatts * KilowattToMetricHorsepower, 0, " PS");

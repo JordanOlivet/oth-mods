@@ -48,6 +48,7 @@ internal sealed class CardLayout
     private double piWidth;
     private double badgeX;
     private double badgeSize;
+    private double badgeY;
 
     private CardLayout(CardMetrics metrics, Rgba primary, Func<string, TextStyle, double> measure)
     {
@@ -105,32 +106,56 @@ internal sealed class CardLayout
         badgeSize = metrics.Units(1.9);
         piX = Right - piWidth;
         badgeX = piX - BadgeGap - badgeSize;
-        double badgeY = CardMetrics.Padding + (metrics.Header - badgeSize) / 2;
-        double nameWidth = badgeX - NameRightMargin;
+        badgeY = CardMetrics.Padding + (metrics.Header - badgeSize) / 2;
+        double left = badgeX;
         if (model.PreviewPerformanceIndex is { } previewIndex)
         {
-            double changeWidth = metrics.Units(5);
-            nameWidth -= changeWidth + BadgeGap;
-            string change = DisplayFormat.Delta(previewIndex - model.PerformanceIndex)
-                + (model.PreviewClassLetter is { } letter && letter != model.ClassLetter ? $" {Arrow} {letter}" : "");
-            elements.Add(new CardText(
-                "Header.PIChange", new CardRect(badgeX - BadgeGap - changeWidth, badgeY, changeWidth, badgeSize), change,
-                new TextStyle(CardFont.Title, Fs), previewIndex > model.PerformanceIndex ? CardColors.GainText : CardColors.LossText,
-                TextAlign.Right));
+            left = PreviewIndex(model, previewIndex);
         }
 
+        Index("Header.PI", "Header.Class", left, left + badgeSize + BadgeGap, model.PerformanceIndex, model.ClassLetter, primary);
         elements.Add(new CardText(
             "Header.Name",
-            new CardRect(Left, CardMetrics.Padding + metrics.TitleBand, nameWidth, metrics.NameBand),
-            model.CarName, new TextStyle(CardFont.Title, 1.3 * Fs), primary, TextAlign.Left));
-        var badge = new CardRect(badgeX, badgeY, badgeSize, badgeSize);
-        elements.Add(new CardBox("Header.Class", badge, CardColors.Accent));
-        elements.Add(new CardText(
-            "Header.Class.Letter", badge, model.ClassLetter.ToString(), new TextStyle(CardFont.Title, 1.3 * Fs), CardColors.Ink, TextAlign.Center));
-        elements.Add(new CardText(
-            "Header.PI", new CardRect(piX, badgeY, piWidth, badgeSize), Number(model.PerformanceIndex),
-            new TextStyle(CardFont.Title, 1.55 * Fs), primary, TextAlign.Right));
+            new CardRect(Left, CardMetrics.Padding + metrics.TitleBand, left - NameRightMargin, metrics.NameBand),
+            model.CarName, new TextStyle(CardFont.Title, 1.3 * Fs), primary, TextAlign.Left, AutoShrink: true));
     }
+
+    /// <summary>
+    /// The index after the previewed part at the card's right edge, with its class when that changes, and the arrow before
+    /// them; gives the x of the current class badge, which stands left of the arrow.
+    /// </summary>
+    private double PreviewIndex(CardModel model, int previewIndex)
+    {
+        Rgba tone = previewIndex > model.PerformanceIndex ? CardColors.GainText : CardColors.LossText;
+        double after = piX;
+        if (model.PreviewClassLetter is { } letter && letter != model.ClassLetter)
+        {
+            after = badgeX;
+            Index("Header.PI.Preview", "Header.Class.Preview", badgeX, piX, previewIndex, letter, tone);
+        }
+        else
+        {
+            IndexNumber("Header.PI.Preview", piX, previewIndex, tone);
+        }
+
+        double arrowWidth = metrics.Units(1.6);
+        elements.Add(new CardText(
+            "Header.PI.Arrow", new CardRect(after - arrowWidth, badgeY, arrowWidth, badgeSize), Arrow,
+            new TextStyle(CardFont.Title, 1.3 * Fs), dim, TextAlign.Center));
+        return after - arrowWidth - piWidth - BadgeGap - badgeSize;
+    }
+
+    private void Index(string name, string badgeName, double badgeLeft, double numberLeft, int index, char letter, Rgba color)
+    {
+        var badge = new CardRect(badgeLeft, badgeY, badgeSize, badgeSize);
+        elements.Add(new CardBox(badgeName, badge, CardColors.Accent));
+        elements.Add(new CardText(
+            badgeName + ".Letter", badge, letter.ToString(), new TextStyle(CardFont.Title, 1.3 * Fs), CardColors.Ink, TextAlign.Center));
+        IndexNumber(name, numberLeft, index, color);
+    }
+
+    private void IndexNumber(string name, double left, int index, Rgba color) => elements.Add(new CardText(
+        name, new CardRect(left, badgeY, piWidth, badgeSize), Number(index), new TextStyle(CardFont.Title, 1.55 * Fs), color, TextAlign.Right));
 
     // The height the comparison row and the Performance tab's rows and gaps take unscaled.
     private double PerformanceNeed(CardModel model) =>
@@ -254,13 +279,13 @@ internal sealed class CardLayout
 
         if (previewPossible)
         {
-            double changeWidth = metrics.Units(2.4);
+            double changeWidth = metrics.Units(3);
             right -= changeWidth + ColumnGap;
             if (bar.Preview is { } preview)
             {
                 elements.Add(new CardText(
-                    name + ".Change", new CardRect(right + ColumnGap, y, changeWidth, height), DisplayFormat.Delta(preview - bar.Value),
-                    new TextStyle(CardFont.Body, 0.9 * Fs), preview > bar.Value ? CardColors.GainText : CardColors.LossText, TextAlign.Right));
+                    name + ".Change", new CardRect(right + ColumnGap, y, changeWidth, height), $"{Arrow} {Number(preview)}",
+                    numberStyle, preview > bar.Value ? CardColors.GainText : CardColors.LossText, TextAlign.Right));
             }
         }
 
