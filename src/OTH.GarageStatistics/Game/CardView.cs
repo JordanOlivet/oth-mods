@@ -28,15 +28,17 @@ internal sealed class CardView
     private readonly CardMetrics metrics;
     private readonly GlyphFallback glyphs;
     private readonly System.Func<string, Sprite?> sprites;
+    private readonly CarIcons cars;
     private readonly ManualLogSource log;
     private readonly WarnOnce warnings;
     private bool schematic = true;
 
     private CardView(
-        GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look, System.Func<string, Sprite?> sprites, ManualLogSource log,
-        WarnOnce warnings)
+        GameObject root, Transform content, TextMeshProUGUI measurer, CardLook look, System.Func<string, Sprite?> sprites, CarIcons cars,
+        ManualLogSource log, WarnOnce warnings)
     {
         this.sprites = sprites;
+        this.cars = cars;
         this.log = log;
         this.warnings = warnings;
         this.root = root;
@@ -61,9 +63,10 @@ internal sealed class CardView
 
     /// <summary>
     /// Builds the card under the menu; throws when the description panel gives no style. <paramref name="sprites"/>
-    /// gives the sprite a footer icon names.
+    /// gives the sprite a footer icon names, <paramref name="cars"/> the cars' side views.
     /// </summary>
-    public static CardView Create(ContextUIMerchantMenu context, System.Func<string, Sprite?> sprites, ManualLogSource log, WarnOnce warnings)
+    public static CardView Create(
+        ContextUIMerchantMenu context, System.Func<string, Sprite?> sprites, CarIcons cars, ManualLogSource log, WarnOnce warnings)
     {
         RectTransform panel = context.DescriptionPanel;
         CardLook look = CardStyleReader.Read(panel);
@@ -82,16 +85,18 @@ internal sealed class CardView
             if (backgrounds.Count == 0)
             {
                 warnings.Warn("The description panel has no background to clone; the card uses a plain dark panel instead");
-                Image plain = Stretched(new GameObject("Background.Plain"), root.transform).gameObject.AddComponent<Image>();
-                plain.color = ToColor(CardColors.PlainPanel);
-                plain.raycastTarget = false;
+                Panel("Background.Plain", CardColors.PlainPanel, root.transform);
+            }
+            else
+            {
+                Panel("Background.Shade", CardColors.Shade, root.transform);
             }
 
             Transform content = Stretched(new GameObject("Content"), root.transform);
             TextMeshProUGUI measurer = Stretched(new GameObject("Measure"), root.transform).gameObject.AddComponent<TextMeshProUGUI>();
             measurer.raycastTarget = false;
             measurer.color = new Color(0, 0, 0, 0);
-            var view = new CardView(root, content, measurer, look, sprites, log, warnings);
+            var view = new CardView(root, content, measurer, look, sprites, cars, log, warnings);
             log.LogInfo(
                 $"Card built under '{context.name}' from panel '{panel.name}': title style of '{look.Title.Source}', body style of "
                 + $"'{look.Body.Source}' ({look.Body.Size:0.#}), backgrounds [{string.Join(", ", backgrounds)}], "
@@ -214,6 +219,12 @@ internal sealed class CardView
                 drawn.color = ToColor(shape.Tint);
                 drawn.raycastTarget = false;
                 break;
+            case CardCar car:
+                Image side = target.AddComponent<Image>();
+                side.sprite = cars.Picture(car.CarId);
+                side.color = ToColor(car.Tint);
+                side.raycastTarget = false;
+                break;
             case CardText text:
                 TextMeshProUGUI label = target.AddComponent<TextMeshProUGUI>();
                 Apply(label, text.Style);
@@ -285,6 +296,13 @@ internal sealed class CardView
         }
 
         return kept;
+    }
+
+    private static void Panel(string name, Rgba color, Transform card)
+    {
+        Image panel = Stretched(new GameObject(name), card).gameObject.AddComponent<Image>();
+        panel.color = ToColor(color);
+        panel.raycastTarget = false;
     }
 
     private static RectTransform Stretched(GameObject target, Transform parent)

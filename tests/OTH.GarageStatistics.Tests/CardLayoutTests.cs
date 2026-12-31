@@ -254,7 +254,7 @@ public class CardLayoutTests
         CardDisplay display = Layout(Model with { PreviewPerformanceIndex = 505, PreviewClassLetter = 'C' });
         Assert.Equal(("505", CardColors.LossText), Shown(display, "Header.PI.Preview"));
         Assert.DoesNotContain(display.Elements, element => element.Name == "Header.Class.Preview");
-        AssertRect(new CardRect(463, 30.5, 32, 38), Element(display, "Header.PI.Arrow").Rect);
+        AssertRect(new CardRect(463, 30.5, 32 + 68 - 30, 38), Element(display, "Header.PI.Arrow").Rect); // up to the 30 wide number
         AssertRect(new CardRect(349, 30.5, 38, 38), Element(display, "Header.Class").Rect);
     }
 

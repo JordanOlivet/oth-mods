@@ -47,11 +47,14 @@ internal static class CardColors
     public static readonly Rgba KeyCap = Rgba.White(0.24);
     public static readonly Rgba PlainPanel = new(0.07, 0.086, 0.11, 0.8);
 
+    /// <summary>Drawn over the game's own panel background, which lets the garage's decorations show behind the texts.</summary>
+    public static readonly Rgba Shade = new(0.05, 0.035, 0.025, 0.72);
+
     /// <summary>The text color the card uses when the game's own is too dark to read on the panel.</summary>
     public static readonly Rgba ReadableText = Rgba.FromHex("#ECEBE5");
 
     private const double DarkLuminance = 0.4;
-    private const double DimShare = 0.72;
+    private const double DimShare = 0.85;
 
     /// <summary>A text color taken from the game's style: opaque, or the readable one when it is too dark.</summary>
     public static Rgba TextFrom(Rgba gameColor) =>
