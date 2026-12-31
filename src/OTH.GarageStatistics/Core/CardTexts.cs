@@ -95,7 +95,13 @@ internal sealed class CardTexts
 
     public string SwitchTab => Pick("Switch tab", "Onglet");
 
-    public string Compare => Pick("Compare", "Comparer");
+    /// <summary>The compare key's hint, which says what a press does now: over the car list it pins the car shown, which then has no comparison.</summary>
+    public string CompareHint(CompareStep step) => step switch
+    {
+        CompareStep.Pin => Pick("Pin car", "Épingler"),
+        CompareStep.Stop => StopComparing,
+        _ => Pick("Compare", "Comparer"),
+    };
 
     public string StopComparing => Pick("Stop comparing", "Ne plus comparer");
 

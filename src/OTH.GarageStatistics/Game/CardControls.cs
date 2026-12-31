@@ -106,21 +106,21 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         var hints = new List<FooterHint>();
         if (input.Device == HintDevice.Keyboard)
         {
-            hints.Add(new("SwitchTab", [KeyCap(input.TabKey)], texts.SwitchTab));
+            hints.Add(new("SwitchTab", KeyCap(input.TabKey), texts.SwitchTab));
             AddCompare(hints, KeyCap(input.CompareKey), step, texts);
-            hints.Add(new("PinCog", [KeyCap(input.CogMarkerKey)], texts.PinCenterOfGravity));
+            hints.Add(new("PinCog", KeyCap(input.CogMarkerKey), texts.PinCenterOfGravity));
             return hints;
         }
 
         bool playStation = input.Device == HintDevice.PlayStation;
         KeyCap tab = PadCap(input.PadTabControl, playStation);
         KeyCap compare = PadCap(input.PadCompareControl, playStation);
-        hints.Add(new("SwitchTab", [tab], texts.SwitchTab));
-        hints.Add(new("PinCog", [tab], texts.PinCenterOfGravity, Held: true));
+        hints.Add(new("SwitchTab", tab, texts.SwitchTab));
+        hints.Add(new("PinCog", tab, texts.PinCenterOfGravity, Held: true));
         AddCompare(hints, compare, step, texts);
         if (step == CompareStep.Pin && state.Comparing)
         {
-            hints.Add(new("CompareOff", [compare], texts.StopComparing, Held: true));
+            hints.Add(new("CompareOff", compare, texts.StopComparing, Held: true));
         }
 
         return hints;
@@ -130,7 +130,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     {
         if (step != CompareStep.None)
         {
-            hints.Add(new("Compare", [cap], step == CompareStep.Stop ? texts.StopComparing : texts.Compare));
+            hints.Add(new("Compare", cap, texts.CompareHint(step)));
         }
     }
 

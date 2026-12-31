@@ -37,8 +37,13 @@ internal sealed class CardSource(
             return new CardBuild(null, null, "no stats scale");
         }
 
-        format = new DisplayFormat(
-            DisplayFormat.ParseUnits(settings.Units.Value), CardTexts.ForLocale(LocalizationSettings.SelectedLocale?.Identifier.Code));
+        string? language = LocalizationSettings.SelectedLocale?.Identifier.Code;
+        if (language is null)
+        {
+            warnings.Warn("The game gives no language yet; the card is in English");
+        }
+
+        format = new DisplayFormat(DisplayFormat.ParseUnits(settings.Units.Value), CardTexts.ForLocale(language));
         comparedId = compareId;
 
         bool onCarSelection = menu.currentSubMenu.ToString() == SelectVehicleSubMenu;
@@ -124,7 +129,7 @@ internal sealed class CardSource(
             return new CardBuild(null, CardSubject.UnresolvedRetrySeconds, "live car without stock spec");
         }
 
-        if (Read(live, car, stock) is not { } read)
+        if (Read(live, car, stock, "the card hides and retries in 5 s") is not { } read)
         {
             return new CardBuild(null, CardSubject.UnresolvedRetrySeconds, "live car unreadable");
         }
@@ -155,8 +160,8 @@ internal sealed class CardSource(
             $"{id} {read.Source} via {live.Route}{previewText}", new MarkerTarget(live.Vehicle, read.AsRead.Spec.CogHeightM));
     }
 
-    /// <summary>The live car's sanitized spec following its mounted parts, with what it was read from; null when it cannot be read.</summary>
-    private (CarSpec Spec, string Source, LiveSpec AsRead, List<CarPart>? Inventory)? Read(LiveCar live, CatalogCar car, StockCar stock)
+    /// <summary>The live car's sanitized spec following its mounted parts, with what it was read from; null when it cannot be read, <paramref name="otherwise"/> saying what the card does then.</summary>
+    private (CarSpec Spec, string Source, LiveSpec AsRead, List<CarPart>? Inventory)? Read(LiveCar live, CatalogCar car, StockCar stock, string otherwise)
     {
         LiveSpec asRead;
         try
@@ -165,7 +170,7 @@ internal sealed class CardSource(
         }
         catch (Exception exception)
         {
-            warnings.Warn($"{car.Id}: the live car could not be read ({exception.GetType().Name}: {exception.Message})");
+            warnings.Warn($"{car.Id}: the live car could not be read ({exception.GetType().Name}: {exception.Message}); {otherwise}");
             return null;
         }
 
@@ -245,7 +250,7 @@ internal sealed class CardSource(
         }
 
         if (live is not null && liveId is not null && IsCompared(liveId) && catalog.Find(liveId) is { } liveCar
-            && scale.Stock(liveId) is { } stock && Read(live, liveCar, stock) is { } read)
+            && scale.Stock(liveId) is { } stock && Read(live, liveCar, stock, "it is compared with in its owned configuration") is { } read)
         {
             return (read.Spec, liveCar.Name);
         }

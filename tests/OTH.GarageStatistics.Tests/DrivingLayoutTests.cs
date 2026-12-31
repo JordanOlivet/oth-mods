@@ -142,7 +142,7 @@ public class DrivingLayoutTests
         CardModel model = Model with
         {
             Compare = new CompareCar("Le Boar", 598, 'B'),
-            Hints = [new FooterHint("Tabs", [new KeyCap("1")], "Tabs")],
+            Hints = [new FooterHint("Tabs", new KeyCap("V"), "Tabs")],
         };
         CardDisplay display = Layout(model);
         double scale = 340 / 404.8;
