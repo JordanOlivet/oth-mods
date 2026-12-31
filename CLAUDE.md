@@ -30,7 +30,7 @@ Run: copy a mod's DLL to `<game>/BepInEx/plugins/` and launch the game (the user
 
 | Level | Command | Runs in CI |
 |-------|---------|------------|
-| unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core, and the missing members tool on assemblies its tests compile; `python -m unittest discover -s tests/tools` (in the check): the save backup and the hold on Steam of the Python tools | yes |
+| unit | `dotnet test oth-mods.slnx -c Release` (in the check): each mod's framework-free core, and the missing members tool on assemblies its tests compile; `python -m unittest discover -s tests/tools` (in the check): `codriver.py`, `save_backup.py`, `game.py`, `bench.py` and `steam_hold.py`, with the game, Steam and the save made up; the last three, Windows only, are skipped in CI, and the other tools have no test | yes, save the Windows only ones |
 | integration | absent: the only seam is the game's IL2CPP runtime, which cannot run outside the game. The end-to-end test stands in. | no |
 | end-to-end | manual: install the mod, play what it changes, read `BepInEx/LogOutput.log`; each mod's section of the README says what to look for. From R-7, command files in `tests/e2e/` read the game through the test mod with `tools/codriver.py` while the user plays (ADR-011); their replies and captures are the evidence. A check no eye has to judge runs without the user: `tools/game.py run` launches the game on a desktop of its own, where the user never sees it, clicks through its menus, presses its keys and the buttons of a virtual pad, and quits it (ADR-013 to ADR-017). The look of what a mod draws is judged by the user on the captures. | no: needs the game, a window and a GPU |
 
