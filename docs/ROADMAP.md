@@ -9,6 +9,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
 - [~] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11)
 - [ ] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified")
+- [~] R-28 `tools/codriver.py` and `tools/game.py`: a command nobody took is withdrawn at the timeout, and the mods get their names back even when putting their settings back fails (found by R-19's review)
 
 ## v0.4.0
 
@@ -21,6 +22,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
 - [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
+- [ ] R-29 CI and the check no longer fail when a package source is down, as `nuget.samboy.dev` was on 2026-12-31: a cache of the NuGet packages, for one
 
 ## Dropped
 
