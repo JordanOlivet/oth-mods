@@ -19,6 +19,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     private const string IconSeparator = ".";
     private const string PlayStationSet = "PS";
     private const string XboxSet = "XBOX";
+    private const string StopComparing = "Stop comparing";
 
     private readonly CardControlState state = new();
     private HintDevice loggedDevice = HintDevice.Keyboard;
@@ -44,8 +45,8 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     /// <summary>The card appeared.</summary>
     public void Appeared() => input.Begin();
 
-    /// <summary>The frame's input while the card shows; true when the card must be built again.</summary>
-    public bool Tick(ContextUIMerchantMenu context, double nowSeconds)
+    /// <summary>The frame's input while the card shows; true when the card must be built again. <paramref name="listedCarId"/> is the car shown while the menu's car list is open.</summary>
+    public bool Tick(ContextUIMerchantMenu context, double nowSeconds, string? listedCarId)
     {
         bool changed = icons.Search(context, nowSeconds);
         List<CardAction> actions = input.Poll(nowSeconds, out bool deviceChanged);
@@ -54,7 +55,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
             List<string> carIds = CarIds;
             foreach (CardAction action in actions)
             {
-                changed |= state.Apply(action, carIds);
+                changed |= state.Apply(action, carIds, listedCarId);
                 if (action == CardAction.TogglePin)
                 {
                     log.LogInfo(state.Pinned ? "CoG marker pinned" : "CoG marker unpinned");
@@ -99,30 +100,39 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
             + $"CoG marker {(state.Pinned ? "pinned" : "not pinned")}, " + written);
     }
 
-    /// <summary>The footer's hints for the device used last (spec 4.10).</summary>
-    public IReadOnlyList<FooterHint> Hints()
+    /// <summary>The footer's hints for the device used last (spec 4.10); the compare hint says what a press does now.</summary>
+    public IReadOnlyList<FooterHint> Hints(string? listedCarId)
     {
+        CompareStep step = state.Step(CarIds, listedCarId);
+        var hints = new List<FooterHint>();
         if (input.Device == HintDevice.Keyboard)
         {
-            return
-            [
-                new("Tabs", [KeyCap(input.TabPerformanceKey), KeyCap(input.TabDrivingKey)], "Tabs"),
-                new("Compare", [KeyCap(input.CompareKey)], "Compare"),
-                new("Car", [KeyCap(input.ComparePreviousKey), KeyCap(input.CompareNextKey)], "Car"),
-                new("PinCog", [KeyCap(input.CogMarkerKey)], "Pin CoG"),
-            ];
+            hints.Add(new("SwitchTab", [KeyCap(input.TabKey)], "Switch tab"));
+            AddCompare(hints, KeyCap(input.CompareKey), step);
+            hints.Add(new("PinCog", [KeyCap(input.CogMarkerKey)], "Pin CoG"));
+            return hints;
         }
 
         bool playStation = input.Device == HintDevice.PlayStation;
         KeyCap tab = PadCap(input.PadTabControl, playStation);
         KeyCap compare = PadCap(input.PadCompareControl, playStation);
-        return
-        [
-            new("SwitchTab", [tab], "Switch tab"),
-            new("PinCog", [tab], "Pin CoG", Held: true),
-            new("Compare", [compare], "Compare"),
-            new("CompareOff", [compare], "Off", Held: true),
-        ];
+        hints.Add(new("SwitchTab", [tab], "Switch tab"));
+        hints.Add(new("PinCog", [tab], "Pin CoG", Held: true));
+        AddCompare(hints, compare, step);
+        if (step == CompareStep.Pin && state.Comparing)
+        {
+            hints.Add(new("CompareOff", [compare], StopComparing, Held: true));
+        }
+
+        return hints;
+    }
+
+    private static void AddCompare(List<FooterHint> hints, KeyCap cap, CompareStep step)
+    {
+        if (step != CompareStep.None)
+        {
+            hints.Add(new("Compare", [cap], step == CompareStep.Stop ? StopComparing : "Compare"));
+        }
     }
 
     /// <summary>The sprite a footer icon names, null when the game's icons are not found.</summary>
@@ -134,10 +144,8 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
 
     /// <summary>The controls line of the load (spec 8.1).</summary>
     public string Describe() =>
-        $"Card controls - keyboard: tabs {input.TabPerformanceKey}/{input.TabDrivingKey}, compare {input.CompareKey}, car "
-        + $"{input.ComparePreviousKey}/{input.CompareNextKey}, pin CoG {input.CogMarkerKey}; pad: {input.PadTabControl} tap = switch tab, "
-        + $"hold = pin CoG; {input.PadCompareControl} tap = "
-        + $"next compare car, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
+        $"Card controls - keyboard: tab {input.TabKey}, compare {input.CompareKey}, pin CoG {input.CogMarkerKey}; "
+        + $"pad: {input.PadTabControl} tap = switch tab, hold = pin CoG; {input.PadCompareControl} tap = compare, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
 
     private static KeyCap KeyCap(Key key) =>
         new(ControlNames.KeyCap(key.ToString(), Keyboard.current?[key].displayName));

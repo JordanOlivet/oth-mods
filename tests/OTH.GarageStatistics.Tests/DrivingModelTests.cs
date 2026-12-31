@@ -101,14 +101,14 @@ public class DrivingModelTests
     }
 
     [Fact]
-    public void ComparesTheRowsThatDifferAndTheGearsTheComparedCarHas()
+    public void ComparesEveryRowAndTheGearsTheComparedCarHas()
     {
         CarSpec compared = CardTestCars.Car with { Drive = DriveKind.TwoWheel, LowRangeRatio = null, ForwardGearRatios = [4, 2], TrackWidthM = 1.8 };
         DrivingModel driving = Driving(CardTestCars.Car, compare: compared);
         Assert.Equal(("4x4 PT + low", "4x2"), (driving.Rows[2].Value, driving.Rows[2].Compare));
-        Assert.Null(driving.Rows[0].Compare);
+        Assert.Equal(("25 cm", "25 cm"), (driving.Rows[0].Value, driving.Rows[0].Compare));
         Assert.Equal("48°", driving.TipRows[0].Compare);
-        Assert.Null(driving.TipRows[1].Compare);
+        Assert.Equal(driving.TipRows[1].Value, driving.TipRows[1].Compare);
         Assert.Equal([null, null, null, "47", "94", null], driving.Gears.Select(chip => chip.Compare));
     }
 

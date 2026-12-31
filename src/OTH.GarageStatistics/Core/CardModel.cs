@@ -21,12 +21,12 @@ internal sealed record BarRow(string Key, string Label, int Value, int? Preview 
 /// <summary>
 /// One technical data row of the Performance tab. <paramref name="Preview"/> is the text after the previewed part, null
 /// when there is no preview or it reads the same; <paramref name="Tone"/> says whether it is better or worse.
-/// <paramref name="Compare"/> is the compared car's text, null when not comparing or it reads the same (spec 6.11).
+/// <paramref name="Compare"/> is the compared car's text, null when not comparing.
 /// </summary>
 internal sealed record DataRow(
     string Key, string Label, string Value, string? Preview = null, RowTone Tone = RowTone.Neutral, string? Compare = null);
 
-/// <summary>The stock car the card compares with (F7): its name without " (stock)", its index and class.</summary>
+/// <summary>The car the card compares with (F7): its name, with " (stock)" when it is shown so, its index and class.</summary>
 internal sealed record CompareCar(string Name, int PerformanceIndex, char ClassLetter);
 
 /// <summary>What the card shows for one car, before any layout (spec 4.5, 4.7).</summary>
@@ -66,6 +66,9 @@ internal sealed record CardModel
     /// <summary>The car compared with, null when not comparing.</summary>
     public CompareCar? Compare { get; init; }
 
+    /// <summary>The shown car is itself the one the others are compared with: the card says so, with no compared column.</summary>
+    public bool IsComparedCar { get; init; }
+
     /// <summary>The Driving tab's body (spec 4.8).</summary>
     public DrivingModel Driving { get; init; } = new();
 
@@ -80,7 +83,7 @@ internal static class CardModels
     /// <summary>
     /// The model of a sanitized spec on the scale; the name already carries " (stock)" when it should.
     /// <paramref name="preview"/> is the sanitized car after a highlighted part, null without one; the badges are its own.
-    /// <paramref name="compare"/> is the sanitized stock car compared with and its name, null when not comparing; the
+    /// <paramref name="compare"/> is the sanitized car compared with and its name, null when not comparing; the
     /// drivetrain then takes its short form (spec 4.7).
     /// </summary>
     public static CardModel Of(
@@ -103,7 +106,7 @@ internal static class CardModels
             BarRow[] compareBarRows = Bars(compareBars);
             DataRow[] compareRows = Rows(compared.Spec, compareStats, format, shortForm);
             barRows = [.. barRows.Select((bar, index) => bar with { Compare = compareBarRows[index].Value })];
-            rows = [.. rows.Select((row, index) => compareRows[index].Value == row.Value ? row : row with { Compare = compareRows[index].Value })];
+            rows = [.. rows.Select((row, index) => row with { Compare = compareRows[index].Value })];
             compareCar = new CompareCar(compared.Name, compareBars.PerformanceIndex, compareBars.ClassLetter);
         }
 

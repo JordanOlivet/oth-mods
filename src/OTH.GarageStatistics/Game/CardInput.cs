@@ -32,15 +32,9 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
 
     public HintDevice Device { get; private set; } = HintDevice.Keyboard;
 
-    public Key TabPerformanceKey => KeyOf(settings.KeyTabPerformance, GarageSettings.DefaultKeyTabPerformance);
-
-    public Key TabDrivingKey => KeyOf(settings.KeyTabDriving, GarageSettings.DefaultKeyTabDriving);
+    public Key TabKey => KeyOf(settings.KeyTab, GarageSettings.DefaultKeyTab);
 
     public Key CompareKey => KeyOf(settings.KeyCompare, GarageSettings.DefaultKeyCompare);
-
-    public Key ComparePreviousKey => KeyOf(settings.KeyComparePrevious, GarageSettings.DefaultKeyComparePrevious);
-
-    public Key CompareNextKey => KeyOf(settings.KeyCompareNext, GarageSettings.DefaultKeyCompareNext);
 
     public Key CogMarkerKey => KeyOf(settings.KeyCogMarker, GarageSettings.DefaultKeyCogMarker);
 
@@ -64,11 +58,8 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
         var actions = new List<CardAction>();
         if (Keyboard.current is { } keyboard)
         {
-            Pressed(keyboard, TabPerformanceKey, CardAction.ShowPerformance, actions);
-            Pressed(keyboard, TabDrivingKey, CardAction.ShowDriving, actions);
-            Pressed(keyboard, CompareKey, CardAction.ToggleCompare, actions);
-            Pressed(keyboard, ComparePreviousKey, CardAction.PreviousCompareCar, actions);
-            Pressed(keyboard, CompareNextKey, CardAction.NextCompareCar, actions);
+            Pressed(keyboard, TabKey, CardAction.SwitchTab, actions);
+            Pressed(keyboard, CompareKey, CardAction.Compare, actions);
             Pressed(keyboard, CogMarkerKey, CardAction.TogglePin, actions);
         }
 
@@ -87,7 +78,7 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
         switch (compareButton.Update(IsPressed(pad, PadCompareControl), nowSeconds, hold))
         {
             case PadGesture.Tap:
-                actions.Add(CardAction.NextCompareCar);
+                actions.Add(CardAction.Compare);
                 break;
             case PadGesture.Hold:
                 actions.Add(CardAction.CompareOff);

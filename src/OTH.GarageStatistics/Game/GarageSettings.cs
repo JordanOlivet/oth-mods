@@ -9,11 +9,8 @@ namespace OTH.GarageStatistics.Game;
 /// </summary>
 internal sealed class GarageSettings(ConfigFile config)
 {
-    public const string DefaultKeyTabPerformance = "Digit1";
-    public const string DefaultKeyTabDriving = "Digit2";
+    public const string DefaultKeyTab = "V";
     public const string DefaultKeyCompare = "C";
-    public const string DefaultKeyComparePrevious = "Comma";
-    public const string DefaultKeyCompareNext = "Period";
     public const string DefaultKeyCogMarker = "B";
     public const string DefaultPadTab = "rightStickButton";
     public const string DefaultPadCompare = "selectButton";
@@ -40,73 +37,27 @@ internal sealed class GarageSettings(ConfigFile config)
                 ChoicesFr = ["Métriques", "Impériales"],
             }));
 
-    public ConfigEntry<bool> CompareStockVsStock { get; } = config.Bind(
-        "Card", "CompareStockVsStock", true, Described(
-            "While comparing, a car highlighted in the car selection is shown in stock form too.",
+    public ConfigEntry<string> KeyTab { get; } = config.Bind(
+        "Keys", "KeyTab", DefaultKeyTab, Described(
+            "Switch between the card's two tabs (Unity Key name)",
             new ModSettingTag
             {
-                Name = "Compare stock cars",
-                NameFr = "Comparer les voitures d'origine",
-                DescriptionFr = "Pendant une comparaison, la voiture surlignée dans le choix des voitures est montrée elle aussi sans ses améliorations.",
-            }));
-
-    public ConfigEntry<string> KeyTabPerformance { get; } = config.Bind(
-        "Keys", "KeyTabPerformance", DefaultKeyTabPerformance, Described(
-            "Show the Performance tab of the card (Unity Key name)",
-            new ModSettingTag
-            {
-                Name = "Performance tab",
-                NameFr = "Onglet Performance",
+                Name = "Switch tab",
+                NameFr = "Changer d'onglet",
                 SectionFr = "Touches",
-                DescriptionFr = "Affiche l'onglet Performance de la fiche.",
-                Kind = "key",
-                Where = ["garage"],
-            }));
-
-    public ConfigEntry<string> KeyTabDriving { get; } = config.Bind(
-        "Keys", "KeyTabDriving", DefaultKeyTabDriving, Described(
-            "Show the Driving tab of the card (Unity Key name)",
-            new ModSettingTag
-            {
-                Name = "Driving tab",
-                NameFr = "Onglet Driving",
-                DescriptionFr = "Affiche l'onglet Driving (conduite) de la fiche.",
+                DescriptionFr = "Passe d'un onglet de la fiche à l'autre.",
                 Kind = "key",
                 Where = ["garage"],
             }));
 
     public ConfigEntry<string> KeyCompare { get; } = config.Bind(
         "Keys", "KeyCompare", DefaultKeyCompare, Described(
-            "Turn the car comparison on or off (Unity Key name)",
+            "Compare with the car highlighted in the car list, or stop comparing (Unity Key name)",
             new ModSettingTag
             {
                 Name = "Compare cars",
                 NameFr = "Comparer",
-                DescriptionFr = "Active ou arrête la comparaison avec une autre voiture.",
-                Kind = "key",
-                Where = ["garage"],
-            }));
-
-    public ConfigEntry<string> KeyComparePrevious { get; } = config.Bind(
-        "Keys", "KeyComparePrev", DefaultKeyComparePrevious, Described(
-            "Previous car to compare with (Unity Key name)",
-            new ModSettingTag
-            {
-                Name = "Previous car",
-                NameFr = "Voiture précédente",
-                DescriptionFr = "Compare avec la voiture précédente.",
-                Kind = "key",
-                Where = ["garage"],
-            }));
-
-    public ConfigEntry<string> KeyCompareNext { get; } = config.Bind(
-        "Keys", "KeyCompareNext", DefaultKeyCompareNext, Described(
-            "Next car to compare with (Unity Key name)",
-            new ModSettingTag
-            {
-                Name = "Next car",
-                NameFr = "Voiture suivante",
-                DescriptionFr = "Compare avec la voiture suivante.",
+                DescriptionFr = "Compare avec la voiture surlignée dans la liste, ou arrête la comparaison.",
                 Kind = "key",
                 Where = ["garage"],
             }));
@@ -138,12 +89,12 @@ internal sealed class GarageSettings(ConfigFile config)
 
     public ConfigEntry<string> PadCompare { get; } = config.Bind(
         "Pad", "PadCompare", DefaultPadCompare, Described(
-            "Pad button: tap picks the next car to compare with (off, every car, off), hold turns the comparison off (Unity Gamepad control name)",
+            "Pad button: tap compares with the car highlighted in the car list or stops comparing, hold turns the comparison off (Unity Gamepad control name)",
             new ModSettingTag
             {
                 Name = "Compare (held: stop)",
                 NameFr = "Comparer (maintenu : arrêter)",
-                DescriptionFr = "Un appui passe à la voiture suivante à comparer ; maintenu, il arrête la comparaison.",
+                DescriptionFr = "Un appui compare avec la voiture surlignée dans la liste, ou arrête la comparaison ; maintenu, il l'arrête toujours.",
                 Kind = "button",
                 Where = ["garage"],
             }));

@@ -26,6 +26,7 @@ internal sealed class DrivingLayout
     private readonly List<CardElement> elements;
     private readonly DrivingModel model;
     private readonly bool comparing;
+    private readonly bool compareRow;
     private readonly bool effectUnknown;
     private readonly bool schematic;
     private readonly List<PlacedChip> chips;
@@ -35,6 +36,7 @@ internal sealed class DrivingLayout
     {
         model = card.Driving;
         comparing = card.Compare is not null;
+        compareRow = CardLayout.HasCompareRow(card);
         effectUnknown = card.EffectUnknown;
         this.schematic = schematic;
         this.metrics = metrics;
@@ -59,7 +61,7 @@ internal sealed class DrivingLayout
 
     /// <summary>The height the comparison row and the body's rows and gaps take unscaled, the schematic apart.</summary>
     public double Need() =>
-        (comparing ? metrics.SpecRow : 0)
+        (compareRow ? metrics.SpecRow : 0)
         + (effectUnknown ? metrics.SpecRow : 0)
         + (schematic ? SchematicSpace * metrics.Gap : 0)
         + 2 * HeadingHeight + (model.TipRows.Count + model.Rows.Count) * RowHeight

@@ -21,8 +21,8 @@ public class CompareAndFooterTests
         PerformanceIndex = 512,
         ClassLetter = 'C',
         Bars = [new("TopSpeed", "Top Speed", 50, Compare: 40), new("Acceleration", "Acceleration", 30, Compare: 30)],
-        Rows = [new("Power", "Power", "178 PS", Compare: "120 PS"), new("Gears", "Gears", "3")],
-        Compare = new CompareCar("Le Bull", 470, 'D'),
+        Rows = [new("Power", "Power", "178 PS", Compare: "120 PS"), new("Gears", "Gears", "3", Compare: "3")],
+        Compare = new CompareCar("Le Bull (stock)", 470, 'D'),
     };
 
     private static readonly FooterHint[] KeyboardHints =
@@ -78,7 +78,7 @@ public class CompareAndFooterTests
         var marker = (CardBox)Element(display, "Bar.TopSpeed.Marker");
         AssertRect(new CardRect(299.6 - 1.7, 123.5, 3.4, 18), marker.Rect); // 192 + 0.4 × 269, max(3, 0.17 fs) wide, track + 8 high
         Assert.Equal(CardColors.CompareFill, marker.Color);
-        Assert.False(Has(display, "Bar.Acceleration.Compare")); // the same value shows no number
+        Assert.Equal("30", ((CardText)Element(display, "Bar.Acceleration.Compare")).Text); // the same value shows too
         Assert.True(Has(display, "Bar.Acceleration.Marker"));
     }
 
@@ -105,7 +105,22 @@ public class CompareAndFooterTests
         var compared = (CardText)Element(display, "Row.Power.Compare");
         Assert.Equal(("120 PS", CardColors.CompareText, true), (compared.Text, compared.Color, compared.AutoShrink));
         AssertRect(new CardRect(410, 197.8, 153, 28), compared.Rect);
-        Assert.False(Has(display, "Row.Gears.Compare"));
+        Assert.Equal("3", ((CardText)Element(display, "Row.Gears.Compare")).Text);
+    }
+
+    [Fact]
+    public void SaysThatTheShownCarIsTheComparedOneInPlaceOfAComparisonWithItself()
+    {
+        CardModel model = Model with { Compare = null, IsComparedCar = true, Bars = [new("TopSpeed", "Top Speed", 50)] };
+
+        CardDisplay display = Layout(model);
+
+        var row = (CardText)Element(display, "Compare.Self");
+        Assert.Equal(("Pinned for comparison", CardColors.CompareText), (row.Text, row.Color));
+        AssertRect(new CardRect(22, 89, 541, 28), row.Rect);
+        Assert.False(Has(display, "Compare.Name"));
+        Assert.Equal(117, Element(display, "Bar.TopSpeed.Name").Rect.Y, Precision);
+        Assert.Equal(206, Element(display, "Row.Power.Name").Rect.Width, Precision);
     }
 
     [Fact]
@@ -219,7 +234,7 @@ public class CompareAndFooterTests
     }
 
     [Fact]
-    public void TheModelComparesWithTheStockCar()
+    public void TheModelComparesWithAnotherCar()
     {
         CarSpec car = CardTestCars.Car;
         var scale = new StatScale { PowerToWeight = new StatRange(0, 200) };
@@ -231,9 +246,10 @@ public class CompareAndFooterTests
         Assert.Equal((33, 16), (acceleration.Value, acceleration.Compare!.Value)); // 65.5 then 32.75 kW/t
         Assert.Equal(100, Assert.Single(model.Bars, bar => bar.Key == "Climbing").Compare);
         Assert.Equal("4000 kg", Assert.Single(model.Rows, row => row.Key == "Weight").Compare);
-        Assert.Null(Assert.Single(model.Rows, row => row.Key == "Power").Compare);
+        DataRow power = Assert.Single(model.Rows, row => row.Key == "Power");
+        Assert.Equal(power.Value, power.Compare);
         DataRow drivetrain = Assert.Single(model.Rows, row => row.Key == "Drivetrain");
-        Assert.Equal(("4x4 PT + low", null), (drivetrain.Value, drivetrain.Compare));
+        Assert.Equal(("4x4 PT + low", "4x4 PT + low"), (drivetrain.Value, drivetrain.Compare));
         Assert.Equal("Heavy", model.Compare!.Name);
         Assert.Equal(model.PerformanceIndex - 38, model.Compare.PerformanceIndex); // 9 × 0.25 × (33 − 16)
     }
