@@ -9,7 +9,7 @@ What is installed in the game folder of this machine, where each mod comes from,
 
 ## Loaders
 
-- **BepInEx** 6.0.0-be.788, which every mod runs on. LGPL-2.1, <https://github.com/BepInEx/BepInEx>.
+- **BepInEx** 6.0.0-be.794 since 2027-01-01 (be.788 before), which every mod runs on. LGPL-2.1, <https://github.com/BepInEx/BepInEx>.
 - **MelonBridge** 0.1.0, `BepInEx/plugins/MelonBridge/`: runs the MelonLoader mods of `Mods/` on BepInEx, with SamboyCoding's Tomlet 6.2.0 (MIT). The user's own, MIT, <https://github.com/JordanOlivet/MelonBridge>, public since 2026-12-20. oth-mods no longer needs it once the reworks are done.
 - **MelonLoader** 0.7.3 by LavaGang, Apache-2.0: still in the game folder but turned off (`disable = true` in `UserData/Loader.cfg`).
 

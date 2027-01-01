@@ -4,7 +4,7 @@ BepInEx 6 (IL2CPP) mods for Over the Hill, kept working across game updates. Mod
 
 This is not a modpack: a release holds the mods built here and an install note that links the other mods we play with, on their authors' pages. The reworks to come are in `docs/ROADMAP.md`.
 
-Every mod needs BepInEx 6 IL2CPP (be.788) in the game folder. Install one by copying its DLL to `BepInEx/plugins/`; `BepInEx/LogOutput.log` shows its load line. The whole install, BepInEx and the other mods we play with included, is in [`docs/INSTALL.md`](docs/INSTALL.md).
+Every mod needs BepInEx 6 IL2CPP (be.794) in the game folder. Install one by copying its DLL to `BepInEx/plugins/`; `BepInEx/LogOutput.log` shows its load line. The whole install, BepInEx and the other mods we play with included, is in [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## OTH.PebbleMultiplier
 

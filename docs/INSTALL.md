@@ -6,9 +6,11 @@ How to install the mods of a release on Over the Hill (Steam, Windows), and the 
 
 Every mod here is a BepInEx 6 plugin for the game's IL2CPP build.
 
-1. Download BepInEx 6.0.0-be.788, Unity IL2CPP, Windows x64 (`BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.788+5b766a3.zip`) from the [bleeding edge builds](https://builds.bepinex.dev/projects/bepinex_be). Another build may work; this one is the one tested.
+1. Download BepInEx 6.0.0-be.794, Unity IL2CPP, Windows x64 (`BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794+54792c7.zip`) from the [bleeding edge builds](https://builds.bepinex.dev/projects/bepinex_be). Another build may work; this one is the one tested.
 2. Extract it into the game folder, next to `over the hill.exe` (Steam: right click the game, Manage, Browse local files).
-3. Launch the game once and wait for the main menu: the first launch takes a few minutes while BepInEx generates `BepInEx/interop`. Then quit.
+3. Launch the game once and wait for the main menu: the first launch takes up to a few minutes while BepInEx generates `BepInEx/interop`. Then quit.
+
+You already have an older BepInEx 6, such as the be.788 of our releases up to v0.2.1? Quit the game and do the same three steps: extract the zip over the game folder and accept to replace the files. Your mods and their settings are kept. The mods of this release are tested on be.794 only.
 
 The game opens with a black BepInEx console beside it. If the loading stops at its first lines, a click in that window has started a text selection, which holds the game: press Escape in it.
 

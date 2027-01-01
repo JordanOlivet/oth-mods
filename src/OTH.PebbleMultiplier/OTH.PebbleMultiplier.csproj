@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <!-- Compile-time only: the game's BepInEx install provides these assemblies at run time (ADR-002). -->
-    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.788" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.794" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
