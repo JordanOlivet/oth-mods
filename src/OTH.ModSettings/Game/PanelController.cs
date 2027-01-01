@@ -10,7 +10,7 @@ using UnityEngine.Localization.Settings;
 namespace OTH.ModSettings.Game;
 
 /// <summary>Opens and closes the panel, plays the player's actions on it, and saves what they change.</summary>
-internal sealed class PanelController(ModReader reader, MenuSettings settings, SettingsMenuButton button, ManualLogSource log, WarnOnce warnings)
+internal sealed class PanelController(ModReader reader, MenuSettings settings, SettingsMenuButton settingsButton, PauseMenuButton pauseButton, ManualLogSource log, WarnOnce warnings)
 {
     private const string EraseKey = "Backspace";
 
@@ -38,7 +38,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             game.Tick();
             // What was held when the panel closed is still to come up.
             tap.Keep(false);
-            button.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
+            settingsButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
+            pauseButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
             bool wanted = pressedInMenu || (toggled && GameHold.CanOpen);
             // Before the panel opens: a failure there must not be tried again at each frame.
             pressedInMenu = false;

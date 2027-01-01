@@ -25,21 +25,22 @@ internal static class MenuButton
         return button;
     }
 
-    // The menu's buttons may name their neighbours: the new one takes its place between the last and what followed it.
-    private static void Link(UIButtonSelector last, UIButtonSelector added)
+    // The menu's buttons may name their neighbours: the new one takes its place between the model and what followed it. In
+    // the interop a Navigation is an object, not a value: each button's is read anew, or changing one would change the other.
+    private static void Link(UIButtonSelector model, UIButtonSelector added)
     {
-        Navigation before = last.navigation;
-        if (before.mode != Navigation.Mode.Explicit)
+        Navigation own = model.navigation;
+        if (own.mode != Navigation.Mode.Explicit)
         {
             return;
         }
 
-        Selectable? next = before.selectOnDown;
-        Navigation own = before;
-        own.selectOnUp = last;
+        Selectable? next = own.selectOnDown;
+        own.selectOnUp = model;
         added.navigation = own;
+        Navigation before = model.navigation;
         before.selectOnDown = added;
-        last.navigation = before;
+        model.navigation = before;
         if (next != null)
         {
             Navigation after = next.navigation;

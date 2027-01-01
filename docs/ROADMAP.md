@@ -16,6 +16,7 @@ The one ordered list of the planned work; the rule is in the common process rule
   - [~] R-30.3 The launcher, in its own repository, `oth-launcher`: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods; on Linux, a button copies the Steam launch option to set by hand, and writing Steam's settings (launch option, Proton choice) is a second way, off until the player turns it on (the user's word, 2027-01-01); works on the Steam Deck, native version, up to the game with our mods (2027-01-01); left: the launcher's first public version
   - [x] R-30.6 The launcher sees a newer BepInEx, offers to install it, and can go back to the build installed just before
   - [x] R-30.4 The launcher updates itself (oth-launcher, its ADR-004)
+- [~] R-31 OTH.ModSettings: a "Mods" button in the pause menu, which the pad reaches, for who forgot the panel's key (the user's word, 2027-01-02)
 
 ## v0.4.0
 
