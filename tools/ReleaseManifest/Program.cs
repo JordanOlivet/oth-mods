@@ -12,7 +12,9 @@ namespace OthMods.ReleaseManifest;
 internal static class Program
 {
     // Said rather than left out, so a launcher never misses the build because an argument was forgotten.
-    private const string NoBepInEx = "none";
+    private const string NoReleaseFolder = "none";
+    private const string BepInExFile = "bepinex.json";
+    private const string ReplacedModsFile = "replaced-mods.json";
 
     private static async Task<int> Main(string[] args)
     {
@@ -25,7 +27,7 @@ internal static class Program
     {
         if (args.Length != 4 || args[0].Split('/').Length != 2 || !Directory.Exists(args[2]))
         {
-            errors.WriteLine($"usage: ReleaseManifest <owner/repository> <tag> <folder of the files to publish> <BepInEx file, or {NoBepInEx}>");
+            errors.WriteLine($"usage: ReleaseManifest <owner/repository> <tag> <folder of the files to publish> <folder of {BepInExFile} and {ReplacedModsFile}, or {NoReleaseFolder}>");
             return 2;
         }
         string file = Path.Combine(args[2], Manifest.FileName);
@@ -33,8 +35,11 @@ internal static class Program
         {
             // A refusal must not leave the manifest of an earlier run beside the files it no longer describes.
             File.Delete(file);
-            BepInExBuild? bepInEx = args[3] == NoBepInEx ? null : BepInExBuild.Parse(File.ReadAllText(args[3]));
+            bool described = args[3] != NoReleaseFolder;
+            BepInExBuild? bepInEx = described ? BepInExBuild.Parse(File.ReadAllText(Path.Combine(args[3], BepInExFile))) : null;
             Manifest manifest = ManifestBuilder.Build(args[0], args[1], args[2], bepInEx);
+            if (described)
+                manifest = manifest with { Mods = ReplacedMods.AddTo(manifest.Mods, ReplacedMods.Parse(File.ReadAllText(Path.Combine(args[3], ReplacedModsFile)))) };
             LatestRelease? latest = await LatestRelease.ReadAsync(client, args[0]);
             if (latest is not null)
                 ManifestBuilder.CheckFollows(latest.Mods, manifest.Mods);

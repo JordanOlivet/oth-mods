@@ -93,7 +93,7 @@ Lists, for every DLL of `BepInEx/plugins` and `Mods` (not the `*_disabled` ones)
 ## Prepare a release
 
 ```sh
-dotnet run --project tools/ReleaseManifest -c Release -- JordanOlivet/oth-mods v0.3.0 <folder> release/bepinex.json
+dotnet run --project tools/ReleaseManifest -c Release -- JordanOlivet/oth-mods v0.3.0 <folder> release
 ```
 
 Writes `manifest.json` in the folder that holds the files to publish, every mod of the set and nothing else; publish it with them. It gives each mod's version, file, SHA-256 and size, and the BepInEx build they were tested on (`docs/adr/028-release-manifest.md`). A mod that did not change is published as the same file as in the release before. The tool downloads both BepInEx zips to check their address and SHA-256, which can take minutes. It also compares the set with the latest published release. Exit code 1 and no file when something is wrong: a mod left out, a DLL built again under a version already published, a plugin version that is not the DLL's file version.

@@ -57,6 +57,33 @@ public sealed class ProgramTests : IDisposable
     }
 
     [Fact]
+    public async Task WritesTheBepInExBuildAndTheReplacedModsOfTheReleaseFolder()
+    {
+        string release = Directory.CreateTempSubdirectory().FullName;
+        try
+        {
+            string Zip(string system)
+            {
+                string url = $"https://example.org/BepInEx-Unity.IL2CPP-{system}-6.0.0-be.794%2Babc.zip";
+                web.Pages[url] = new byte[] { 1 };
+                return $$"""{"url":"{{url}}","sha256":"{{Hash.Of(new byte[] { 1 })}}","size":1}""";
+            }
+            await File.WriteAllTextAsync(Path.Combine(release, "bepinex.json"), $$"""{"version":"6.0.0-be.794","windows":{{Zip("win-x64")}},"linux":{{Zip("linux-x64")}}}""");
+            await File.WriteAllTextAsync(Path.Combine(release, "replaced-mods.json"), """{"oth.horn":[{"name":"Old Horn","path":"Mods/OldHorn.dll"}]}""");
+            folder.Add("OTH.Horn.dll", ReleaseFolder.Plugin("oth.horn", "Horn", "0.2.0"));
+
+            Assert.Equal(0, await Run("Owner/mods", "v1.0.0", folder.Root, release));
+            string json = await File.ReadAllTextAsync(ManifestFile);
+            Assert.Contains("6.0.0-be.794", json, StringComparison.Ordinal);
+            Assert.Contains("Mods/OldHorn.dll", json, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(release, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task AcceptsTheFileOfTheLatestReleaseAgain()
     {
         Publish(folder.Add("OTH.Horn.dll", ReleaseFolder.Plugin("oth.horn", "Horn", "0.2.0")));
@@ -100,7 +127,7 @@ public sealed class ProgramTests : IDisposable
     }
 
     [Fact]
-    public async Task AsksForTheBepInExFileToBeNamed()
+    public async Task AsksForTheReleaseFolderToBeNamed()
     {
         Assert.Equal(2, await Run("Owner/mods", "v1.0.0", folder.Root));
         Assert.Contains("usage:", errors.ToString(), StringComparison.Ordinal);

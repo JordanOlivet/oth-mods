@@ -1,0 +1,11 @@
+{
+  "oth.garagestatistics": [
+    { "name": "OTHCarStats", "path": "Mods/OTHCarStats.dll" }
+  ],
+  "oth.modsettings": [
+    { "name": "ModConfigurator", "path": "Mods/ModConfigurator.dll" }
+  ],
+  "oth.performancetuning": [
+    { "name": "Performance Fixes", "path": "Mods/OTHPerfFix.dll" }
+  ]
+}
