@@ -62,12 +62,13 @@ All four uses of the card count: choosing an upgrade, choosing a car, comparing 
 - E.2 to E.4: 8 bugs planted one at a time, each caught.
 - E.5: 4 planted, each caught.
 - E.6 and E.7: 8 planted, 7 caught at once. The eighth, a car accepted with three runs of pixels at its lowest row, passed: the test's icon was refused for its wheelbase instead. The icon was changed and the bug is caught.
+- The compare key's hint, after the review: the old label planted back, caught.
 
 ### In the game
 
 On the build of commit 80da6a7, before the review's fixes: `r17-english`, `e10-marker`, `e10a-pad`, `r17-live-compared`, `e6-card`, `e7-parts`, `e8-compare`, `e9-driving` and `v020-hold-time` pass. The other three stopped there: the user needed the machine.
 
-On the version after the review (1a7b029), the same day: `e8-compare`, `e10a-pad`, `r17-live-compared`, `r17-english`, `e6-card`, `e7-parts`, `e9-driving`, `v020-hold-time`, `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` pass, with no warning of the mod. Captures read: `e8-compare`, `e10a-compare`, `r17-english`, `r17-english-driving`; every text is whole, the pad's longest footer included.
+On the version after the review (1a7b029), the same day: `e8-compare`, `e10a-pad`, `r17-live-compared`, `r17-english`, `e6-card`, `e7-parts`, `e9-driving`, `e10-marker`, `v020-hold-time`, `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` pass, with no warning of the mod. Captures read: `e8-compare`, `e10a-compare`, `r17-english`, `r17-english-driving`; every text is whole, the pad's longest footer included.
 
 Cost, `e10-marker.cmd`, whose menu opens twice, 0.2.0 and the reviewed version in turn on a machine with no other game (0.2.0 with the file as it was on `main`, since the tab key changed):
 
@@ -82,7 +83,9 @@ About 0.005 ms more per frame on the first visit, which reads the car's icon on 
 
 ### Review by an agent without the context
 
-No crash and no wrong value found. Fixed: the compare key's hint says "Pin car" where a press pins the car shown and so removes its comparison; the warning of an unreadable live car says what the card does then; an icon that failed to be read is tried again; a missing game language logs a warning; the footer's hints hold one key cap, since no control has two any more; the icon's sprite is a plain rectangle.
+No crash and no wrong value found. Fixed: the compare key's hint says "Pin car" where a press pins the car shown and so removes its comparison; the warning of an unreadable live car says what the card does then; a missing game language logs a warning; the footer's hints hold one key cap, since no control has two any more; the icon's sprite is a plain rectangle.
+
+A second agent read the commits made since. Fixed: an icon that failed to be read, tried again at each rebuild since the first review, would have waited on the graphics card and lost a texture each time; it is now given up until the game restarts, and the warning says so. `e9-driving` ran again after it.
 
 Kept, with the reason:
 

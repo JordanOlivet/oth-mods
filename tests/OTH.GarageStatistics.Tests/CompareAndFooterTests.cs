@@ -27,7 +27,7 @@ public class CompareAndFooterTests
 
     private static readonly FooterHint[] KeyboardHints =
     [
-        new("Tabs", new KeyCap("V"), "Tabs"),
+        new("SwitchTab", new KeyCap("V"), "Tabs"),
         new("Compare", new KeyCap("C"), "Compare"),
     ];
 
@@ -162,10 +162,10 @@ public class CompareAndFooterTests
         CardDisplay display = Layout(Model with { Compare = null, Bars = [], Rows = [], Hints = KeyboardHints });
 
         AssertRect(new CardRect(22, 113.8, 541, 2), Element(display, "Footer.Divider").Rect);
-        AssertRect(new CardRect(22, 121.8, 25, 25), Element(display, "Footer.Tabs.Cap").Rect);
-        Assert.Equal(CardColors.KeyCap, ((CardBox)Element(display, "Footer.Tabs.Cap")).Color);
-        Assert.Equal("V", ((CardText)Element(display, "Footer.Tabs.Cap.Label")).Text);
-        var label = (CardText)Element(display, "Footer.Tabs.Label");
+        AssertRect(new CardRect(22, 121.8, 25, 25), Element(display, "Footer.SwitchTab.Cap").Rect);
+        Assert.Equal(CardColors.KeyCap, ((CardBox)Element(display, "Footer.SwitchTab.Cap")).Color);
+        Assert.Equal("V", ((CardText)Element(display, "Footer.SwitchTab.Cap.Label")).Text);
+        var label = (CardText)Element(display, "Footer.SwitchTab.Label");
         Assert.Equal(("Tabs", Primary, 16.0), (label.Text, label.Color, label.Style.Size));
         AssertRect(new CardRect(53, 121.8, 40, 25), label.Rect);
         var separator = (CardText)Element(display, "Footer.Separator1");
@@ -214,7 +214,7 @@ public class CompareAndFooterTests
 
         double rowsBottom = Element(display, "Row.Power.Name").Rect.Bottom;
         Assert.Equal(rowsBottom + 6, Element(display, "Footer.Divider").Rect.Y, Precision);
-        Assert.Equal(rowsBottom + 6 + 2 + 6, Element(display, "Footer.Tabs.Cap").Rect.Y, Precision);
+        Assert.Equal(rowsBottom + 6 + 2 + 6, Element(display, "Footer.SwitchTab.Cap").Rect.Y, Precision);
     }
 
     [Fact]
