@@ -2,9 +2,6 @@ using System;
 using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
-using UnityEngine;
-using UnityEngine.Localization;
-using UnityEngine.UI;
 
 namespace OTH.ModSettings.Game;
 
@@ -66,18 +63,7 @@ internal sealed class SettingsMenuButton(ManualLogSource log, WarnOnce warnings)
             return;
         }
 
-        Transform list = model.transform.parent;
-        UIButtonSelector button = UnityEngine.Object.Instantiate(model.gameObject, list).Cast<GameObject>().GetComponent<UIButtonSelector>();
-        button.gameObject.name = ButtonName;
-        button.transform.SetAsLastSibling();
-        FunTextTMP label = button.GetComponentInChildren<FunTextTMP>(true);
-        // Its translation would write the copied button's text back. An empty one, never null: the label reads it when it
-        // is disabled and destroyed.
-        label.ClearTextChangeHandler();
-        label.textLocalization = new LocalizedString();
-        label.text = text;
-        button.OnPointerClickOrSubmit = (Il2CppSystem.Action<UIButtonSelector>)(_ => onPressed());
-        Link(model, button);
+        UIButtonSelector button = MenuButton.CopyAfter(model, ButtonName, text, onPressed);
         menu.settingsMenuButtons.Add(button);
         log.LogInfo($"Mods button added to the settings menu after '{model.name}'");
     }
@@ -94,29 +80,6 @@ internal sealed class SettingsMenuButton(ManualLogSource log, WarnOnce warnings)
         }
 
         return last ?? throw new InvalidOperationException("the settings menu has no active button");
-    }
-
-    // The menu's buttons may name their neighbours: the new one takes its place between the last and what followed it.
-    private static void Link(UIButtonSelector last, UIButtonSelector added)
-    {
-        Navigation before = last.navigation;
-        if (before.mode != Navigation.Mode.Explicit)
-        {
-            return;
-        }
-
-        Selectable? next = before.selectOnDown;
-        Navigation own = before;
-        own.selectOnUp = last;
-        added.navigation = own;
-        before.selectOnDown = added;
-        last.navigation = before;
-        if (next != null)
-        {
-            Navigation after = next.navigation;
-            after.selectOnUp = added;
-            next.navigation = after;
-        }
     }
 
     private static void AfterOpen(StateSettingsMenu __instance) => opened = __instance;
