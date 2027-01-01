@@ -102,6 +102,19 @@ class SettingsTest(GameRunTest):
         game.restore_settings(backup)
         self.assertEqual("before", nested.read_text(encoding="utf-8"))
 
+    def test_a_setting_that_cannot_be_written_does_not_keep_the_others(self) -> None:
+        other = self.config.with_name("b.cfg")
+        self.write(other, "before")
+        backup = game.backup_settings()
+        for path in (self.config, other):
+            self.write(path, "after")
+        self.config.chmod(0o444)
+        with self.assertRaises(OSError) as raised:
+            game.restore_settings(backup)
+        self.assertEqual("before", other.read_text(encoding="utf-8"))
+        self.assertIn("BepInEx/config/a.cfg", str(raised.exception))
+        self.assertIn(str(backup), str(raised.exception))
+
     def test_only_the_newest_backups_are_kept(self) -> None:
         names = [f"20261231-1200{second:02}.zip" for second in range(game.SETTINGS_BACKUPS_KEPT + 2)]
         for name in names:
