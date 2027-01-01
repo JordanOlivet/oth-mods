@@ -13,9 +13,9 @@ Steps, each one or more commits that pass the check, on the branch `r17-garage-c
 - [x] E.3 Pinning: C, or View on a pad, pins the highlighted car of the list as the compared car; on the pinned car it stops the comparison; on the other pages of the menu it turns the comparison off, and on again with the last pinned car. A pad's long press still stops it. The previous and next car keys go. The pinned car shown itself has no compared column and says it is the pinned one.
 - [x] E.4 One key for the tabs: V switches between the two, as R3 does on a pad. The two digit keys go.
 - [x] E.5 French when the game is in French, English for any other language, as OTH.ModSettings does; the decimal comma and "ch" go with the French.
-- [~] E.6 Readability: a darker background over the game's own, lighter grey labels. Judged by the user on captures. Remains: their judgement.
-- [~] E.7 The schematic draws the car's own icon (`CarInfo.Icon`), placed and scaled by the two wheels found in its pixels; the box stays as the fallback, with a warning, when two wheels are not found. Remains: a run of the version after the review.
-- [~] E.8 The end-to-end files follow, the README, `STATUS.md`, `CLAUDE.md`, the cost of `Update` measured before and after, the version. Remains: the end-to-end files and the cost on the version after the review, `STATUS.md` and the roadmap.
+- [x] E.6 Readability: a darker background over the game's own, lighter grey labels. Judged by the user on captures: accepted on 2027-01-01.
+- [x] E.7 The schematic draws the car's own icon (`CarInfo.Icon`), placed and scaled by the two wheels found in its pixels; the box stays as the fallback, with a warning, when two wheels are not found.
+- [x] E.8 The end-to-end files follow, the README, `STATUS.md`, `CLAUDE.md`, the cost of `Update` measured before and after, the version.
 
 Tests: E.1 to E.5 and the wheel finding of E.7 are pure logic, covered by unit tests seen failing first. What the game gives (the icon's pixels, the owned parts, the language, the keys) is covered end to end by the files `e6` to `e10a`. The look is judged by the user on the captures.
 
@@ -65,16 +65,20 @@ All four uses of the card count: choosing an upgrade, choosing a car, comparing 
 
 ### In the game
 
-On the build of commit 80da6a7, before the review's fixes: `r17-english`, `e10-marker`, `e10a-pad`, `r17-live-compared`, `e6-card`, `e7-parts`, `e8-compare`, `e9-driving` and `v020-hold-time` pass. `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` did not run: the user needed the machine.
+On the build of commit 80da6a7, before the review's fixes: `r17-english`, `e10-marker`, `e10a-pad`, `r17-live-compared`, `e6-card`, `e7-parts`, `e8-compare`, `e9-driving` and `v020-hold-time` pass. The other three stopped there: the user needed the machine.
 
-Cost, `e10-marker.cmd`, whose menu opens twice, 0.2.0 then this build:
+On the version after the review (1a7b029), the same day: `e8-compare`, `e10a-pad`, `r17-live-compared`, `r17-english`, `e6-card`, `e7-parts`, `e9-driving`, `v020-hold-time`, `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` pass, with no warning of the mod. Captures read: `e8-compare`, `e10a-compare`, `r17-english`, `r17-english-driving`; every text is whole, the pad's longest footer included.
 
-| Menu visit | Before | After |
+Cost, `e10-marker.cmd`, whose menu opens twice, 0.2.0 and the reviewed version in turn on a machine with no other game (0.2.0 with the file as it was on `main`, since the tab key changed):
+
+| Run | First visit | Second visit |
 |---|---|---|
-| first | 1384 frames, mean 0.114 ms, worst 40.6 ms | 1387 frames, mean 0.117 ms, worst 41.4 ms |
-| second | 662 frames, mean 0.039 ms, worst 4.1 ms | 651 frames, mean 0.133 ms, worst 64.9 ms |
+| 0.2.0 | 1388 frames, mean 0.111 ms, worst 42.8 ms | 657 frames, mean 0.037 ms, worst 4.8 ms |
+| 0.3.0 | 1387 frames, mean 0.117 ms, worst 38.9 ms | 655 frames, mean 0.036 ms, worst 4.3 ms |
+| 0.2.0 | 1381 frames, mean 0.114 ms, worst 40.8 ms | 659 frames, mean 0.037 ms, worst 4.0 ms |
+| 0.3.0 | 1384 frames, mean 0.119 ms, worst 40.6 ms | 660 frames, mean 0.037 ms, worst 4.5 ms |
 
-The second visit has one frame of about 60 ms more, not explained. It is not the reading of the car's icon: the file opens the Driving tab in the first visit only. The review ran on the machine at the same time, and each side is a single run: to be measured again on an idle machine.
+About 0.005 ms more per frame on the first visit, which reads the car's icon on the Driving tab; nothing on the second. An earlier single run, with the review working on the machine, had given one frame of 64.9 ms on the second visit: it did not come back.
 
 ### Review by an agent without the context
 
@@ -88,5 +92,5 @@ Kept, with the reason:
 
 ### Not verified
 
-- The review's fixes in the game: unit tests only.
+- The paths of a failed read (the live car, an icon, the game's language): no run meets one.
 - The box on wheels in the game, an index whose class changes with a part, a real pad, multiplayer.
