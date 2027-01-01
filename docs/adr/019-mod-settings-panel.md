@@ -10,7 +10,8 @@ OTH.ModSettings shows the mods' settings in the game. The mod it reworks transfo
 - While it is open it pushes the game's own UI input map (`GameInput.PushMap(GameInput.Map.UI)`), and gives back the returned id with `PopMap`. The game's event system then drives the panel with the keyboard, the mouse and the pad, and the driving controls are off. The game is not paused.
 - When the state under it can be closed with B or Escape, its `StateUIPoppableState.CanPop` is false while the panel is open and put back 0.3 s after it closes, so one press closes one thing.
 - The "Mods" button of the game's settings menu is a copy of one of its buttons, placed last among its siblings: no other button is named.
-- Without that button (a game update), the opening key still opens the panel, and a warning says what failed.
+- The pause menu has one too (R-31, 2027-01-02), for who forgot the key: a copy of its "Settings" button, the one member named, placed right after it.
+- Without these buttons (a game update), the opening key still opens the panel, and a warning says what failed.
 
 ## Rejected alternatives
 

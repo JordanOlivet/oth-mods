@@ -20,7 +20,7 @@ To test it, play a gain (a meteorite, a point of interest crate) and compare the
 
 ## OTH.ModSettings
 
-One panel in the game for the settings of every mod: F9, or the "Mods" button of the game's settings menu. It opens over the main menu, the garage and the drive, where the car's controls are off while it is open; the game is not paused. The mods are on the left, the settings of the chosen one on the right, with the description the mod gives. Everything but typing works with a pad.
+One panel in the game for the settings of every mod: F9, or the "Mods" button of the pause menu and of the game's settings menu. It opens over the main menu, the garage and the drive, where the car's controls are off while it is open; the game is not paused. The mods are on the left, the settings of the chosen one on the right, with the description the mod gives. Everything but typing works with a pad.
 
 It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/62) by Probastian, whose Settings tab fails since the 2026-12-17 game update, written here from a description of its behavior and none of its code (`docs/specs/ModConfigurator.md`). Setting the mods from inside the game is Probastian's idea; thanks to them. Remove or disable ModConfigurator before installing it.
 
@@ -43,7 +43,7 @@ It is a rework of [ModConfigurator](https://www.nexusmods.com/overthehill/mods/6
 
 The mouse works too. To install it, copy `OTH.ModSettings.dll` to `BepInEx/plugins/`. The opening key is one of its own settings, also in `BepInEx/config/oth.modsettings.cfg`, which holds the favorites too.
 
-To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.2.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Played with a real pad and a real mouse while driving; not tested in multiplayer.
+To test it, press F9 in the main menu. `BepInEx/LogOutput.log` shows `Mod Settings 0.3.0 loaded in game ...`, then `Panel opened over StateMainMenu`, and a `Settings read:` line with each mod and its number of settings. Played with a real pad and a real mouse while driving; not tested in multiplayer.
 
 A mod of your own can describe its settings to the panel, without a reference to it: copy `build/ModSettingTag.cs` and attach one to each BepInEx entry (`docs/adr/020-setting-tags.md`).
 

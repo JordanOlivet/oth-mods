@@ -28,9 +28,9 @@ The game opens with a black BepInEx console beside it. If the loading stops at i
    - `Mods/OTHCarStats.dll`: OTH.GarageStatistics reworks it, and both draw a card in the same place.
    - `Mods/ModConfigurator.dll`: OTH.ModSettings reworks it, and its own Settings tab fails since the game's update of 2026-12-17.
    - `Mods/OTHPerfFix.dll` (Performance Fixes): OTH.PerformanceTuning reworks it, and does nothing while both are loaded.
-2. Copy `OTH.GarageStatistics.dll`, `OTH.ModSettings.dll`, `OTH.PebbleMultiplier.dll` and `OTH.PerformanceTuning.dll` from the release to `BepInEx/plugins/`. To update, quit the game first and overwrite the DLLs you have: your settings files are kept. From v0.2.1, `OTH.GarageStatistics.dll` changed and `OTH.PerformanceTuning.dll` is new; the two others are the same files.
-3. Launch the game. `BepInEx/LogOutput.log` shows `Garage Statistics 0.3.1 loaded in game ...`, `Mod Settings 0.2.0 loaded in game ...`, `Performance Tuning 0.1.0 loaded in game ...` and `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, or the multiplier you set.
-4. Press F9 in the main menu: the panel lists every mod and its settings. The "Mods" button of the game's settings menu opens it too.
+2. Copy `OTH.GarageStatistics.dll`, `OTH.ModSettings.dll`, `OTH.PebbleMultiplier.dll` and `OTH.PerformanceTuning.dll` from the release to `BepInEx/plugins/`. To update, quit the game first and overwrite the DLLs you have: your settings files are kept. From v0.2.1, `OTH.GarageStatistics.dll` and `OTH.ModSettings.dll` changed, `OTH.PerformanceTuning.dll` is new, and `OTH.PebbleMultiplier.dll` is the same file.
+3. Launch the game. `BepInEx/LogOutput.log` shows `Garage Statistics 0.3.1 loaded in game ...`, `Mod Settings 0.3.0 loaded in game ...`, `Performance Tuning 0.1.0 loaded in game ...` and `Pebble Multiplier 0.2.0 loaded: pebble gains x2`, or the multiplier you set.
+4. Press F9 in the main menu: the panel lists every mod and its settings. The "Mods" button of the pause menu and of the game's settings menu opens it too.
 
 Each mod's settings, controls and log lines are in the [README](../README.md). The pebble multiplier is set in that panel, or in `BepInEx/config/oth.pebblemultiplier.cfg`: since 0.2.0 it is no longer on OTH Mod Manager's MODS page (F7), which our mods do not need. If you had switched it off on that page, it is on again: turn the mod off in the panel, or set the multiplier to 1.
 
