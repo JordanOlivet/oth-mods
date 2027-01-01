@@ -138,15 +138,23 @@ def put_save_back() -> None:
         # uploaded the run's save, and this one has the player's replace it.
         try:
             if saves.process_id() is not None:
+                report_hold(saves.hold_id())
                 sync_save()
         finally:
             saves.end()
 
 
-def hold_steam() -> None:
-    """Has Steam wait for the save to be put back before it syncs it (ADR-025)."""
+def report_hold(process_id: int | None) -> None:
+    """Says when the hold of the start did not last until the save is put back."""
+    if process_id is not None and not steam_hold.holds(process_id):
+        print(f"game: WARNING: the process that held Steam ({process_id}) ended during the run: Steam may have put the"
+              " run's save in its cloud, until the player's replaces it; if it reports a conflict, keep the local files")
+
+
+def hold_steam() -> int:
+    """Has Steam wait for the save to be put back before it syncs it (ADR-025). Returns the process that holds it."""
     library = game_folder() / "over the hill_Data" / "Plugins" / "x86_64" / "steam_api64.dll"
-    steam_hold.start(library, save_backups().pending_file, PROCESS, STEAM_ENVIRONMENT)
+    return steam_hold.start(library, save_backups().pending_file, PROCESS, STEAM_ENVIRONMENT)
 
 
 def sync_save() -> None:
@@ -260,7 +268,7 @@ def start(extra_arguments: str = "") -> tuple[int, game_desktop.Started | None]:
         print(f"game: removed {stale.name}, left in the inbox by an earlier run")
     save_backups().begin()
     try:
-        hold_steam()
+        hold = hold_steam()
     except OSError as error:
         print(f"game: not started, or Steam would upload the run's save over the player's: {error}")
         return 2, None
@@ -271,7 +279,7 @@ def start(extra_arguments: str = "") -> tuple[int, game_desktop.Started | None]:
     except OSError as error:
         print(f"game: could not start the game on its desktop: {error}")
         return 2, None
-    save_backups().started(game.process_id)
+    save_backups().started(game.process_id, hold)
     print(f"game: started at {time.strftime('%H:%M:%S')} on the desktop {game_desktop.NAME}, apart from the"
           f" user's (process {game.process_id})")
     try:

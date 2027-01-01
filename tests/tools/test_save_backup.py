@@ -198,11 +198,13 @@ class SaveBackupsTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.save.end()
 
-    def test_the_process_of_the_run_is_remembered(self) -> None:
+    def test_the_processes_of_the_run_are_remembered(self) -> None:
         self.save.begin()
         self.assertIsNone(self.save.process_id())
-        self.save.started(42)
+        self.assertIsNone(self.save.hold_id())
+        self.save.started(42, 43)
         self.assertEqual(42, self.save.process_id())
+        self.assertEqual(43, self.save.hold_id())
         self.assertTrue(self.save.pending().is_file())
 
     def test_restore_refuses_what_is_not_a_save(self) -> None:
