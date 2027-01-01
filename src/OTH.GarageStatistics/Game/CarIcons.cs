@@ -9,7 +9,7 @@ namespace OTH.GarageStatistics.Game;
 
 /// <summary>
 /// The cars' icons of the game's list, as the side views of the Driving tab: each read once per session, when its car
-/// first shows there; one that failed to be read is tried again the next time. The game's textures cannot be read from the processor, so the icon is copied through a render
+/// first shows there, a failed one included: the card is rebuilt several times a second after a part change. The game's textures cannot be read from the processor, so the icon is copied through a render
 /// texture, in white, which the card tints.
 /// </summary>
 internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
@@ -32,7 +32,8 @@ internal sealed class CarIcons(ManualLogSource log, WarnOnce warnings)
         }
         catch (Exception exception)
         {
-            warnings.Warn($"{car.Id}: its icon could not be read ({exception.GetType().Name}: {exception.Message}); the Driving tab draws a box in its place until it can");
+            warnings.Warn($"{car.Id}: its icon could not be read ({exception.GetType().Name}: {exception.Message}); the Driving tab draws a box in its place until the game restarts");
+            icons[car.Id] = null;
             return null;
         }
     }
