@@ -60,7 +60,7 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
         {
             Pressed(keyboard, TabKey, CardAction.SwitchTab, actions);
             Pressed(keyboard, CompareKey, CardAction.Compare, actions);
-            Pressed(keyboard, CogMarkerKey, CardAction.TogglePin, actions);
+            Pressed(keyboard, CogMarkerKey, CardAction.ToggleMarker, actions);
         }
 
         Gamepad? pad = Gamepad.current;
@@ -71,7 +71,7 @@ internal sealed class CardInput(GarageSettings settings, WarnOnce warnings)
                 actions.Add(CardAction.SwitchTab);
                 break;
             case PadGesture.Hold:
-                actions.Add(CardAction.TogglePin);
+                actions.Add(CardAction.ToggleMarker);
                 break;
         }
 

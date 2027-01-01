@@ -20,15 +20,6 @@ public class CogMarkerTests
     public void ScalesByTheScreenHeightNeverBelowHalf(double screenHeight, double expected) =>
         Assert.Equal(expected, CogMarkerLayout.Unit(screenHeight), 9);
 
-    [Theory]
-    [InlineData(true, true, true, false, true)]
-    [InlineData(true, true, false, false, false)]
-    [InlineData(true, true, false, true, true)]
-    [InlineData(true, false, true, true, false)]
-    [InlineData(false, true, true, true, false)]
-    public void ShowsOverTheLiveCarOnTheDrivingTabOrWhenPinned(bool shown, bool live, bool driving, bool pinned, bool expected) =>
-        Assert.Equal(expected, CogMarkerLayout.Wanted(shown, live, driving ? CardTab.Driving : CardTab.Performance, pinned));
-
     [Fact]
     public void WritesTheHeightAndThePreviewInTheAccentColor()
     {

@@ -11,7 +11,7 @@ public sealed class Plugin : BasePlugin
 {
     public const string Id = "oth.garagestatistics";
     public const string Name = "Garage Statistics";
-    public const string Version = "0.3.0";
+    public const string Version = "0.3.1";
 
     public override void Load()
     {

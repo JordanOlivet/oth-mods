@@ -2,7 +2,7 @@
 # Run it with `uv run tools/game.py run tests/e2e/r6-e10-own-mods.cmd`: game.py puts the settings back.
 # It needs the game in French, the multiplier at 2 and the units metric, their defaults.
 # expect-log: Pebble Multiplier 0.2.0 loaded: pebble gains x2
-# expect-log: Garage Statistics 0.3.0 loaded in game
+# expect-log: Garage Statistics 0.3.1 loaded in game
 # expect-log: Mod Settings 0.2.0 loaded in game
 # expect-log: Multiplier changed: x2 -> x1
 # expect-log: Changed Garage Statistics: Card/Units: Metric -> Imperial

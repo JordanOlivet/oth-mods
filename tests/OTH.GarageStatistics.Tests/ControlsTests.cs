@@ -187,7 +187,7 @@ public class ControlsTests
     public void ResumesWithTheRememberedCarInTheCatalogsSpelling()
     {
         var state = new CardControlState();
-        state.Remember(" DING ", pinned: false);
+        state.Remember(" DING ", markerOn: false);
 
         state.Apply(CardAction.Compare, Cars, null);
 
@@ -200,7 +200,7 @@ public class ControlsTests
     public void DoesNothingOutsideTheCarListWithNoCarToResume(string remembered)
     {
         var state = new CardControlState();
-        state.Remember(remembered, pinned: false);
+        state.Remember(remembered, markerOn: false);
 
         Assert.Equal(CompareStep.None, state.Step(Cars, null));
         Assert.False(state.Apply(CardAction.Compare, Cars, null));
@@ -226,25 +226,38 @@ public class ControlsTests
         var state = new CardControlState();
         state.Apply(CardAction.Compare, Cars, "brick");
 
-        state.Remember("Ding", pinned: false);
+        state.Remember("Ding", markerOn: false);
         Assert.Equal("Ding", state.ActiveCompareId(Cars));
 
-        state.Remember("", pinned: false);
+        state.Remember("", markerOn: false);
         Assert.False(state.Comparing);
     }
 
     [Fact]
-    public void TogglesThePinWithoutRebuildingTheCardAndTakesItBackAtAMenuOpening()
+    public void TogglesTheMarkerWithoutRebuildingTheCardAndTakesItBackAtAMenuOpening()
     {
-        var state = new CardControlState();
+        var state = new CardControlState { LiveCarShown = true };
 
-        Assert.False(state.Apply(CardAction.TogglePin, [], null));
-        Assert.True(state.Pinned);
-        Assert.False(state.Apply(CardAction.TogglePin, [], null));
-        Assert.False(state.Pinned);
+        Assert.False(state.Apply(CardAction.ToggleMarker, [], null));
+        Assert.True(state.MarkerOn);
+        Assert.False(state.Apply(CardAction.ToggleMarker, [], null));
+        Assert.False(state.MarkerOn);
 
-        state.Remember("", pinned: true);
-        Assert.True(state.Pinned);
+        state.Remember("", markerOn: true);
+        Assert.True(state.MarkerOn);
+    }
+
+    [Fact]
+    public void TheMarkerStaysAsItIsWhileTheCardShowsACarThatIsNotTheLiveOne()
+    {
+        var state = new CardControlState { LiveCarShown = false };
+
+        state.Apply(CardAction.ToggleMarker, Cars, "Ding");
+        Assert.False(state.MarkerOn);
+
+        state.Remember("", markerOn: true);
+        state.Apply(CardAction.ToggleMarker, Cars, "Ding");
+        Assert.True(state.MarkerOn);
     }
 
     [Fact]
