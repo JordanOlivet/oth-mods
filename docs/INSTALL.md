@@ -4,7 +4,7 @@ How to install the mods of a release on Over the Hill (Steam), and the other mod
 
 ## With the launcher
 
-The [OTH Launcher](https://github.com/JordanOlivet/oth-launcher/releases/latest) does sections 1 and 2 by itself, on Windows and on the Steam Deck: it finds the game, installs BepInEx and the mods you tick, offers to turn off the mods they replace, and shows the updates later. Download `windows-setup.exe` or `linux.AppImage`, start it with the game closed, and press "Install / update". On the Steam Deck, it also gives the launch option Steam needs. It does not handle the other authors' mods of section 3.
+The [OTH Launcher](https://github.com/JordanOlivet/oth-launcher/releases/latest) does sections 1 and 2 by itself, on Windows and on the Steam Deck: it finds the game, installs BepInEx and the mods you tick, turns off the mods they replace unless you untick that line, and shows the updates later. Download the file ending in `windows-setup.exe` or `linux.AppImage`, start it with the game closed, and press "Install / update". On the Steam Deck, it also gives the launch option Steam needs. Of section 3, it only installs MelonBridge, on the Windows version of the game and if you tick it, not the other authors' mods.
 
 Windows can warn about the installer, which is not signed by a known publisher: "More info", then "Run anyway".
 
@@ -47,6 +47,6 @@ These are other authors' mods, on their pages; we only say which version runs wi
 | Improved Engine Sounds | 0.1.0 | Hansenbansen | [Nexus 131](https://www.nexusmods.com/overthehill/mods/131) |
 | Upgrade Refund | 0.1.1 | NyanCat6666, updating panlat's ([Nexus 123](https://www.nexusmods.com/overthehill/mods/123)) | [Nexus 168](https://www.nexusmods.com/overthehill/mods/168) |
 
-Each one loads without an error on the game of 2026-12-17; none was played since that update.
+Each one loads on the game of 2026-12-22 with BepInEx be.794; none was played since the update of 2026-12-17.
 
-Broken by that update, and to be reworked here: Wet World (two game members it uses are gone). Leave it out for now: with its default settings it keeps the ground dry in the rain, which the game wets by itself (measured on 2026-12-23). Its rework is in [the roadmap](ROADMAP.md).
+Broken by the update of 2026-12-17, and to be reworked here: Wet World (two game members it uses are gone). Leave it out for now: with its default settings it keeps the ground dry in the rain, which the game wets by itself (measured on 2026-12-23). Its rework is in [the roadmap](ROADMAP.md).
