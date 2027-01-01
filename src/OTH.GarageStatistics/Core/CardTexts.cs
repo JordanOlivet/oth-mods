@@ -105,7 +105,7 @@ internal sealed class CardTexts
 
     public string StopComparing => Pick("Stop comparing", "Ne plus comparer");
 
-    public string PinCenterOfGravity => Pick("Pin CoG", "Centre de gravité");
+    public string CenterOfGravityMarker => Pick("CoG marker", "Centre de gravité");
 
     /// <summary>"4x4 part-time", or its short form "4x4 PT" while comparing.</summary>
     public string PartTime(bool shortForm) => shortForm ? Pick("4x4 PT", "4x4 encl.") : Pick("4x4 part-time", "4x4 enclenchable");

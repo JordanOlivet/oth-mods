@@ -64,25 +64,25 @@ internal sealed class GarageSettings(ConfigFile config)
 
     public ConfigEntry<string> KeyCogMarker { get; } = config.Bind(
         "Keys", "KeyCogMarker", DefaultKeyCogMarker, Described(
-            "Pin the center-of-gravity marker on the car (Unity Key name)",
+            "Show or hide the center-of-gravity marker on the car you drive (Unity Key name)",
             new ModSettingTag
             {
                 Name = "Center of gravity marker",
                 NameFr = "Repère du centre de gravité",
-                DescriptionFr = "Garde le repère du centre de gravité affiché sur la voiture.",
+                DescriptionFr = "Affiche ou cache le repère du centre de gravité sur la voiture que vous conduisez.",
                 Kind = "key",
                 Where = ["garage"],
             }));
 
     public ConfigEntry<string> PadTab { get; } = config.Bind(
         "Pad", "PadTab", DefaultPadTab, Described(
-            "Pad button: tap switches the card tab, hold pins the center-of-gravity marker (Unity Gamepad control name)",
+            "Pad button: tap switches the card tab, hold shows or hides the center-of-gravity marker (Unity Gamepad control name)",
             new ModSettingTag
             {
                 Name = "Tab (held: marker)",
                 NameFr = "Onglet (maintenu : repère)",
                 SectionFr = "Manette",
-                DescriptionFr = "Un appui change l'onglet de la fiche ; maintenu, il garde le repère du centre de gravité affiché.",
+                DescriptionFr = "Un appui change l'onglet de la fiche ; maintenu, il affiche ou cache le repère du centre de gravité.",
                 Kind = "button",
                 Where = ["garage"],
             }));
@@ -119,7 +119,7 @@ internal sealed class GarageSettings(ConfigFile config)
 
     public ConfigEntry<bool> CogMarkerPinned { get; } = config.Bind(
         "Remembered", "CogMarkerPinned", false, Described(
-            "Whether the center-of-gravity marker shows on both tabs, written by the mod when the menu closes.",
+            "Whether the center-of-gravity marker shows, written by the mod when the menu closes.",
             new ModSettingTag { Hidden = true }));
 
     private static ConfigDescription Described(string description, ModSettingTag tag) => new(description, null, tag);

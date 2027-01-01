@@ -65,7 +65,7 @@ public class CardTextsTests
         CardModel model = CardModels.Of(CardTestCars.Car, new StatScale(), French, "Test", null, false, null, false) with
         {
             WaterResistant = true,
-            Hints = [new FooterHint("PinCog", new KeyCap("R3"), CardTexts.French.PinCenterOfGravity, Held: true)],
+            Hints = [new FooterHint("CogMarker", new KeyCap("R3"), CardTexts.French.CenterOfGravityMarker, Held: true)],
         };
 
         string[] performance = Texts(model);

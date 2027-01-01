@@ -1,6 +1,6 @@
 # v0.2.0: the hold time of Garage Statistics' pad buttons, changed in the panel over the mechanic menu, applies at once.
 # Run it with `uv run tools/game.py run tests/e2e/v020-hold-time.cmd`: game.py puts the settings back.
-# It needs the game in French, the hold time at its default, 0.5 s, and the marker not pinned. Held 1 s, the right stick pins the
+# It needs the game in French, the hold time at its default, 0.5 s, and the marker off. Held 1 s, the right stick shows the
 # marker before the change, and only switches the tab after it. It reaches play, so the game saves
 # the profile, which game.py puts back (ADR-023).
 # expect-log: Changed Garage Statistics: Pad/HoldSeconds: 0[.,]5 -> 2

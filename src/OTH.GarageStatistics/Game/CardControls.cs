@@ -29,12 +29,13 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
     /// <summary>The catalog id of the car compared with, null when not comparing.</summary>
     public string? CompareId => state.ActiveCompareId(CarIds);
 
-    /// <summary>The center-of-gravity marker shows on both tabs.</summary>
-    public bool Pinned => state.Pinned;
+    public bool MarkerOn => state.MarkerOn;
+
+    public bool LiveCarShown { set => state.LiveCarShown = value; }
 
     private List<string> CarIds => [.. catalog.Cars.Select(car => car.Id)];
 
-    /// <summary>A menu visit starts: the remembered compare car and pin are read again, and the icons looked for again.</summary>
+    /// <summary>A menu visit starts: the remembered compare car and marker are read again, and the icons looked for again.</summary>
     public void Open()
     {
         state.Remember(settings.LastCompareCarId.Value, settings.CogMarkerPinned.Value);
@@ -55,9 +56,9 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
             foreach (CardAction action in actions)
             {
                 changed |= state.Apply(action, carIds, listedCarId);
-                if (action == CardAction.TogglePin)
+                if (action == CardAction.ToggleMarker && state.LiveCarShown)
                 {
-                    log.LogInfo(state.Pinned ? "CoG marker pinned" : "CoG marker unpinned");
+                    log.LogInfo($"CoG marker turned {OnOff(state.MarkerOn)}");
                 }
             }
         }
@@ -71,10 +72,10 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         return changed || deviceChanged;
     }
 
-    /// <summary>The menu closed: the car compared with and the pin are written to the settings when they changed.</summary>
+    /// <summary>The menu closed: the car compared with and the marker are written to the settings when they changed.</summary>
     public void Close()
     {
-        bool changed = state.CompareId != settings.LastCompareCarId.Value || state.Pinned != settings.CogMarkerPinned.Value;
+        bool changed = state.CompareId != settings.LastCompareCarId.Value || state.MarkerOn != settings.CogMarkerPinned.Value;
         string written = changed ? "written to the settings" : "already in the settings";
         if (changed)
         {
@@ -82,7 +83,7 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
             try
             {
                 settings.LastCompareCarId.Value = state.CompareId;
-                settings.CogMarkerPinned.Value = state.Pinned;
+                settings.CogMarkerPinned.Value = state.MarkerOn;
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -90,13 +91,13 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
                 if (!saveFailureLogged)
                 {
                     saveFailureLogged = true;
-                    log.LogWarning($"The settings could not be saved ({exception.Message}); the pinned marker and the compare car will not be remembered");
+                    log.LogWarning($"The settings could not be saved ({exception.Message}); the marker and the compare car will not be remembered");
                 }
             }
         }
 
-        log.LogInfo($"Compare car at the menu's close: '{state.CompareId}', comparison {(state.Comparing ? "on" : "off")}, "
-            + $"CoG marker {(state.Pinned ? "pinned" : "not pinned")}, " + written);
+        log.LogInfo($"Compare car at the menu's close: '{state.CompareId}', comparison {OnOff(state.Comparing)}, "
+            + $"CoG marker {OnOff(state.MarkerOn)}, " + written);
     }
 
     /// <summary>The footer's hints for the device used last (spec 4.10); the compare hint says what a press does now.</summary>
@@ -108,7 +109,11 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         {
             hints.Add(new("SwitchTab", KeyCap(input.TabKey), texts.SwitchTab));
             AddCompare(hints, KeyCap(input.CompareKey), step, texts);
-            hints.Add(new("PinCog", KeyCap(input.CogMarkerKey), texts.PinCenterOfGravity));
+            if (state.LiveCarShown)
+            {
+                hints.Add(new("CogMarker", KeyCap(input.CogMarkerKey), texts.CenterOfGravityMarker));
+            }
+
             return hints;
         }
 
@@ -116,7 +121,11 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
         KeyCap tab = PadCap(input.PadTabControl, playStation);
         KeyCap compare = PadCap(input.PadCompareControl, playStation);
         hints.Add(new("SwitchTab", tab, texts.SwitchTab));
-        hints.Add(new("PinCog", tab, texts.PinCenterOfGravity, Held: true));
+        if (state.LiveCarShown)
+        {
+            hints.Add(new("CogMarker", tab, texts.CenterOfGravityMarker, Held: true));
+        }
+
         AddCompare(hints, compare, step, texts);
         if (step == CompareStep.Pin && state.Comparing)
         {
@@ -143,8 +152,10 @@ internal sealed class CardControls(GarageSettings settings, Catalog catalog, Car
 
     /// <summary>The controls line of the load (spec 8.1).</summary>
     public string Describe() =>
-        $"Card controls - keyboard: tab {input.TabKey}, compare {input.CompareKey}, pin CoG {input.CogMarkerKey}; "
-        + $"pad: {input.PadTabControl} tap = switch tab, hold = pin CoG; {input.PadCompareControl} tap = compare, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
+        $"Card controls - keyboard: tab {input.TabKey}, compare {input.CompareKey}, CoG marker {input.CogMarkerKey}; "
+        + $"pad: {input.PadTabControl} tap = switch tab, hold = CoG marker; {input.PadCompareControl} tap = compare, hold ({input.HoldSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} s) = compare off";
+
+    private static string OnOff(bool on) => on ? "on" : "off";
 
     private static KeyCap KeyCap(Key key) =>
         new(ControlNames.KeyCap(key.ToString(), Keyboard.current?[key].displayName));

@@ -51,3 +51,10 @@ key V
 wait until 5 ui.OTH.GarageStatistics.Card/Content/Driving.Heading.Tip.text TIP-OVER ANGLES (STATIC)
 wait seconds 1
 screenshot r17-english-driving
+# The live car has one more hint.
+key E
+wait seconds 2
+key E
+wait until 5 ui.OTH.GarageStatistics.Card/Content/Footer.CogMarker.Label.text CoG marker
+wait seconds 1
+screenshot r17-english-live

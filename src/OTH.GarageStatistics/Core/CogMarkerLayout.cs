@@ -62,10 +62,6 @@ internal static class CogMarkerLayout
     private const double ScreenMargin = 4;
     private const double MinDepth = 0.01;
 
-    /// <summary>The marker shows over the live car on the Driving tab, or on either tab once pinned.</summary>
-    public static bool Wanted(bool cardShown, bool showsLiveCar, CardTab tab, bool pinned) =>
-        cardShown && showsLiveCar && (tab == CardTab.Driving || pinned);
-
     public static double Unit(double screenHeight) => Math.Max(MinUnit, screenHeight / ReferenceHeight);
 
     /// <summary>"Center of gravity · 52 cm", with " → 58 cm" in the accent color while a part moves it.</summary>

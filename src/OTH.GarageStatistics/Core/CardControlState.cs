@@ -13,7 +13,7 @@ internal enum CardAction
     Compare,
 
     CompareOff,
-    TogglePin,
+    ToggleMarker,
 }
 
 /// <summary>What the compare key does now, which the footer's hint says before it is pressed.</summary>
@@ -34,8 +34,8 @@ internal enum CompareStep
 /// <summary>
 /// The card's tab and its comparison, kept for the game session (spec 4.11, F12). The compared car is pinned from the
 /// menu's car list; on the menu's other pages the comparison is turned off, and on again with the same car. The
-/// comparison starts off, with the last compared car remembered. The center-of-gravity marker's
-/// pin is taken from the settings at each menu opening (spec 5).
+/// comparison starts off, with the last compared car remembered. Whether the center-of-gravity marker is on is taken from
+/// the settings at each menu opening (spec 5).
 /// </summary>
 internal sealed class CardControlState
 {
@@ -46,15 +46,18 @@ internal sealed class CardControlState
     /// <summary>The car compared with, or last compared with: a catalog id, "" for none.</summary>
     public string CompareId { get; private set; } = "";
 
-    /// <summary>The center-of-gravity marker shows on either tab (spec 4.12).</summary>
-    public bool Pinned { get; private set; }
+    /// <summary>The player asked for the center-of-gravity marker, on both tabs.</summary>
+    public bool MarkerOn { get; private set; }
+
+    /// <summary>The card shows the car being driven, the only one the marker can be drawn over: for another one its control does nothing, and has no hint.</summary>
+    public bool LiveCarShown { get; set; }
 
     /// <summary>
-    /// Takes the remembered compare car and pin at a menu opening; an empty compare car also turns the comparison off.
+    /// Takes the remembered compare car and marker at a menu opening; an empty compare car also turns the comparison off.
     /// </summary>
-    public void Remember(string? compareId, bool pinned)
+    public void Remember(string? compareId, bool markerOn)
     {
-        Pinned = pinned;
+        MarkerOn = markerOn;
         CompareId = compareId?.Trim() ?? "";
         if (CompareId.Length == 0)
         {
@@ -87,7 +90,7 @@ internal sealed class CardControlState
 
     /// <summary>
     /// Applies an action over the catalog's car ids, with <paramref name="listedCarId"/> as in <see cref="Step"/>; true
-    /// when the card has to change. The marker's pin changes the marker only, which reads it each frame.
+    /// when the card has to change. The marker's control changes the marker only, which reads it each frame.
     /// </summary>
     public bool Apply(CardAction action, IReadOnlyList<string> carIds, string? listedCarId)
     {
@@ -106,8 +109,8 @@ internal sealed class CardControlState
                     CompareStep.Stop => TurnOff(),
                     _ => false,
                 };
-            case CardAction.TogglePin:
-                Pinned = !Pinned;
+            case CardAction.ToggleMarker:
+                MarkerOn ^= LiveCarShown;
                 return false;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, "unknown card action");

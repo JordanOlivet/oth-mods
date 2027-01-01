@@ -6,7 +6,7 @@
 # upgrades, where C stops the comparison and starts it again with the same car. V switches the tab. Closing the menu writes the
 # car to the settings. No key here writes to the save.
 # Evidence: the replies, the captures in BepInEx/codriver/shots/, and these log lines.
-# expect-log: Card controls - keyboard: tab V, compare C, pin CoG B
+# expect-log: Card controls - keyboard: tab V, compare C, CoG marker B
 # expect-log: Card shows .+ compared with .+ PI \d+ [DCBAS]
 # expect-log: Card shows .+, the compared car
 # expect-log: Card shows .+ live via .+ compared with .+
