@@ -12,7 +12,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [~] R-30 A launcher, in Rust with Tauri, that installs and updates our mods in the game folder, on Windows, Linux and the Steam Deck: it shows the installed and the latest version of each mod released here and of MelonBridge, and offers the updates; no third-party mod
   - [x] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton (journal 2027-01-01-r30-steam-deck-trial)
   - [x] R-30.5 BepInEx be.794 on Windows, with all our mods and MelonBridge: it runs them as be.788 does, so one build for every system (ADR-027, journal 2027-01-01-r30-5-bepinex-794-windows)
-  - [ ] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL
+  - [x] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL, and the tested BepInEx build; MelonBridge's releases carry their own (ADR-028, `tools/ReleaseManifest`); the first one is published with v0.3.0
   - [ ] R-30.3 The launcher: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods
   - [ ] R-30.6 The launcher sees a newer BepInEx, offers to install it, and can go back to the build installed just before
   - [ ] R-30.4 The launcher updates itself

@@ -11,5 +11,7 @@
   <Project Path="tests/OTH.ModSettings.Tests/OTH.ModSettings.Tests.csproj" />
   <Project Path="tests/OTH.PebbleMultiplier.Tests/OTH.PebbleMultiplier.Tests.csproj" />
   <Project Path="tests/OTH.PerformanceTuning.Tests/OTH.PerformanceTuning.Tests.csproj" />
+  <Project Path="tests/ReleaseManifest.Tests/ReleaseManifest.Tests.csproj" />
   <Project Path="tools/MissingMembers/MissingMembers.csproj" />
+  <Project Path="tools/ReleaseManifest/ReleaseManifest.csproj" />
 </Solution>
