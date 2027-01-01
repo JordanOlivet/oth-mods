@@ -23,6 +23,11 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
 - [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
 - [ ] R-29 CI and the check no longer fail when a package source is down, as `nuget.samboy.dev` was on 2026-12-31: a cache of the NuGet packages, for one
+- [ ] R-30 A launcher, in Rust with Tauri, that installs and updates our mods in the game folder, on Windows, Linux and the Steam Deck: it shows the installed and the latest version of each mod released here and of MelonBridge, and offers the updates; no third-party mod
+  - [ ] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton
+  - [ ] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL
+  - [ ] R-30.3 The launcher: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods
+  - [ ] R-30.4 The launcher updates itself
 
 ## Dropped
 
