@@ -1,5 +1,7 @@
 """Unit tests of how long tools/steam_hold.py keeps Steam waiting, with the clock and Steam made up. Windows only, as the tool."""
+import io
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -75,6 +77,35 @@ class SteamHoldTest(unittest.TestCase):
         script.write_text(f"import subprocess, sys\nsubprocess.run([sys.executable, '-c', {ask!r}])\n", encoding="utf-8")
         with mock.patch.object(steam_hold, "__file__", str(script)), self.assertRaisesRegex(OSError, "console window 0"):
             steam_hold.start(self.marker, self.marker, "game.exe", {})
+
+    def test_the_process_that_holds_is_named(self) -> None:
+        script = self.marker.with_name("hold.py")
+        script.write_text("print('a word of Steam')\nprint('holding 42')\n", encoding="utf-8")
+        # The process starts in its marker's folder, and may outlive this test: not in the one the test removes.
+        elsewhere = Path(tempfile.gettempdir()) / "no-run.txt"
+        with mock.patch.object(steam_hold, "__file__", str(script)):
+            self.assertEqual(42, steam_hold.start(self.marker, elsewhere, "game.exe", {}))
+
+    def test_the_hold_says_its_own_number(self) -> None:
+        library = mock.Mock()
+        library.SteamAPI_InitFlat.return_value = 0
+        console = io.TextIOWrapper(io.BytesIO(), encoding="utf-8")
+        with (mock.patch.object(steam_hold.ctypes, "CDLL", return_value=library), mock.patch.object(steam_hold, "follow"),
+              mock.patch.object(sys, "argv", ["steam_hold.py", "steam.dll", str(self.marker), "game.exe"]),
+              mock.patch.object(sys, "stdout", console)):
+            self.assertEqual(0, steam_hold.main())
+        self.assertEqual(f"holding {os.getpid()}", console.buffer.getvalue().decode().strip())
+
+    def test_a_hold_is_seen_until_its_process_ends(self) -> None:
+        with subprocess.Popen([sys.executable, "-c", "input()"], stdin=subprocess.PIPE) as process:
+            self.assertTrue(steam_hold.holds(process.pid))
+            process.kill()
+            process.wait()
+            self.assertFalse(steam_hold.holds(process.pid))
+
+    def test_a_number_given_to_another_program_is_no_hold(self) -> None:
+        with mock.patch.object(steam_hold.game_desktop, "image_of", lambda _: "notepad.exe"):
+            self.assertFalse(steam_hold.holds(42))
 
     def test_a_library_that_cannot_be_loaded_is_said(self) -> None:
         with self.assertRaisesRegex(OSError, "Steam was not told"):

@@ -145,12 +145,21 @@ class SaveBackups:
         """The backup of a run whose save was not put back yet."""
         if not self.pending_file.is_file():
             return None
-        return self.folder / self.pending_file.read_text(encoding="utf-8").splitlines()[0]
+        return self.folder / self.pending_lines()[0]
+
+    def pending_lines(self) -> list[str]:
+        """The pending run's backup, then, once the game started, its process and the one that holds Steam."""
+        return self.pending_file.read_text(encoding="utf-8").splitlines()
 
     def process_id(self) -> int | None:
         """The process of the pending run's game, None when it was cut before the game started."""
-        lines = self.pending_file.read_text(encoding="utf-8").splitlines()
+        lines = self.pending_lines()
         return int(lines[1]) if len(lines) > 1 else None
+
+    def hold_id(self) -> int | None:
+        """The process that holds Steam for the pending run, None when the run does not name it."""
+        lines = self.pending_lines()
+        return int(lines[2]) if len(lines) > 2 else None
 
     def begin(self) -> None:
         """Before the game starts: from here on, the save is the run's until `end`."""
@@ -163,9 +172,9 @@ class SaveBackups:
         flush_to_disk(part)
         part.rename(self.pending_file)
 
-    def started(self, process_id: int) -> None:
+    def started(self, process_id: int, hold_id: int) -> None:
         with self.pending_file.open("a", encoding="utf-8") as file:
-            file.write(f"{process_id}\n")
+            file.write(f"{process_id}\n{hold_id}\n")
 
     def end(self) -> None:
         """Once the game closed: the save is put back as it was at `begin`, and what the run left is put aside."""

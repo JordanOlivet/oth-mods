@@ -27,8 +27,8 @@ SHORTEST_HOLD_SECONDS = 3
 WITHOUT_GAME_SECONDS = 60
 
 
-def start(library: Path, marker: Path, image: str, environment: dict[str, str]) -> None:
-    """Returns once Steam follows the new process, which outlives this one: `launch` and `stop` are two of them.
+def start(library: Path, marker: Path, image: str, environment: dict[str, str]) -> int:
+    """Returns the new process once Steam follows it; it outlives this one: `launch` and `stop` are two of them.
     It ends when `marker`, the file of the pending run, is gone; at once, or nearly, when no run is pending."""
     process = subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), str(library), str(marker), image],
@@ -44,8 +44,10 @@ def start(library: Path, marker: Path, image: str, environment: dict[str, str]) 
     said = []
     try:
         for line in process.stdout:
-            if line.strip() == HOLDING:
-                return
+            word, _, process_id = line.strip().partition(" ")
+            if word == HOLDING:
+                # Its own number, not Popen's: a virtual environment's python.exe starts the real one.
+                return int(process_id)
             said.append(line.strip())
     finally:
         deadline.cancel()
@@ -86,6 +88,12 @@ def runs(process_id: int, image: str) -> bool:
     return game_desktop.image_of(process_id).lower() == image.lower()
 
 
+def holds(process_id: int) -> bool:
+    """Whether that process, one `start` returned, still holds Steam. Wrong when it ended and Windows gave its number to
+    another Python: rare, and only a warning is missed."""
+    return game_desktop.image_of(process_id).lower().startswith("python")
+
+
 def main() -> int:
     library, marker, image = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
     sys.stdout.reconfigure(encoding="utf-8")
@@ -99,7 +107,7 @@ def main() -> int:
     if code != 0:
         print(f"SteamAPI_InitFlat answered {code}: {reason.value.decode(errors='replace')}", flush=True)
         return 1
-    print(HOLDING, flush=True)
+    print(HOLDING, os.getpid(), flush=True)
     follow(marker, lambda: pending_game(marker), lambda process_id: runs(process_id, image))
     steam.SteamAPI_Shutdown()
     return 0

@@ -15,6 +15,7 @@ if sys.platform == "win32":
     from save_backup import SaveBackups
 
 GAME_PROCESS = 42
+HOLD_PROCESS = 43
 
 
 @unittest.skipUnless(sys.platform == "win32", "game.py starts a Windows game")
@@ -28,7 +29,8 @@ class PutSaveBackTest(unittest.TestCase):
         self.profile.write_text("before", encoding="utf-8")
         self.saves = SaveBackups(base / "save", base / "backups", None)
         self.processes: list[int] = []
-        redirection = contextlib.redirect_stdout(io.StringIO())
+        self.printed = io.StringIO()
+        redirection = contextlib.redirect_stdout(self.printed)
         redirection.__enter__()
         self.addCleanup(redirection.__exit__, None, None, None)
         for name, value in {
@@ -41,15 +43,20 @@ class PutSaveBackTest(unittest.TestCase):
             patch = mock.patch.object(game, name, value)
             patch.start()
             self.addCleanup(patch.stop)
+        self.hold_lasts = True
+        patch = mock.patch.object(game.steam_hold, "holds", lambda process: self.hold_lasts and process == HOLD_PROCESS)
+        patch.start()
+        self.addCleanup(patch.stop)
         self.close_code = 0
         # For each hold: whether a run was pending, and the save.
         self.holds: list[tuple[bool, str]] = []
         self.steam_answers = True
 
-    def hold_steam(self) -> None:
+    def hold_steam(self) -> int:
         if not self.steam_answers:
             raise OSError("no Steam")
         self.holds.append((self.saves.pending() is not None, self.saved()))
+        return HOLD_PROCESS
 
     def close(self) -> int:
         self.processes = []
@@ -57,7 +64,7 @@ class PutSaveBackTest(unittest.TestCase):
 
     def launch(self, process: int = GAME_PROCESS) -> None:
         self.saves.begin()
-        self.saves.started(GAME_PROCESS)
+        self.saves.started(GAME_PROCESS, HOLD_PROCESS)
         self.processes = [process]
         self.profile.write_text("after", encoding="utf-8")
 
@@ -73,6 +80,26 @@ class PutSaveBackTest(unittest.TestCase):
         self.launch()
         game.stop()
         self.assertEqual([(True, "after")], self.holds)
+
+    def test_a_hold_that_ended_during_the_run_is_said(self) -> None:
+        self.launch()
+        self.hold_lasts = False
+        self.assertEqual(0, game.stop())
+        self.assertIn(f"WARNING: the process that held Steam ({HOLD_PROCESS}) ended during the run", self.printed.getvalue())
+        self.assertEqual([(True, "after")], self.holds)
+        self.assertEqual("before", self.saved())
+
+    def test_a_hold_that_lasted_is_not_warned_about(self) -> None:
+        self.launch()
+        game.stop()
+        self.assertNotIn("WARNING", self.printed.getvalue())
+
+    def test_a_run_begun_before_the_hold_was_noted_is_put_back(self) -> None:
+        self.launch()
+        self.saves.pending_file.write_text(f"{self.saves.pending().name}\n{GAME_PROCESS}\n", encoding="utf-8")
+        self.assertEqual(0, game.stop())
+        self.assertNotIn("WARNING", self.printed.getvalue())
+        self.assertEqual("before", self.saved())
 
     def test_the_save_is_put_back_when_interrupted_at_the_hold(self) -> None:
         self.launch()
@@ -102,30 +129,37 @@ class PutSaveBackTest(unittest.TestCase):
             self.assertEqual(0, game.act(arguments))
             self.assertEqual([(False, expected)], self.holds)
 
-    def start_the_game(self) -> tuple[int, list[str]]:
-        """Runs game.start up to the game's process, made to fail; returns its code and the steps it took."""
+    def start_the_game(self, started: mock.Mock | None = None) -> tuple[int, list[str]]:
+        """Runs game.start, whose game's process fails to start unless one is given; returns its code and its steps."""
         steps: list[str] = []
 
-        def hold() -> None:
+        def hold() -> int:
             self.assertIsNotNone(self.saves.pending())
             steps.append("hold")
-            self.hold_steam()
+            return self.hold_steam()
 
-        def start(*_: object) -> None:
+        def start(*_: object) -> mock.Mock:
             steps.append("game")
-            raise OSError("no game")
+            if started is None:
+                raise OSError("no game")
+            return started
 
         folder = self.profile.parents[3] / "game"
         plugin = folder / "BepInEx" / "plugins" / "OTH.CoDriver.dll"
         plugin.parent.mkdir(parents=True)
         plugin.touch()
         with (mock.patch.object(game, "hold_steam", hold), mock.patch.object(game.game_desktop, "start", start),
-              mock.patch.object(game, "game_folder", lambda: folder), mock.patch.object(game, "process_runs", lambda _: True)):
+              mock.patch.object(game, "game_folder", lambda: folder), mock.patch.object(game, "process_runs", lambda _: True),
+              mock.patch.object(game.codriver, "run", return_value=0)):
             code, _ = game.start()
         return code, steps
 
     def test_steam_is_held_before_the_game_starts(self) -> None:
         self.assertEqual((2, ["hold", "game"]), self.start_the_game())
+
+    def test_the_pending_run_names_its_game_and_its_hold(self) -> None:
+        self.assertEqual((0, ["hold", "game"]), self.start_the_game(mock.Mock(process_id=GAME_PROCESS)))
+        self.assertEqual((GAME_PROCESS, HOLD_PROCESS), (self.saves.process_id(), self.saves.hold_id()))
 
     def test_no_game_starts_when_steam_is_not_held(self) -> None:
         self.steam_answers = False
