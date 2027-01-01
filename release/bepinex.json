@@ -1,0 +1,13 @@
+{
+  "version": "6.0.0-be.794",
+  "windows": {
+    "url": "https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.794%2B54792c7.zip",
+    "sha256": "0db23e255f957d8c8e1eb5fa4c3a02487b14b9440eb2864abf30e9ec76ca1f60",
+    "size": 40460870
+  },
+  "linux": {
+    "url": "https://builds.bepinex.dev/projects/bepinex_be/794/BepInEx-Unity.IL2CPP-linux-x64-6.0.0-be.794%2B54792c7.zip",
+    "sha256": "c6ad2a5e26135a683cb80d277ff0e0087784add040c86f27779031211dcb7f7a",
+    "size": 39257723
+  }
+}

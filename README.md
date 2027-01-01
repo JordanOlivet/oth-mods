@@ -90,6 +90,16 @@ dotnet run --project tools/MissingMembers -c Release -- "C:/Program Files (x86)/
 
 Lists, for every DLL of `BepInEx/plugins` and `Mods` (not the `*_disabled` ones), the game types and members it uses that the installed game no longer has, where the mod uses them, and the methods of the same name the game has now. It reads the game from `BepInEx/interop`, which BepInEx regenerates at the first launch after an update: launch the game once first. The report header gives that folder's date. Patches that name their target in a `[HarmonyPatch]` attribute or with a constant string (`AccessTools.Method(typeof(X), "Name")`) are checked too; a reflection call whose target is built at run time is listed as "not checked". Exit code 1 when something is missing.
 
+## Prepare a release
+
+```sh
+dotnet run --project tools/ReleaseManifest -c Release -- JordanOlivet/oth-mods v0.3.0 <folder> release/bepinex.json
+```
+
+Writes `manifest.json` in the folder that holds the files to publish, every mod of the set and nothing else; publish it with them. It gives each mod's version, file, SHA-256 and size, and the BepInEx build they were tested on (`docs/adr/028-release-manifest.md`). A mod that did not change is published as the same file as in the release before. The tool downloads both BepInEx zips to check their address and SHA-256, which can take minutes. It also compares the set with the latest published release. Exit code 1 and no file when something is wrong: a mod left out, a DLL built again under a version already published, a plugin version that is not the DLL's file version.
+
+Another repository's release takes its own name and tag, and `none` for the BepInEx build: `JordanOlivet/MelonBridge v0.1.0 <folder> none`.
+
 ## Build
 
 ```sh

@@ -18,7 +18,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [006](006-live-configuration.md) | OTH.PebbleMultiplier: apply a change of the multiplier while the game runs, by watching the configuration file | 2026-12-04 | active, amended by 007 |
 | [007](007-oth-mod-manager-menu.md) | OTH.PebbleMultiplier: offer the multiplier in OTH Mod Manager's menu, compiled against a stub of its API | 2026-12-04 | superseded by 022 |
 | [008](008-missing-members-tool.md) | Find what a game update broke with a C# tool reading the mods' metadata with Mono.Cecil | 2026-12-19 | active |
-| [009](009-one-release-per-rework.md) | No pack: one GitHub release per rework, with the DLLs built here and an install note linking the third-party mods still used | 2026-12-19 | active |
+| [009](009-one-release-per-rework.md) | No pack: one GitHub release per rework, with the DLLs built here and an install note linking the third-party mods still used | 2026-12-19 | active, amended by 028 |
 | [010](010-clean-room-rework.md) | Rework a third-party mod in a clean room: a reading agent writes a spec from its code, a session that never saw the code implements it | 2026-12-19 | active, amended by 018 |
 | [011](011-test-mod-file-channel.md) | A test mod of our own drives the game from command files, as Rehearsal does | 2026-12-19 | active, amended by 013 and 016 |
 | [012](012-compile-against-the-game-interop.md) | Compile a mod's game layer against the installed game's interop assemblies, and leave it out where they are absent | 2026-12-19 | active |
@@ -37,3 +37,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [025](025-steam-is-held-until-the-save-is-back.md) | Steam is held until the save is put back after a run, so its cloud never gets the run's save | 2026-12-23 | active |
 | [026](026-favorites-in-the-menus-own-file.md) | OTH.ModSettings: the favorites are one hidden entry of the menu's own configuration file, each as mod/section/key | 2026-12-23 | active |
 | [027](027-bepinex-be-794-everywhere.md) | BepInEx be.794 on every system, and the mods are built against it | 2027-01-01 | active |
+| [028](028-release-manifest.md) | A manifest.json in each release, one per repository, that the launcher reads: each mod's version, file and SHA-256, and the tested BepInEx build | 2027-01-01 | active |
