@@ -27,6 +27,7 @@ Steam Deck, SteamOS 3.9.10, game build 27598189 (the same as on the PC), main me
 
 - The version installed shows in the game folder: `over the hill.x86_64` is native, `over the hill.exe` is Windows, so Proton on Linux. Steam replaces the game's files when the player changes it, and leaves BepInEx's: the two BepInEx zips share `BepInEx/` and `dotnet/` with different files, so one has to be taken out before the other goes in.
 - A Steam launch option is needed on Linux: `./run_bepinex.sh %command%` for native, `WINEDLLOVERRIDES="winhttp=n,b" %command%` for Proton. Typed by hand, it was wrong once (`WINDLLOVERRIDES`), and BepInEx would then not load, with no message.
+- Both Steam settings can be set by a program, done once on the Deck: the Proton choice is the game's block under `CompatToolMapping` in Steam's `config/config.vdf`, the launch option is in `userdata/<account>/config/localconfig.vdf`. Steam has to be stopped while they are written, since it writes them again when it closes. In SteamOS's game mode, systemd starts `steam-launcher.service` again at once: it was masked for the time of the edit (`systemctl --user mask --runtime`), then started. Steam kept both settings and downloaded the other version by itself.
 - `run_bepinex.sh` must be executable; be.788's zip did not mark it so when extracted on the Deck, later builds do (BepInEx #1420).
 - The save moves with the version: `~/.config/unity3d/Funselektor/` for native, the Proton prefix otherwise. Steam moved it by itself. The game rewrites the save at the main menu, with or without BepInEx.
 
