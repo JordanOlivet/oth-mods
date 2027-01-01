@@ -10,7 +10,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified"; journal 2027-01-01-r27-hold-ended)
 - [x] R-28 `tools/codriver.py` and `tools/game.py`: a command nobody took is withdrawn at the timeout, and the mods get their names back even when putting their settings back fails (found by R-19's review; journal 2026-12-31-r28-tool-leftovers)
 - [~] R-30 A launcher, in Rust with Tauri, that installs and updates our mods in the game folder, on Windows, Linux and the Steam Deck: it shows the installed and the latest version of each mod released here and of MelonBridge, and offers the updates; no third-party mod
-  - [~] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton
+  - [x] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton (journal 2027-01-01-r30-steam-deck-trial)
   - [ ] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL
   - [ ] R-30.3 The launcher: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods
   - [ ] R-30.4 The launcher updates itself
