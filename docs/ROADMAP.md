@@ -8,7 +8,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
 - [ ] R-22 OTH.ModSettings: share settings between the two players (R-6's design)
 - [x] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11; journal 2026-12-31-r19-tool-tests)
-- [~] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified")
+- [x] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified"; journal 2027-01-01-r27-hold-ended)
 - [x] R-28 `tools/codriver.py` and `tools/game.py`: a command nobody took is withdrawn at the timeout, and the mods get their names back even when putting their settings back fails (found by R-19's review; journal 2026-12-31-r28-tool-leftovers)
 
 ## v0.4.0
