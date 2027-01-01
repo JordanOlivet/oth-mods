@@ -116,29 +116,9 @@ wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 screenshot v020-english-12
 ui OTH.ModSettings/Content/Settings
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Fixes
+wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Tuning
 screenshot v020-english-13
 ui OTH.ModSettings/Content/Settings
-key Enter
-wait seconds 0.3
-pad dpadDown 5
-wait seconds 0.3
-screenshot v020-english-13-end
-ui OTH.ModSettings/Content/Settings
-key Escape
-wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Wet World
-screenshot v020-english-15
-ui OTH.ModSettings/Content/Settings
-key Enter
-wait seconds 0.3
-pad dpadDown 5
-wait seconds 0.3
-screenshot v020-english-15-end
-ui OTH.ModSettings/Content/Settings
-key Escape
-wait seconds 0.3
 key F9
 wait until 3 ui.OTH.ModSettings.active false
 wait seconds 0.5

@@ -52,36 +52,6 @@ ui OTH.ModSettings/Content/Settings
 ui OTH.ModSettings/Content/Description
 key Escape
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Fixes
-key Enter
-wait seconds 0.3
-pad dpadDown 5
-wait until 2 ui.OTH.ModSettings/Content/Description/Name.text + Avancé (1)
-key Enter
-wait seconds 0.3
-pad dpadDown 1
-wait until 2 ui.OTH.ModSettings/Content/Description/Name.text Terrain TessOnce (expérimental)
-screenshot v020-advanced-13
-ui OTH.ModSettings/Content/Settings
-ui OTH.ModSettings/Content/Description
-key Escape
-wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
-wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Wet World
-key Enter
-wait seconds 0.3
-pad dpadDown 5
-wait until 2 ui.OTH.ModSettings/Content/Description/Name.text + Avancé (1)
-key Enter
-wait seconds 0.3
-pad dpadDown 1
-wait until 2 ui.OTH.ModSettings/Content/Description/Name.text Journal détaillé
-screenshot v020-advanced-15
-ui OTH.ModSettings/Content/Settings
-ui OTH.ModSettings/Content/Description
-key Escape
-wait seconds 0.3
 key F9
 wait until 3 ui.OTH.ModSettings.active false
 wait seconds 0.5
