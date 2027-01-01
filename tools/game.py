@@ -186,17 +186,24 @@ def backup_settings() -> Path:
 
 
 def restore_settings(source: Path) -> None:
-    """Puts back the files the backup holds whose content changed. A file made since then stays."""
+    """Puts back the files the backup holds whose content changed. A file made since then stays. One that cannot be
+    put back does not keep the others from it: the error comes at the end and names them all."""
     restored = []
+    failed = []
     with zipfile.ZipFile(source) as archive:
         for name in archive.namelist():
             path = game_folder() / name
             before = archive.read(name)
-            if not path.is_file() or path.read_bytes() != before:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(before)
-                restored.append(name)
+            try:
+                if not path.is_file() or path.read_bytes() != before:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(before)
+                    restored.append(name)
+            except OSError as error:
+                failed.append(f"{name} ({error.strerror})")
     print(f"game: mods' settings put back: {', '.join(restored) or 'none had changed'}")
+    if failed:
+        raise OSError(f"mods' settings not put back: {', '.join(failed)}; they are in {source}")
 
 
 def mod_files() -> set[Path]:

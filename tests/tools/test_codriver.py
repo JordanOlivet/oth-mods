@@ -181,6 +181,48 @@ class RunTest(CodriverTest):
         self.assertIn(f"{SENT} not taken after 2 s", printed)
         self.assertEqual([], list(self.inbox.iterdir()))
 
+    def withdraw_with(self, meanwhile: Callable[[], object], **options: object) -> tuple[int, str]:
+        """Runs one command nobody takes, with `meanwhile` played each time codriver is about to withdraw its file."""
+        unlink = Path.unlink
+
+        def watched(path: Path, *arguments: object, **named: object) -> None:
+            meanwhile()
+            unlink(path, *arguments, **named)
+
+        with mock.patch.object(Path, "unlink", watched):
+            return self.run_with(["state"], **options)
+
+    def test_a_file_taken_as_it_is_withdrawn_is_waited_for(self) -> None:
+        def take_and_answer() -> None:
+            if (self.inbox / SENT).exists():
+                os.remove(self.inbox / SENT)
+                self.append(line_of())
+
+        code, _ = self.withdraw_with(take_and_answer, take_deadline=3)
+        self.assertEqual(0, code)
+
+    def test_a_file_the_game_holds_open_is_withdrawn_at_the_next_poll(self) -> None:
+        held = [PermissionError("held open")]
+
+        def hold_once() -> None:
+            if held:
+                raise held.pop()
+
+        code, printed = self.withdraw_with(hold_once, take_deadline=3)
+        self.assertEqual(2, code)
+        self.assertIn(f"{SENT} not taken after 3 s", printed)
+        self.assertEqual([], list(self.inbox.iterdir()))
+
+    def test_a_file_that_cannot_be_withdrawn_is_named(self) -> None:
+        code, printed = self.withdraw_with(mock.Mock(side_effect=PermissionError("held open")), timeout=5, take_deadline=3)
+        self.assertEqual(1, code)
+        self.assertIn(f"WARNING: {self.inbox / SENT} could not be withdrawn", printed)
+
+    def test_an_interruption_withdraws_the_file(self) -> None:
+        with self.assertRaises(KeyboardInterrupt):
+            self.run_with(["state"], mock.Mock(side_effect=KeyboardInterrupt))
+        self.assertEqual([], list(self.inbox.iterdir()))
+
     def test_a_file_taken_has_the_whole_timeout(self) -> None:
         code, printed = self.run_with(["state", "wait seconds 60"], self.take, lambda: self.append(line_of()), timeout=8, take_deadline=3)
         self.assertEqual(1, code)

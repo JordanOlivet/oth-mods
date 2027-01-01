@@ -63,6 +63,15 @@ def replies(outbox: Path, start: int, file_name: str):
         yield None
 
 
+def withdraw(sent: Path) -> bool:
+    """Takes the file out of the inbox. False when the game took it first, or holds it open to read it."""
+    try:
+        sent.unlink()
+    except (FileNotFoundError, PermissionError):
+        return False
+    return True
+
+
 def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = TAKE_DEADLINE_SECONDS,
         alive: Callable[[], bool] | None = None) -> int:
     """Sends the lines and prints their replies. `alive` says whether the game's process still runs, when the
@@ -79,30 +88,32 @@ def run(folder: Path, lines: list[str], timeout: float, take_deadline: float = T
     take_seconds = min(take_deadline, timeout)
     began = time.monotonic()
     answered = failed = skipped = 0
-    for reply in replies(outbox, start, sent.name):
-        if reply is None:
-            elapsed = time.monotonic() - began
-            if answered == 0 and sent.exists() and elapsed > take_seconds:
-                sent.unlink(missing_ok=True)
-                print(f"codriver: {sent.name} not taken after {take_seconds:g} s: is the game running with OTH.CoDriver?")
-                return 2
-            if elapsed > timeout:
-                print(f"codriver: timed out after {timeout:g} s, {answered} of {expected} replies")
-                return 1
-            if alive is not None and not alive():
-                sent.unlink(missing_ok=True)
-                print(f"codriver: the game's process ended, {answered} of {expected} replies")
-                return 2
-            time.sleep(POLL_SECONDS)
-            continue
-        print(json.dumps(reply, ensure_ascii=False))
-        answered += 1
-        if reply.get("skipped"):
-            skipped += 1
-        elif not reply.get("ok"):
-            failed += 1
-        if answered == expected:
-            break
+    try:
+        for reply in replies(outbox, start, sent.name):
+            if reply is None:
+                elapsed = time.monotonic() - began
+                if answered == 0 and elapsed > take_seconds and withdraw(sent):
+                    print(f"codriver: {sent.name} not taken after {take_seconds:g} s: is the game running with OTH.CoDriver?")
+                    return 2
+                if elapsed > timeout:
+                    print(f"codriver: timed out after {timeout:g} s, {answered} of {expected} replies")
+                    return 1
+                if alive is not None and not alive():
+                    print(f"codriver: the game's process ended, {answered} of {expected} replies")
+                    return 2
+                time.sleep(POLL_SECONDS)
+                continue
+            print(json.dumps(reply, ensure_ascii=False))
+            answered += 1
+            if reply.get("skipped"):
+                skipped += 1
+            elif not reply.get("ok"):
+                failed += 1
+            if answered == expected:
+                break
+    finally:
+        if not withdraw(sent) and sent.exists():
+            print(f"codriver: WARNING: {sent} could not be withdrawn: the next game would run it")
     print(f"codriver: {answered} replies, {failed} failed, {skipped} not run")
     return 1 if failed or skipped else 0
 
