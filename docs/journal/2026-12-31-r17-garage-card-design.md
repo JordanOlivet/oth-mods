@@ -66,9 +66,9 @@ All four uses of the card count: choosing an upgrade, choosing a car, comparing 
 
 ### In the game
 
-On the build of commit 80da6a7, before the review's fixes: `r17-english`, `e10-marker`, `e10a-pad`, `r17-live-compared`, `e6-card`, `e7-parts`, `e8-compare`, `e9-driving` and `v020-hold-time` pass. The other three stopped there: the user needed the machine.
+On the build of commit ca65498, before the review's fixes: `r17-english`, `e10-marker`, `e10a-pad`, `r17-live-compared`, `e6-card`, `e7-parts`, `e8-compare`, `e9-driving` and `v020-hold-time` pass. The other three stopped there: the user needed the machine.
 
-On the version after the review (1a7b029), the same day: `e8-compare`, `e10a-pad`, `r17-live-compared`, `r17-english`, `e6-card`, `e7-parts`, `e9-driving`, `e10-marker`, `v020-hold-time`, `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` pass, with no warning of the mod. Captures read: `e8-compare`, `e10a-compare`, `r17-english`, `r17-english-driving`; every text is whole, the pad's longest footer included.
+On the version after the review (d3ea620), the same day: `e8-compare`, `e10a-pad`, `r17-live-compared`, `r17-english`, `e6-card`, `e7-parts`, `e9-driving`, `e10-marker`, `v020-hold-time`, `r6-e7-keys`, `r6-e10-own-mods` and `r6-e10-live` pass, with no warning of the mod. Captures read: `e8-compare`, `e10a-compare`, `r17-english`, `r17-english-driving`; every text is whole, the pad's longest footer included.
 
 Cost, `e10-marker.cmd`, whose menu opens twice, 0.2.0 and the reviewed version in turn on a machine with no other game (0.2.0 with the file as it was on `main`, since the tab key changed):
 
