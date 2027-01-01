@@ -1,7 +1,7 @@
 # R-6 E.8, first start: mods turned off and on from the panel, the warning, the mods without a switch.
 # Run the three files together: `uv run tools/game.py run tests/e2e/r6-e8-1-off.cmd tests/e2e/r6-e8-2-on.cmd tests/e2e/r6-e8-3-back.cmd`:
 # each has its own start of the game, on the DLLs the one before renamed, and game.py gives every DLL its name back at the end.
-# They need the game in French and the players' mods of 2026-12-22: Elevation and OTH.PebbleMultiplier on, QuickShift and 4Runner off.
+# They need the game in French and the players' mods of 2027-01-01: Elevation, OTH.PebbleMultiplier and OTH.PerformanceTuning on; QuickShift, 4Runner, Wet World and Performance Fixes off.
 # expect-log: Elevation.dll turned off for the next start
 # expect-log: OTH.PebbleMultiplier.dll turned off for the next start
 # expect-log: QuickShift.dll turned on for the next start
@@ -43,10 +43,8 @@ mouse 0.5 OTH.ModSettings/Content/Mods/Mod13
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH Mod Manager
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
-# Below the last line shown: the list scrolls by two, for the rest of the file.
+# Below the last line shown: the list scrolls by one, for the rest of the file.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
-wait seconds 0.15
-key DownArrow
 wait seconds 0.15
 key DownArrow
 wait seconds 0.15
@@ -57,7 +55,7 @@ ui OTH.ModSettings/Content/Description
 screenshot r6-e8-needs
 key Enter
 wait until 3 ui.OTH.ModSettings/Content/Mods/Mod18/State.text activé au prochain démarrage
-wait until 1 ui.OTH.ModSettings/Content/Mods/Mod11/State.active false
+wait until 1 ui.OTH.ModSettings/Content/Mods/Mod12/State.active false
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
 # Then the other way: with the 4Runner on, turning OTH Mod Manager off asks first.
@@ -66,7 +64,7 @@ wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text 4Runner (4th gen)
 screenshot r6-e8-disabled
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Mods/Mod18/State.text activé au prochain démarrage
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod11
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod12
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text OTH Mod Manager
 mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Description/Name.text Désactiver OTH Mod Manager ?
@@ -81,6 +79,8 @@ mouse 0.5 OTH.ModSettings/Content/Settings/Row0/Value
 wait until 3 ui.OTH.ModSettings/Content/Settings/Row0/Value.text Non
 # QuickShift, below the list's end.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
+wait seconds 0.15
+key DownArrow
 wait seconds 0.15
 key DownArrow
 wait seconds 0.15
