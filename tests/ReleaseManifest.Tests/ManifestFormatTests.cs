@@ -111,6 +111,18 @@ public class ManifestFormatTests
         Assert.All(built, other => Assert.Equal(version, other));
     }
 
+    /// <summary>A mistyped id or path would only show on the day of a release.</summary>
+    [Fact]
+    public void TheRepositorysReplacedModsAreThoseOfItsOwnMods()
+    {
+        string repository = Repository();
+        string source = string.Concat(Directory.GetFiles(Path.Combine(repository, "src"), "*.cs", SearchOption.AllDirectories).Select(File.ReadAllText));
+        var replaced = ReplacedMods.Parse(File.ReadAllText(Path.Combine(repository, "release", "replaced-mods.json")));
+
+        Assert.NotEmpty(replaced);
+        Assert.All(replaced.Keys, id => Assert.Contains($"\"{id}\"", source, StringComparison.Ordinal));
+    }
+
     // Not [CallerFilePath]: PathMap writes the repository's folder out of it.
     private static string Repository()
     {

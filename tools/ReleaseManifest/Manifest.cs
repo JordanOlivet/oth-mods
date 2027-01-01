@@ -34,6 +34,7 @@ internal sealed record Manifest(
 
 /// <param name="Path">The file, from the game folder, whose file version is the version installed.</param>
 /// <param name="Url">The download: a .zip is extracted over the game folder, anything else is the file at <paramref name="Path"/>.</param>
+/// <param name="Replaces">The third-party mods it takes the place of, or null.</param>
 internal sealed record ModEntry(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("name")] string Name,
@@ -41,7 +42,8 @@ internal sealed record ModEntry(
     [property: JsonPropertyName("path")] string Path,
     [property: JsonPropertyName("url")] string Url,
     [property: JsonPropertyName("sha256")] string Sha256,
-    [property: JsonPropertyName("size")] long Size);
+    [property: JsonPropertyName("size")] long Size,
+    [property: JsonPropertyName("replaces"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<ReplacedMod>? Replaces = null);
 
 /// <summary>The BepInEx build the set was tested on (ADR-027), as release/bepinex.json gives it.</summary>
 /// <param name="Windows">For Windows, and for Proton on Linux.</param>
