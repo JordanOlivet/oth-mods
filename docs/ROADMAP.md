@@ -15,7 +15,7 @@ The one ordered list of the planned work; the rule is in the common process rule
   - [x] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL, and the tested BepInEx build; MelonBridge's releases carry their own (ADR-028, `tools/ReleaseManifest`); the first one is published with v0.3.0
   - [~] R-30.3 The launcher, in its own repository, `oth-launcher`: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods; on Linux, a button copies the Steam launch option to set by hand, and writing Steam's settings (launch option, Proton choice) is a second way, off until the player turns it on (the user's word, 2027-01-01); works on the Steam Deck, native version, up to the game with our mods (2027-01-01); left: the real game folder on Windows with v0.3.0's manifest, `docs/INSTALL.md`, the full review and the launcher's first public version
   - [x] R-30.6 The launcher sees a newer BepInEx, offers to install it, and can go back to the build installed just before
-  - [~] R-30.4 The launcher updates itself (oth-launcher, its ADR-004); works on Windows; left: the Steam Deck
+  - [x] R-30.4 The launcher updates itself (oth-launcher, its ADR-004)
 
 ## v0.4.0
 
