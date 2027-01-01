@@ -1,7 +1,7 @@
 # R-6 E.9, second start: see r6-e9-1-on.cmd. The completing file's names, steps and choices on the pages of the players' mods;
 # the captures show whether each name fits its line.
 # expect-log: Every setting the completing file names for a loaded mod exists
-# expect-log: Settings read: .*Over the Hill Unlimited \d+, .*QuickShift \d+
+# expect-log: Settings read: .*Over the Hill Unlimited \d+, .*Performance Fixes \d+, .*QuickShift \d+, .*Wet World \d+
 wait until 120 topState StateMainMenu
 wait seconds 2
 key F9
@@ -191,14 +191,15 @@ screenshot r6-e9-14-end
 ui OTH.ModSettings/Content
 key Escape
 wait seconds 0.2
-# QuickShift
+# QuickShift, below the last line shown: the list scrolls from here on.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
+wait seconds 0.15
+key DownArrow
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text QuickShift
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Passage de vitesse rapide
 screenshot r6-e9-15
 ui OTH.ModSettings/Content
 # Wet World
-# Below the last line shown: the list scrolls.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
 wait seconds 0.15
 key DownArrow
@@ -275,7 +276,7 @@ wait until 1 ui.OTH.ModSettings/Content/Settings/Row0/Label.text Ouvrir le menu
 screenshot r6-e9-18
 ui OTH.ModSettings/Content
 # A distance stops at 0, its only bound: one step below 0 leaves it there.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod0
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Better Shadows
 key Enter
 wait seconds 0.2

@@ -24,6 +24,7 @@ Does be.794, the only build that runs on the game's native Linux version, run al
 - No warning and no error in any log on be.794 that be.788's three runs do not give, save the test mod's own on the failed file.
 - Dynamic Weather's native hook, which MelonBridge places through BepInEx's `dobby.dll`, installs: `Weather network: hook installed`.
 - `r6-e8-1-off.cmd` first failed on be.794: it presses lines of the mods list by their number, and its replies show a list that changed since it was written (Wet World and Performance Fixes are off, Performance Tuning is there). It was not run on be.788; with its counts corrected alone, it passes on be.794. Its counts and those of `r6-e8-2-on.cmd` follow the mods of today.
+- `r6-e9-1-on`, `r6-e9-2-names`, `v020-advanced` and `v020-english` were stale for the same reason (found by the review, by reading; not run before their correction). Corrected after the merge, all four pass on be.794. The first two turn Performance Fixes and Wet World on for the run, to keep reading their pages; the last two no longer visit them, so no file shows these two mods' English names nor their advanced settings any more.
 
 ## Measured
 
@@ -42,6 +43,5 @@ The 1.752 ms is the first start of the session, with one frame of 457 ms; the la
 
 - A long drive, multiplayer, and a session with one player on each build.
 - A pebble gain on be.794: Pebble Multiplier's patch loads and its setting is read and changed, but no gain was played. Its Harmony prefix is of the kind the garage card and the upscaler hook use, which ran.
-- The mods turned off on the players' machines, save QuickShift, which `r6-e8` turns on.
+- The mods turned off on the players' machines, save QuickShift, Performance Fixes and Wet World, which load. Over the Hill Unlimited 0.4.5 disables itself, as it did on be.788 (journal 2026-12-22-r6-modconfigurator).
 - be.794's first start on a game folder that never had BepInEx.
-- Four command files, not run: `r6-e9-1-on`, `r6-e9-2-names`, `v020-advanced` and `v020-english` press lines of the mods list that moved as `r6-e8-1-off`'s had (found by the review, by reading). They stop on the wrong mod on any BepInEx build until they are corrected; the last three also read the pages of Wet World and Performance Fixes, now off.
