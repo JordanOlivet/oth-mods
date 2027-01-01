@@ -11,7 +11,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | ADR | Decision | Date | Status |
 |-----|----------|------|--------|
 | [001](001-one-repository-for-every-mod.md) | One repository for every maintained mod, each a native BepInEx plugin, shipped as one pack | 2026-12-19 | active, amended by 009 |
-| [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, game types found by name, no game file in the repository | 2026-12-19 | active, amended by 007, 012 |
+| [002](002-platform-and-build.md) | C# on net6.0, BepInEx 6 be.788 from NuGet, game types found by name, no game file in the repository | 2026-12-19 | active, amended by 007, 012, 027 |
 | [003](003-check-and-static-analysis.md) | The check: one Python script, .NET analyzers as errors, ruff, unit tests | 2026-12-19 | active |
 | [004](004-rewrite-from-behavior.md) | Rewrite a third-party mod from its behavior, never from its code | 2026-12-19 | superseded by 010 |
 | [005](005-multiply-at-inventory-add.md) | OTH.PebbleMultiplier: multiply pebbles where the game adds them to the inventory, during play only | 2026-12-04 | active, amended by 006 |
@@ -36,3 +36,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [024](024-game-menu-actions-off-under-the-panel.md) | The game's menu actions are off under the settings panel, which hears copies of them | 2026-12-22 | active |
 | [025](025-steam-is-held-until-the-save-is-back.md) | Steam is held until the save is put back after a run, so its cloud never gets the run's save | 2026-12-23 | active |
 | [026](026-favorites-in-the-menus-own-file.md) | OTH.ModSettings: the favorites are one hidden entry of the menu's own configuration file, each as mod/section/key | 2026-12-23 | active |
+| [027](027-bepinex-be-794-everywhere.md) | BepInEx be.794 on every system, and the mods are built against it | 2027-01-01 | active |
