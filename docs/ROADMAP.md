@@ -7,7 +7,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [x] R-29 CI and the check no longer fail when a package source is down, as `nuget.samboy.dev` was on 2026-12-31, as long as the packages were fetched before: the audit only warns, and CI keeps its packages from run to run
 - [x] R-34 The game's native Linux version sometimes crashes at its start with BepInEx be.794 (8 of 32 starts on the Steam Deck): the cause, and what to do for the players (the launcher 0.1.2 corrects BepInEx; journal 2027-01-02-r34-native-start-crash)
 - [x] R-32 The six command files that need OTH Mod Manager on (`r6-e7-kept-input`, `r6-e8-1-off`, `r6-e8-2-on`, `r6-e8-3-back`, `r6-e9-1-on`, `r6-e9-2-names`) run without it, since the players turned it off
-- [ ] R-33 OTH.CoDriver: the virtual Xbox pad on the native Linux game, where `pad device xbox` fails ("Cannot find control layout 'XInputControllerWindows'")
+- [x] R-33 OTH.CoDriver: the virtual Xbox pad on the native Linux game, where `pad device xbox` failed ("Cannot find control layout 'XInputControllerWindows'"; ADR-030)
 - [ ] R-11 OTH.PebbleMultiplier: test a refund from Upgrade Refund in the game
 
 ## v0.4.0

@@ -29,16 +29,19 @@ internal sealed class Runner
 
     private readonly IGameProbe probe;
     private readonly string shotsFolder;
+    private readonly bool windows;
     // One queue per file read, in reading order: a failure drops the rest of its own file only.
     private readonly Queue<Queue<Command>> files = new();
     private Command? waiting;
     private Func<double, Reply?>? poll;
     private bool padAdded;
 
-    public Runner(IGameProbe probe, string shotsFolder)
+    /// <param name="windows">Whether the game is its Windows version, which has pad layouts of its own.</param>
+    public Runner(IGameProbe probe, string shotsFolder, bool windows)
     {
         this.probe = probe;
         this.shotsFolder = shotsFolder;
+        this.windows = windows;
     }
 
     /// <summary>Commands not answered yet, the waiting one included.</summary>
@@ -157,7 +160,7 @@ internal sealed class Runner
             case "mouse" when words.Count >= 2:
                 return StartMouse(words, nowSeconds);
             case "pad" when words.Count == 2 && words[0] == "device":
-                return AddPad(PadFamily.LayoutOf(words[1]));
+                return AddPad(PadFamily.LayoutOf(words[1], windows));
             case "pad" when words.Count is 1 or 2 && words[0] != "device":
                 return StartPad(words, nowSeconds);
             case "weather" when words.Count > 0:
@@ -259,7 +262,7 @@ internal sealed class Runner
         }
         if (!padAdded)
         {
-            AddPad(PadFamily.DefaultLayout);
+            AddPad(PadFamily.XboxLayout(windows));
         }
         string button = words[0];
         return StartPress(probe.PressPadButton(button), () => probe.ReleasePadButton(button), nowSeconds + hold);

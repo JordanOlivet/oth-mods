@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 using BepInEx.Logging;
 using OTH.CoDriver.Core;
@@ -27,7 +28,7 @@ internal sealed class Driver
         this.mailbox = mailbox;
         this.log = log;
         probe = new GameProbe(frameRate, cost, recorder, log);
-        runner = new Runner(probe, mailbox.ShotsFolder);
+        runner = new Runner(probe, mailbox.ShotsFolder, OperatingSystem.IsWindows());
     }
 
     public void Update()
