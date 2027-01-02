@@ -15,7 +15,7 @@ The one ordered list of the planned work; the rule is in the common process rule
 
 ## Not scheduled
 
-Nothing for now.
+- [~] R-34 The game's native Linux version sometimes crashes at its start with BepInEx be.794 (8 of 32 starts on the Steam Deck): the cause, and what to do for the players
 
 ## Dropped
 
