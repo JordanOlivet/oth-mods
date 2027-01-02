@@ -2,22 +2,6 @@
 
 The one ordered list of the planned work; the rule is in the common process rules, "Roadmap". States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
 
-## v0.3.0
-
-- [x] R-8 Rework Performance Fixes: first what the game now does by itself and what the mod still brings, then the spec (moved from v0.4.0 on the user's word, 2026-12-28); written as OTH.PerformanceTuning and measured (journal 2026-12-28-r8-performance-fixes); accepted by the user without a play test while driving (2026-12-31)
-- [x] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
-- [x] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11; journal 2026-12-31-r19-tool-tests)
-- [x] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified"; journal 2027-01-01-r27-hold-ended)
-- [x] R-28 `tools/codriver.py` and `tools/game.py`: a command nobody took is withdrawn at the timeout, and the mods get their names back even when putting their settings back fails (found by R-19's review; journal 2026-12-31-r28-tool-leftovers)
-- [~] R-30 A launcher, in Rust with Tauri, that installs and updates our mods in the game folder, on Windows, Linux and the Steam Deck: it shows the installed and the latest version of each mod released here and of MelonBridge, and offers the updates; no third-party mod
-  - [x] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton (journal 2027-01-01-r30-steam-deck-trial)
-  - [x] R-30.5 BepInEx be.794 on Windows, with all our mods and MelonBridge: it runs them as be.788 does, so one build for every system (ADR-027, journal 2027-01-01-r30-5-bepinex-794-windows)
-  - [x] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL, and the tested BepInEx build; MelonBridge's releases carry their own (ADR-028, `tools/ReleaseManifest`); the first one is published with v0.3.0
-  - [~] R-30.3 The launcher, in its own repository, `oth-launcher`: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods; on Linux, a button copies the Steam launch option to set by hand, and writing Steam's settings (launch option, Proton choice) is a second way, off until the player turns it on (the user's word, 2027-01-01); works on the Steam Deck, native version, up to the game with our mods (2027-01-01); left: the launcher's first public version
-  - [x] R-30.6 The launcher sees a newer BepInEx, offers to install it, and can go back to the build installed just before
-  - [x] R-30.4 The launcher updates itself (oth-launcher, its ADR-004)
-- [x] R-31 OTH.ModSettings: a "Mods" button in the pause menu, which the pad reaches, for who forgot the panel's key (the user's word, 2027-01-02)
-
 ## v0.4.0
 
 - [ ] R-5 Rework Wet World, last, after the other mods: only what the game does not do by itself (the user's word, 2026-12-28); the spec is written (`docs/specs/WetWorld.md`, journal 2026-12-23-r5-wet-world)
@@ -36,6 +20,22 @@ The one ordered list of the planned work; the rule is in the common process rule
 - [-] R-22 OTH.ModSettings: share settings between the two players (R-6's design): not worth it for the two players (the user's word, 2027-01-01)
 
 ## Released
+
+### v0.3.0 (2027-01-02, tag `v0.3.0`)
+
+- [x] R-8 Rework Performance Fixes: first what the game now does by itself and what the mod still brings, then the spec (moved from v0.4.0 on the user's word, 2026-12-28); written as OTH.PerformanceTuning and measured (journal 2026-12-28-r8-performance-fixes); accepted by the user without a play test while driving (2026-12-31)
+- [x] R-17 OTH.GarageStatistics: now that the card reproduces OTHCarStats', decide whether its design suits the two players, and rework it where it does not, to make the mod our own (the user's word, 2026-12-20)
+- [x] R-19 Unit tests for the Python tools (`tools/game.py`, `tools/codriver.py`): the expected log lines, the reply parsing, run in the check (R-7's review, journal 2026-12-19-r7-othcarstats, E.11; journal 2026-12-31-r19-tool-tests)
+- [x] R-27 `tools/game.py`: say when the process that holds Steam ended during a run, which can let the save of the run reach Steam Cloud until the player's is put back (journal 2026-12-23-r25-steam-cloud, "Not verified"; journal 2027-01-01-r27-hold-ended)
+- [x] R-28 `tools/codriver.py` and `tools/game.py`: a command nobody took is withdrawn at the timeout, and the mods get their names back even when putting their settings back fails (found by R-19's review; journal 2026-12-31-r28-tool-leftovers)
+- [x] R-30 A launcher, in Rust with Tauri, that installs and updates our mods in the game folder, on Windows, Linux and the Steam Deck: it shows the installed and the latest version of each mod released here and of MelonBridge, and offers the updates; no third-party mod
+  - [x] R-30.1 BepInEx and one of our mods tried on the Steam Deck, with the game's native Linux version, then through Proton (journal 2027-01-01-r30-steam-deck-trial)
+  - [x] R-30.5 BepInEx be.794 on Windows, with all our mods and MelonBridge: it runs them as be.788 does, so one build for every system (ADR-027, journal 2027-01-01-r30-5-bepinex-794-windows)
+  - [x] R-30.2 A manifest in each release: the version and the SHA-256 of each DLL, and the tested BepInEx build; MelonBridge's releases carry their own (ADR-028, `tools/ReleaseManifest`); the first one is published with v0.3.0
+  - [x] R-30.3 The launcher, in its own repository, `oth-launcher`: finds the game and which of the two versions runs, installs BepInEx at the tested build, then the mods; on Linux, a button copies the Steam launch option to set by hand, and writing Steam's settings (launch option, Proton choice) is a second way, off until the player turns it on (the user's word, 2027-01-01); works on the Steam Deck, native version, up to the game with our mods (2027-01-01); left: the launcher's first public version
+  - [x] R-30.6 The launcher sees a newer BepInEx, offers to install it, and can go back to the build installed just before
+  - [x] R-30.4 The launcher updates itself (oth-launcher, its ADR-004)
+- [x] R-31 OTH.ModSettings: a "Mods" button in the pause menu, which the pad reaches, for who forgot the panel's key (the user's word, 2027-01-02)
 
 ### v0.2.1 (2026-12-23, tag `v0.2.1`)
 
