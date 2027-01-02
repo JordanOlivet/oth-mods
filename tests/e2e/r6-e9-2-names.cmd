@@ -1,5 +1,4 @@
 # R-6 E.9, second start: see r6-e9-1-on.cmd. The completing file's names, steps and choices on the pages of the players' mods;
-# It needs OTH Mod Manager on, which the players turned off on 2027-01-02: rename OTH.Core.dll_disabled for the run.
 # the captures show whether each name fits its line.
 # expect-log: Every setting the completing file names for a loaded mod exists
 # expect-log: Settings read: .*Over the Hill Unlimited \d+, .*Performance Fixes \d+, .*QuickShift \d+, .*Wet World \d+
@@ -145,13 +144,13 @@ wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Touches dans le
 screenshot r6-e9-9
 ui OTH.ModSettings/Content
 # Over the Hill Unlimited
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod14
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Over the Hill Unlimited
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Nombre maximal de joueurs
 screenshot r6-e9-12
 ui OTH.ModSettings/Content
 # Performance Fixes
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod17
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Fixes
 ui OTH.ModSettings/Content/Settings/Row1
 screenshot r6-e9-14
@@ -192,15 +191,13 @@ screenshot r6-e9-14-end
 ui OTH.ModSettings/Content
 key Escape
 wait seconds 0.2
-# QuickShift, below the last line shown: the list scrolls from here on.
+# QuickShift, the last line shown.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
-wait seconds 0.15
-key DownArrow
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text QuickShift
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Passage de vitesse rapide
 screenshot r6-e9-15
 ui OTH.ModSettings/Content
-# Wet World
+# Wet World, two lines below: the list scrolls from here on.
 mouse 0.5 OTH.ModSettings/Content/Mods/Mod18
 wait seconds 0.15
 key DownArrow
@@ -277,7 +274,7 @@ wait until 1 ui.OTH.ModSettings/Content/Settings/Row0/Label.text Ouvrir le menu
 screenshot r6-e9-18
 ui OTH.ModSettings/Content
 # A distance stops at 0, its only bound: one step below 0 leaves it there.
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod0
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod1
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Better Shadows
 key Enter
 wait seconds 0.2
