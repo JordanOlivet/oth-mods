@@ -1,4 +1,5 @@
 # R-6 E.7: a key pressed while the panel waits for one, or while a value is typed, does not reach the other mods.
+# It needs OTH Mod Manager on, which the players turned off on 2027-01-02: rename OTH.Core.dll_disabled for the run.
 # Run it with `uv run tools/game.py run tests/e2e/r6-e7-kept-input.cmd`: game.py puts the settings back.
 # The witness is OTH Mod Manager, which opens its page on F7: the game's screen changes and the panel closes. F7 is pressed
 # while the panel waits for a key, then while a number is typed: the panel stays. Pressed in the list, it is heard.

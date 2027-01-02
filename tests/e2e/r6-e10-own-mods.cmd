@@ -12,7 +12,7 @@ wait seconds 2
 key F9
 wait until 5 ui.OTH.ModSettings.active true
 wait seconds 0.3
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod14
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 wait until 1 ui.OTH.ModSettings/Content/Settings/Row1/Label.text Multiplicateur
 key Enter

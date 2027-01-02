@@ -1,8 +1,8 @@
 # R-31: the "Mods" buttons of the game's settings menu and of its pause menu, reached with the virtual pad alone.
 # Run it with `uv run tools/game.py run tests/e2e/r31-menu-buttons.cmd`. It needs OTH Mod Manager off, whose own button stands
 # in the pause menu. It changes no setting, but it reaches play: game.py puts the save back. In each menu the pad goes to
-# "Mods", A opens the panel, B closes it, and the pad goes up two lines: the page A opens there says that the line above
-# "Mods" did not hold the selection.
+# "Mods", A opens the panel, B closes it, and the pad goes up past the line above "Mods": what A does there says that this
+# line did not hold the selection.
 # expect-log: Mods button added to the settings menu after
 # expect-log: Mods button added to the pause menu after
 # expect-log: Panel opened over StateSettingsMenu
@@ -69,10 +69,17 @@ pad buttonEast
 wait until 3 ui.OTH.ModSettings.active false
 wait seconds 1
 wait until 1 topState StatePauseMenu
-pad buttonEast
+# Up to the first line, Resume.
+pad dpadUp
+wait seconds 0.4
+pad dpadUp
+wait seconds 0.4
+pad dpadUp
+wait seconds 0.4
+pad buttonSouth
 wait until 5 topState StateGame
 wait seconds 1
-# The menu opened again: one button still.
+# The menu opened again: one button still, or the line under it would open the panel in place of the game's feedback page.
 pad startButton
 wait until 5 topState StatePauseMenu
 wait until 8 ui.OTH.ModSettings.PauseButton.active true
@@ -84,9 +91,17 @@ pad dpadDown
 wait seconds 0.4
 pad dpadDown
 wait seconds 0.4
-pad dpadUp
+pad dpadDown
 wait seconds 0.4
 pad dpadUp
 wait seconds 0.4
 pad buttonSouth
-wait until 5 topState StatePhotoModeMenu
+wait until 5 ui.OTH.ModSettings.active true
+wait seconds 0.5
+pad buttonEast
+wait until 3 ui.OTH.ModSettings.active false
+wait seconds 1
+pad dpadDown
+wait seconds 0.4
+pad buttonSouth
+wait until 5 topState StateFeedbackMenu
