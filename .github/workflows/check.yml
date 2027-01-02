@@ -12,7 +12,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
+        id: dotnet
         with:
           dotnet-version: '11.0.x'
+      # The packages of an earlier run: a package source that is down (nuget.samboy.dev, 2026-12-31) then fails nothing,
+      # as long as no new package is needed. The SDK's version is in the key because it picks packages of its own.
+      # setup-dotnet's own cache finds nothing once a project file changed; restore-keys takes the latest one.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ steps.dotnet.outputs.dotnet-version }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-
       - uses: astral-sh/setup-uv@v6
       - run: uv run tools/check.py
