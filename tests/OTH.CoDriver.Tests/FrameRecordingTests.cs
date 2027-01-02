@@ -12,7 +12,7 @@ public class FrameRecordingTests
 
     public FrameRecordingTests()
     {
-        runner = new Runner(probe, "shots");
+        runner = new Runner(probe, "shots", windows: true);
     }
 
     [Fact]

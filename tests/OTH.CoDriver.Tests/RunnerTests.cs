@@ -14,7 +14,7 @@ public class RunnerTests
 
     public RunnerTests()
     {
-        runner = new Runner(probe, "shots");
+        runner = new Runner(probe, "shots", windows: true);
     }
 
     private void Enqueue(params string[] lines) => runner.Enqueue("a.cmd", lines);
@@ -392,6 +392,21 @@ public class RunnerTests
         Assert.All(answers, answer => Assert.True(answer.Reply.Ok));
         Assert.Equal("DualShock4GamepadHID", answers[0].Reply.Fields["layout"]);
         Assert.Equal(["DualShock4GamepadHID", "XInputControllerWindows"], probe.AddedPads);
+    }
+
+    // The native Linux game refuses XInputControllerWindows: "Cannot find control layout" (ADR-030).
+    [Theory]
+    [InlineData("pad buttonEast", "XInputController")]
+    [InlineData("pad device xbox", "XInputController")]
+    [InlineData("pad device playstation", "DualShock4GamepadHID")]
+    public void AddsAPadTheNativeLinuxGameKnows(string line, string layout)
+    {
+        var linux = new Runner(probe, "shots", windows: false);
+        linux.Enqueue("a.cmd", [line]);
+
+        linux.Tick(0);
+
+        Assert.Equal([layout], probe.AddedPads);
     }
 
     [Fact]

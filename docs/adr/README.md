@@ -26,7 +26,7 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [014](014-test-mod-presses-keys-through-the-input-system.md) | The test mod presses keyboard keys through Unity's Input System | 2026-12-20 | active, amended by 017 |
 | [015](015-game-runs-on-a-desktop-of-its-own.md) | The game the tool launches runs on a Win32 desktop of its own, invisible to the user | 2026-12-20 | active, amended by 025 |
 | [016](016-failed-command-ends-its-file.md) | A failed command of the test mod ends its file, so a guard can stand before a key that writes to the save | 2026-12-20 | active |
-| [017](017-test-mod-plays-a-virtual-pad.md) | The test mod presses the buttons of a virtual pad, Xbox or PlayStation, it adds to Unity's Input System | 2026-12-20 | active |
+| [017](017-test-mod-plays-a-virtual-pad.md) | The test mod presses the buttons of a virtual pad, Xbox or PlayStation, it adds to Unity's Input System | 2026-12-20 | active, amended by 030 |
 | [018](018-rework-improves-the-original.md) | A rework improves on the original: its design is challenged with the user between the spec and the code | 2026-12-22 | active |
 | [019](019-mod-settings-panel.md) | OTH.ModSettings: a panel of our own, pushed on the game's input map | 2026-12-22 | active, amended by 024 |
 | [020](020-setting-tags.md) | A mod describes its settings with a tag read by name, without a reference to the menu | 2026-12-22 | active |
@@ -39,3 +39,4 @@ One file per structuring decision, `NNN-title.md`. This index has one line per d
 | [027](027-bepinex-be-794-everywhere.md) | BepInEx be.794 on every system, and the mods are built against it | 2027-01-01 | active |
 | [028](028-release-manifest.md) | A manifest.json in each release, one per repository, that the launcher reads: each mod's version, file and SHA-256, and the tested BepInEx build | 2027-01-01 | active, amended by 029 |
 | [029](029-manifest-replaced-mods.md) | The manifest says which third-party mods each of ours replaces, so the launcher can turn them off | 2027-01-01 | active |
+| [030](030-xbox-pad-on-native-linux.md) | On the native Linux game, the test mod's virtual Xbox pad takes the layout `XInputController` | 2027-01-02 | active |

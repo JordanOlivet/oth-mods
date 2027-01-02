@@ -8,14 +8,17 @@ namespace OTH.CoDriver.Core;
 /// </summary>
 internal static class PadFamily
 {
-    /// <summary>The layout of the pad the first <c>pad</c> press adds when no <c>pad device</c> came before.</summary>
-    public const string DefaultLayout = "XInputControllerWindows";
+    /// <summary>
+    /// The layout of an Xbox pad, the one the first <c>pad</c> press adds when no <c>pad device</c> came before. The
+    /// game's native Linux version does not have the layout a real Xbox pad gets on Windows, only the one it builds on.
+    /// </summary>
+    public static string XboxLayout(bool windows) => windows ? "XInputControllerWindows" : "XInputController";
 
-    public static string LayoutOf(string family)
+    public static string LayoutOf(string family, bool windows)
     {
         if (family.Equals("xbox", StringComparison.OrdinalIgnoreCase))
         {
-            return DefaultLayout;
+            return XboxLayout(windows);
         }
         if (family.Equals("playstation", StringComparison.OrdinalIgnoreCase))
         {
