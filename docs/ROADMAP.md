@@ -2,21 +2,27 @@
 
 The one ordered list of the planned work; the rule is in the common process rules, "Roadmap". States: `[ ]` todo, `[~]` in progress, `[x]` done and verified, `[-]` dropped (with the reason).
 
+## v0.3.1
+
+- [ ] R-29 CI and the check no longer fail when a package source is down, as `nuget.samboy.dev` was on 2026-12-31: a cache of the NuGet packages, for one
+- [ ] R-32 The six command files that need OTH Mod Manager on (`r6-e7-kept-input`, `r6-e8-1-off`, `r6-e8-2-on`, `r6-e8-3-back`, `r6-e9-1-on`, `r6-e9-2-names`) run without it, since the players turned it off
+- [ ] R-33 OTH.CoDriver: the virtual Xbox pad on the native Linux game, where `pad device xbox` fails ("Cannot find control layout 'XInputControllerWindows'")
+- [ ] R-11 OTH.PebbleMultiplier: test a refund from Upgrade Refund in the game
+
 ## v0.4.0
 
 - [ ] R-5 Rework Wet World, last, after the other mods: only what the game does not do by itself (the user's word, 2026-12-28); the spec is written (`docs/specs/WetWorld.md`, journal 2026-12-23-r5-wet-world)
 
 ## Not scheduled
 
-- [ ] R-10 The mods disabled after a trial: GunthersPlus, QuickShift, the Salochi cars and fixes
-- [ ] R-11 OTH.PebbleMultiplier: test a refund from Upgrade Refund in the game
-- [ ] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game
-- [ ] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration
-- [ ] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool); waits on R-10
-- [ ] R-29 CI and the check no longer fail when a package source is down, as `nuget.samboy.dev` was on 2026-12-31: a cache of the NuGet packages, for one
+Nothing for now.
 
 ## Dropped
 
+- [-] R-10 The mods disabled after a trial: GunthersPlus, QuickShift, the Salochi cars and fixes: none comes back, they stay off (the user's word, 2027-01-02)
+- [-] R-12 OTH.PebbleMultiplier: test the multiplier on car milestones in the game: accepted as not verified (the user's word, 2027-01-02)
+- [-] R-13 OTH.PebbleMultiplier: test the multiplier across a save migration: accepted as not verified (the user's word, 2027-01-02)
+- [-] R-14 Salochi Core: 11 game members it uses changed in the 2026-12-17 update (journal 2026-12-19-missing-members-tool): no use without its cars, dropped with R-10 (the user's word, 2027-01-02)
 - [-] R-22 OTH.ModSettings: share settings between the two players (R-6's design): not worth it for the two players (the user's word, 2027-01-01)
 
 ## Released
