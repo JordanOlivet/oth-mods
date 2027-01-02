@@ -46,6 +46,8 @@ The launcher 0.1.2 installs BepInEx with a corrected `libdobby.so`, and corrects
 
 ## Not verified
 
+Accepted by the user on 2027-01-02: the starts from Steam, a long session and the game closed normally, with the corrected library.
+
 - The game itself with no free page within 2 GB of its code: tried in a test program only, not met in 87 starts. Such a player keeps the crash now and then.
 - Starts from Steam, a map loaded, a long session, MelonBridge with the corrected library, and whether Gunther's Performance Plus's crash on native is the same.
 - The game's end: 4 starts counted as good, 2 of them with the rule, left a core dump when the script closed the game, all with the same stack, in the game's code and Unity's. It is not the crash at the start; whether a player who quits normally meets it is not known.

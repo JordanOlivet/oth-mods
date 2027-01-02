@@ -45,5 +45,7 @@
 
 ## Not verified
 
+Accepted by the user on 2027-01-02: a refund with the pad (Y/Triangle) or in multiplayer. Car milestones and the save migration were accepted the same day (R-12, R-13).
+
 - Point of interest rewards with the multiplier (seen going through `AddItem` without it), car milestones, animal and region rewards, multiplayer: not played.
 - That save building and migration pass a `ProfileSave` to `AddItem`: no new game or migration was run.
