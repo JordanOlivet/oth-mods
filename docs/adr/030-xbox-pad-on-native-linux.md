@@ -11,8 +11,8 @@ ADR-017 gives the virtual Xbox pad the layout `XInputControllerWindows`. The gam
 
 ## Found in the native game (Steam Deck, 2027-01-02)
 
-- Both pads are added, and their presses are read: down moves the main menu's selection, B closes the settings menu. The game's own hints take the family of the pad when a menu opens, A and B then cross and circle; they stay as they are when the pad is swapped with the menu open. OTH.ModSettings's panel opens from its button, closes, and shows both families.
-- In an open menu, the first A or cross after `pad device` does nothing, and the next one acts (seen twice): press a second time, or swap the pad before the menu opens.
+- Both pads are added, and their presses are read: on the Xbox pad, down moves the main menu's selection; on both, B or circle closes the settings menu. The PlayStation pad's d-pad was not pressed: CoDriver cannot, on Windows either. The game's own hints take the family of the pad when a menu opens, A and B then cross and circle; they stay as they are when the pad is swapped with the menu open. OTH.ModSettings's panel opens from its button, closes, and shows both families.
+- In an open menu, the first A or cross after `pad device` does nothing, and the next one acts. The Windows version does the same with the same file, so it is not the layout: press a second time, or swap the pad before the menu opens.
 - The Deck's own pad, through Steam, is a plain `Gamepad` ("Valve Software", "Steam Virtual Gamepad"), not an `XInputController`: the virtual pad does not have a real one's type there, as it does on Windows. OTH.GarageStatistics and OTH.ModSettings read both as Xbox, since they look for a PlayStation type only.
 
 ## Rejected alternatives
