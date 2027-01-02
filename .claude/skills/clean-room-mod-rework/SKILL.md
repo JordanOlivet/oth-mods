@@ -8,6 +8,7 @@ category: mod-rework
 
 Rework an abandoned mod from its observed behavior: a reading session writes a spec with no line of code, and a session that never saw the original writes the mod from that spec alone.
 
+0. Before any reading: check what the game already does for the same effect. Read the game's own update announcements and the interop member names of the features the mod adds. Scope the rework to what the game still lacks, and keep the rest out of the spec. Only then start item 1. A rework that redoes the game's own work is ruled out, and the user decides the scope with this check in hand.
 1. Reading session: decompile the original DLL in the scratchpad only. Write `docs/specs/NAME.md` with the behavior, the settings, the formulas and the game members the mod touches. The spec holds no code and no decompiled snippet.
    Before the spec is committed, the main session checks it itself, not on the reading agent's word: grep the spec for code-like patterns (`=>`, statement-ending `;`, `if (`, `var `, `new X`, braces alone on a line, fenced blocks), then list the scratchpad to confirm the decompiled tree is gone. Commit the spec alone, after the check passes.
 2. The user reads the spec and signs it off before anything is implemented. Then challenge its design with them (features, interface, mechanics: kept, changed, dropped or added), and offer a grilling: a rework improves on the original, it does not copy it (ADR-018). Record the outcome in the journal; it wins over the spec.
