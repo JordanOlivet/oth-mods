@@ -1,4 +1,5 @@
 # R-6 E.8, first start: mods turned off and on from the panel, the warning, the mods without a switch.
+# It needs OTH Mod Manager on, which the players turned off on 2027-01-02: rename OTH.Core.dll_disabled for the run.
 # Run the three files together: `uv run tools/game.py run tests/e2e/r6-e8-1-off.cmd tests/e2e/r6-e8-2-on.cmd tests/e2e/r6-e8-3-back.cmd`:
 # each has its own start of the game, on the DLLs the one before renamed, and game.py gives every DLL its name back at the end.
 # They need the game in French and the players' mods of 2027-01-01: Elevation, OTH.PebbleMultiplier and OTH.PerformanceTuning on; QuickShift, 4Runner, Wet World and Performance Fixes off.

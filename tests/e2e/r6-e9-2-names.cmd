@@ -1,4 +1,5 @@
 # R-6 E.9, second start: see r6-e9-1-on.cmd. The completing file's names, steps and choices on the pages of the players' mods;
+# It needs OTH Mod Manager on, which the players turned off on 2027-01-02: rename OTH.Core.dll_disabled for the run.
 # the captures show whether each name fits its line.
 # expect-log: Every setting the completing file names for a loaded mod exists
 # expect-log: Settings read: .*Over the Hill Unlimited \d+, .*Performance Fixes \d+, .*QuickShift \d+, .*Wet World \d+

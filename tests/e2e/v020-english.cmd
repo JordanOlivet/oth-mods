@@ -111,11 +111,11 @@ mouse 0.5 OTH.ModSettings/Content/Mods/Mod11
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Mod Settings
 screenshot v020-english-8
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod14
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Pebble Multiplier
 screenshot v020-english-12
 ui OTH.ModSettings/Content/Settings
-mouse 0.5 OTH.ModSettings/Content/Mods/Mod16
+mouse 0.5 OTH.ModSettings/Content/Mods/Mod15
 wait until 3 ui.OTH.ModSettings/Content/Mod.Name.text Performance Tuning
 screenshot v020-english-13
 ui OTH.ModSettings/Content/Settings

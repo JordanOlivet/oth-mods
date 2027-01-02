@@ -1,4 +1,5 @@
 # R-6 E.9, first start: Over the Hill Unlimited, Performance Fixes, QuickShift and Wet World, off on the players' machines, turned on to read their settings.
+# It needs OTH Mod Manager on, which the players turned off on 2027-01-02: rename OTH.Core.dll_disabled for the run.
 # Run both files together: `uv run tools/game.py run tests/e2e/r6-e9-1-on.cmd tests/e2e/r6-e9-2-names.cmd`: game.py gives
 # every DLL its name back at the end. They need the game in French and the players' mods of 2027-01-01.
 # expect-log: OverTheHillUnlimited.MelonLoader.dll turned on for the next start

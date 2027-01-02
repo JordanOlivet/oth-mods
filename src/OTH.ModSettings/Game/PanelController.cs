@@ -26,6 +26,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
     private Texts texts = new(Language.English);
     private bool padHints;
     private bool pressedInMenu;
+    private bool settingsButtonFailed;
+    private bool pauseButtonFailed;
 
     public bool IsOpen { get; private set; }
 
@@ -38,8 +40,8 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
             game.Tick();
             // What was held when the panel closed is still to come up.
             tap.Keep(false);
-            settingsButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
-            pauseButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true);
+            TickButton("settings", ref settingsButtonFailed, () => settingsButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true));
+            TickButton("pause", ref pauseButtonFailed, () => pauseButton.Tick(nowSeconds, texts.Mods, () => pressedInMenu = true));
             bool wanted = pressedInMenu || (toggled && GameHold.CanOpen);
             // Before the panel opens: a failure there must not be tried again at each frame.
             pressedInMenu = false;
@@ -144,6 +146,26 @@ internal sealed class PanelController(ModReader reader, MenuSettings settings, S
 
     /// <summary>Writes what is not yet, as the game quits with the panel open or just closed.</summary>
     public void Flush() => saves.Flush();
+
+    // A game update that removes a member a button names makes its Tick throw at each call: the key must still open the panel
+    // (ADR-019).
+    private void TickButton(string menu, ref bool failed, Action tick)
+    {
+        if (failed)
+        {
+            return;
+        }
+
+        try
+        {
+            tick();
+        }
+        catch (Exception exception)
+        {
+            failed = true;
+            log.LogWarning($"No Mods button in the {menu} menu until the game restarts, the panel's key still opens the panel: {exception}");
+        }
+    }
 
     private void Open()
     {
