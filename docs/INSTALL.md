@@ -6,6 +6,8 @@ How to install the mods of a release on Over the Hill (Steam), and the other mod
 
 The [OTH Launcher](https://github.com/JordanOlivet/oth-launcher/releases/latest) does sections 1 and 2 by itself, on Windows and on the Steam Deck: it finds the game, installs BepInEx and the mods you tick, turns off the mods they replace unless you untick that line, and shows the updates later. Download the file ending in `windows-setup.exe` or `linux.AppImage`, start it with the game closed, and press "Install / update". On the Steam Deck, it also gives the launch option Steam needs. Of section 3, it only installs MelonBridge, on the Windows version of the game and if you tick it, not the other authors' mods.
 
+On the game's native Linux version, the Steam Deck's by default, the game sometimes crashes while it starts: start it again. The cause is in BepInEx ([journal](journal/2027-01-02-r34-native-start-crash.md)), and Windows is not concerned.
+
 Windows can warn about the installer, which is not signed by a known publisher: "More info", then "Run anyway".
 
 The rest of this note is the same install by hand, on Windows.
