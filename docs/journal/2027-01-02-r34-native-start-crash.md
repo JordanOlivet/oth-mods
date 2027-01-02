@@ -25,6 +25,20 @@ Steam Deck, SteamOS kernel 7.2.15, be.794, oth-mods v0.3.0's four mods, 2027-01-
 - Without any mod, one start watched: 4 pages in .NET's memory. So BepInEx alone is exposed, with fewer pages; no crash was seen without a mod (0 of 4 in the launcher's trial, 0 of 2 here).
 - Outside the game, in WSL, with the Deck's `libdobby.so` (same SHA-256): a mapping put at the two addresses is overwritten, 4096 bytes each, in 6 runs of 6, and left whole in 3 of 3 with the rule, the hook working.
 
+## For the players
+
+The launcher 0.1.2 installs BepInEx with a corrected `libdobby.so`, and corrects the one already installed (the user's word, 2027-01-02; oth-launcher's ADR-005, [its PR 2](https://github.com/JordanOlivet/oth-launcher/pull/2)). Until then the release notes of v0.3.0 and the README told them to start the game again. Our measures are [on Dobby#18](https://github.com/BepInEx/Dobby/pull/18#issuecomment-8306921712).
+
+- With nothing free within 2 GB of the hooked function, the layout die-kollektion#4 reports, a library built from #18 alone crashes as it hooks (3 runs of 3 in WSL, all the memory in reach taken first), where 1.0.5 replaces a mapping and goes on. So ours has a second change: it then does what 1.0.5 does, and logs it.
+- On the Steam Deck the same day, 13:20 to 13:33, with v0.3.0's four mods, the launcher correcting the real game folder first:
+
+| Library | Crashes |
+|---------|---------|
+| built from #18 alone | 0 of 30 |
+| the one shipped, with both changes | 0 of 15 |
+
+- 15 of these 45 starts were watched: 39 requests for an address already taken, all refused, and no mapping replaced.
+
 ## Ruled out
 
 - A mod or a setting to avoid: the first page is placed before the mods. Fewer hooks only lower the odds. Performance Tuning was not tried apart.
@@ -32,7 +46,6 @@ Steam Deck, SteamOS kernel 7.2.15, be.794, oth-mods v0.3.0's four mods, 2027-01-
 
 ## Not verified
 
-- A `libdobby.so` built from #18: the rule was tested through the preloaded library, which makes the same system call.
-- A start with no free page within 2 GB of the game's code, which die-kollektion#4 reports on another machine: Dobby would then crash while placing the hook (#18's own notes). Not met in 42 starts with the rule.
-- Starts from Steam, a map loaded, a long session, MelonBridge with the rule, and whether Gunther's Performance Plus's crash on native is the same.
+- The game itself with no free page within 2 GB of its code: tried in a test program only, not met in 87 starts. Such a player keeps the crash now and then.
+- Starts from Steam, a map loaded, a long session, MelonBridge with the corrected library, and whether Gunther's Performance Plus's crash on native is the same.
 - The game's end: 4 starts counted as good, 2 of them with the rule, left a core dump when the script closed the game, all with the same stack, in the game's code and Unity's. It is not the crash at the start; whether a player who quits normally meets it is not known.
