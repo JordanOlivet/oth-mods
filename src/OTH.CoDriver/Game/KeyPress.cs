@@ -12,8 +12,15 @@ namespace OTH.CoDriver.Game;
 /// </summary>
 internal static class KeyPress
 {
+    /// <summary>
+    /// Whether the keyboard read the last key as down when it was released, as a mod that polls it does; false when its
+    /// press was kept from the game (an event marked handled). Null until a key pressed is released.
+    /// </summary>
+    public static bool? LastHeard { get; private set; }
+
     public static IReadOnlyDictionary<string, object?> Press(string keyName)
     {
+        LastHeard = null;
         Keyboard keyboard = Keyboard.current ?? throw new InvalidOperationException("the game has no keyboard device");
         KeyControl control = Find(keyboard, keyName);
         if (!keyboard.enabled)
@@ -28,7 +35,10 @@ internal static class KeyPress
     public static void Release(string keyName)
     {
         Keyboard keyboard = Keyboard.current ?? throw new InvalidOperationException("the game has no keyboard device");
-        InputStateWriter.Queue(keyboard, (Find(keyboard, keyName), 0f));
+        KeyControl control = Find(keyboard, keyName);
+        // Read before the release is queued: the press was applied by an input update since.
+        LastHeard = control.isPressed;
+        InputStateWriter.Queue(keyboard, (control, 0f));
     }
 
     /// <summary>Queues each character as a text event of the keyboard, which Unity gives to <c>onTextInput</c>.</summary>

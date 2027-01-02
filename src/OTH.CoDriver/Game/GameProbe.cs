@@ -54,6 +54,7 @@ internal sealed class GameProbe : IGameProbe
                 ["updateFrames"] = cost.Frames,
                 ["updateMeanMs"] = Math.Round(cost.MeanMilliseconds, 3),
                 ["updateWorstMs"] = Math.Round(cost.WorstMilliseconds, 3),
+                ["keyHeard"] = KeyPress.LastHeard,
             },
         };
     }
