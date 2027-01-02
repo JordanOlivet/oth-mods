@@ -34,8 +34,16 @@
 
 - CI on GitHub (Ubuntu): no run appeared for the first pushes during a GitHub Actions delay; the runs came later and passed, 47241851803 for `4fcf8cf` and 47242381156 for `62bdedd`.
 
+- Refunds (R-11, 2027-01-02), Upgrade Refund 0.1.1 loaded by MelonBridge, `tests/e2e/r11-refund.cmd`, the engine stage 3 taken off, refunded with F8, then bought back; the balance is the one the menu shows:
+
+  | Multiplier | Before | Refunded | Bought back | Log |
+  |---|---|---|---|---|
+  | 2 | 786 | 886 | 836 | `Pebbles +50 x2 = +100`, `[Refund] Refunded 50 Pebbles.` |
+  | 1 | 786 | 836 | 786 | `[Refund] Refunded 50 Pebbles.` alone |
+
+  The mod refunds the full price (50), so from x2 on each refund then purchase of this part earns pebbles: 50 a cycle at x2 (one cycle played). It asks for no confirmation, and refuses a stage while a higher one is owned (`Refund the higher stage of this upgrade first.`). Its own message gives the amount before the multiplier.
+
 ## Not verified
 
-- Refunds: UpgradeRefund is a MelonLoader mod, and MelonLoader mods do not run in this install until MelonBridge loads them.
 - Point of interest rewards with the multiplier (seen going through `AddItem` without it), car milestones, animal and region rewards, multiplayer: not played.
 - That save building and migration pass a `ProfileSave` to `AddItem`: no new game or migration was run.
